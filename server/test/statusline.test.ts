@@ -22,8 +22,9 @@ import {
 import { HAS_POSIX_MODES, posixShell, tempDir } from './fixtures';
 
 const TAP = resolve(__dirname, '../../scripts/statusline-tap.mjs');
-const { configDirOf, originalShell } = (await import(pathToFileURL(TAP).href)) as {
+const { configDirOf, contextRecord, originalShell } = (await import(pathToFileURL(TAP).href)) as {
   configDirOf: (input: unknown, env?: NodeJS.ProcessEnv, home?: string) => string;
+  contextRecord: (input: unknown, now: number) => { sessionId: string; percent: number; tokens?: number; window?: number; fetchedAt: number } | undefined;
   originalShell: (env?: NodeJS.ProcessEnv) => string | true;
 };
 const SH = posixShell();
@@ -166,6 +167,68 @@ describe('statusline-tap.mjs', { timeout: 20_000 }, () => {
     // Entrada relativa do PATH não conta: resolveria contra a pasta atual.
     const code = `const m = await import(${JSON.stringify(pathToFileURL(TAP).href)}); console.log(m.originalShell({ PATH: 'Git/cmd' }));`;
     expect(spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: tmp.dir, encoding: 'utf8' }).stdout.trim()).toBe('true');
+  });
+});
+
+describe('statusline-tap.mjs: contexto da sessão', { timeout: 20_000 }, () => {
+  const context = (over: Record<string, unknown> = {}) => ({
+    used_percentage: 62,
+    context_window_size: 200_000,
+    current_usage: { input_tokens: 4, cache_creation_input_tokens: 1_000, cache_read_input_tokens: 122_996, output_tokens: 50 },
+    ...over,
+  });
+
+  it('contextRecord: só o necessário, com os tokens somados de current_usage', () => {
+    expect(contextRecord({ session_id: 'sess-1', cwd: '/x', context_window: context() }, 1_000)).toEqual({
+      sessionId: 'sess-1',
+      percent: 62,
+      tokens: 124_000,
+      window: 200_000,
+      fetchedAt: 1_000,
+    });
+  });
+
+  it('contextRecord: sem current_usage, os tokens saem da porcentagem e da janela', () => {
+    expect(contextRecord({ session_id: 's', context_window: context({ current_usage: null }) }, 1)).toMatchObject({ tokens: 124_000 });
+  });
+
+  it('contextRecord: aceita porcentagem em texto; sem sessão ou sem porcentagem, nada', () => {
+    expect(contextRecord({ session_id: 's', context_window: context({ used_percentage: '40' }) }, 1)?.percent).toBe(40);
+    expect(contextRecord({ context_window: context() }, 1)).toBeUndefined();
+    expect(contextRecord({ session_id: 's', context_window: context({ used_percentage: null }) }, 1)).toBeUndefined();
+    expect(contextRecord({ session_id: 's' }, 1)).toBeUndefined();
+  });
+
+  describe('como processo', () => {
+    let tmp: ReturnType<typeof tempDir>;
+    let usageDir: string;
+    beforeEach(() => {
+      tmp = tempDir();
+      usageDir = join(tmp.dir, 'usage');
+    });
+    afterEach(() => tmp.cleanup());
+    const run = (input: string) =>
+      spawnSync(process.execPath, [TAP], { input, env: { PATH: process.env.PATH, HOME: join(tmp.dir, 'home'), HABBLAUD_USAGE_DIR: usageDir }, encoding: 'utf8', timeout: 10_000 });
+
+    it('payload só de contexto grava context/<sessão>.json e não o arquivo da conta', () => {
+      run(statusJson({ rate_limits: undefined, context_window: context() }));
+      expect(readdirSync(usageDir)).toEqual(['context']);
+      const file = join(usageDir, 'context', 'sess-1.json');
+      if (HAS_POSIX_MODES) expect(statSync(file).mode & 0o777).toBe(0o600);
+      const rec = JSON.parse(readFileSync(file, 'utf8'));
+      expect(Object.keys(rec).sort()).toEqual(['fetchedAt', 'percent', 'sessionId', 'tokens', 'window']);
+      expect(readFileSync(file, 'utf8')).not.toContain('/x/proj');
+    });
+
+    it('payload com limites e contexto grava os dois', () => {
+      run(statusJson({ context_window: context() }));
+      expect(readdirSync(usageDir).sort()).toEqual(['.claude-conta2.json', 'context']);
+    });
+
+    it('id de sessão com barra não escapa da pasta', () => {
+      run(statusJson({ session_id: '../fora', rate_limits: undefined, context_window: context() }));
+      expect(existsSync(usageDir)).toBe(false);
+    });
   });
 });
 

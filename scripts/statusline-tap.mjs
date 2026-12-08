@@ -10,6 +10,8 @@
 // 1. lê todo o stdin;
 // 2. se houver rate_limits, grava <HABBLAUD_USAGE_DIR ou ~/.habblaud/usage>/<pasta da conta>.json com
 //    SÓ {accountId, configDir, fetchedAt, five_hour, seven_day} (nada mais do stdin, por privacidade);
+//    Se houver context_window e session_id, grava também <pasta de uso>/context/<sessão>.json com SÓ
+//    {sessionId, percent, tokens, window, fetchedAt} (a barra de contexto do Habblaud);
 // 3. roda o comando original com o MESMO stdin, herdando stdout/stderr, e sai com o código dele (no shell em que o
 //    Claude Code o rodaria: ver originalShell).
 //    Sem comando original, não imprime nada.
@@ -43,7 +45,7 @@ export function configDirOf(input, env = process.env, home = env.HOME || homedir
   return join(home, '.claude');
 }
 
-function percent(w) {
+function percentOf(w) {
   if (!w || typeof w !== 'object') return undefined;
   const raw = w.used_percentage ?? w.utilization ?? w.used_percent;
   const n = typeof raw === 'string' && raw.trim() ? Number(raw) : raw;
@@ -51,7 +53,7 @@ function percent(w) {
 }
 
 function windowOf(w) {
-  const utilization = percent(w);
+  const utilization = percentOf(w);
   if (utilization === undefined) return undefined;
   const r = w.resets_at;
   const resets = typeof r === 'number' && Number.isFinite(r) ? r : typeof r === 'string' && r.trim() ? r.trim() : undefined;
@@ -72,6 +74,30 @@ export function usageRecord(input, now, env = process.env, home = env.HOME || ho
   return rec;
 }
 
+const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+function count(v) {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0;
+}
+
+/** Registro de contexto da sessão (ou undefined sem session_id válido e sem used_percentage utilizável). */
+export function contextRecord(input, now) {
+  const cw = input && typeof input === 'object' ? input.context_window : undefined;
+  const sessionId = input && typeof input === 'object' ? input.session_id : undefined;
+  if (!cw || typeof cw !== 'object' || typeof sessionId !== 'string' || !SESSION_ID.test(sessionId)) return undefined;
+  const percent = percentOf(cw);
+  if (percent === undefined) return undefined;
+  const rec = { sessionId, percent, fetchedAt: now };
+  const size = cw.context_window_size;
+  const window = typeof size === 'number' && Number.isFinite(size) && size > 0 ? size : undefined;
+  const cu = cw.current_usage;
+  const used = cu && typeof cu === 'object' ? count(cu.input_tokens) + count(cu.cache_creation_input_tokens) + count(cu.cache_read_input_tokens) : 0;
+  const tokens = used > 0 ? used : window ? Math.round((percent / 100) * window) : undefined;
+  if (tokens !== undefined) rec.tokens = tokens;
+  if (window !== undefined) rec.window = window;
+  return rec;
+}
+
 export function usageDirOf(env = process.env, home = env.HOME || homedir()) {
   const d = (env.HABBLAUD_USAGE_DIR ?? '').trim();
   return d ? resolve(d.replace(/^~(?=[\\/]|$)/, home)) : join(home, '.habblaud', 'usage');
@@ -89,6 +115,24 @@ export function writeUsage(rec, dir, now) {
     // primeiro registro (ou ilegível): grava
   }
   mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify(rec)}\n`, { mode: 0o600 });
+  renameSync(tmp, file);
+  return true;
+}
+
+/** Grava o contexto em <dir>/context/<sessão>.json (tmp + rename, modo 600); false se nada mudou nos últimos 10 s. */
+export function writeContext(rec, dir, now) {
+  const folder = join(dir, 'context');
+  const file = join(folder, `${rec.sessionId}.json`);
+  try {
+    const prev = JSON.parse(readFileSync(file, 'utf8'));
+    const same = JSON.stringify([prev.percent, prev.tokens, prev.window]) === JSON.stringify([rec.percent, rec.tokens, rec.window]);
+    if (same && typeof prev.fetchedAt === 'number' && now - prev.fetchedAt >= 0 && now - prev.fetchedAt < MIN_REWRITE_MS) return false;
+  } catch {
+    // primeiro registro (ou ilegível): grava
+  }
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(rec)}\n`, { mode: 0o600 });
   renameSync(tmp, file);
@@ -123,13 +167,28 @@ export function originalShell(env = process.env) {
 
 /** A captura: nunca lança. */
 export function tap(stdinText, env = process.env, now = Date.now()) {
+  if (!stdinText || (!stdinText.includes('rate_limits') && !stdinText.includes('context_window'))) return false;
+  let input;
   try {
-    if (!stdinText || !stdinText.includes('rate_limits')) return false;
-    const rec = usageRecord(JSON.parse(stdinText), now, env);
-    return rec ? writeUsage(rec, usageDirOf(env), now) : false;
+    input = JSON.parse(stdinText);
   } catch {
     return false;
   }
+  const dir = usageDirOf(env);
+  let wrote = false;
+  try {
+    const rec = usageRecord(input, now, env);
+    if (rec) wrote = writeUsage(rec, dir, now) || wrote;
+  } catch {
+    // a captura de limites não atrapalha a de contexto
+  }
+  try {
+    const rec = contextRecord(input, now);
+    if (rec) wrote = writeContext(rec, dir, now) || wrote;
+  } catch {
+    // falha ao gravar = silêncio
+  }
+  return wrote;
 }
 
 async function readStdin() {
