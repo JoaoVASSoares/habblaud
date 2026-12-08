@@ -12,7 +12,7 @@
 // (POST /api/messages/attachments, um por arquivo; o servidor os grava no computador da sessão e o texto leva os
 // caminhos). Cada agente tem os seus, como o rascunho. A lógica pura está em ui/composer-model.ts.
 import { MESSAGE_MAX } from '../../../shared/messages';
-import type { AgentInfo, OutboxMessage, Provider, SessionCommand } from '../../../shared/types';
+import type { AgentInfo, ContextInfo, OutboxMessage, Provider, SessionCommand } from '../../../shared/types';
 import {
   acceptFiles,
   applyCommand,
@@ -25,6 +25,7 @@ import {
   COMMANDS_FRESH_MS,
   composerMode,
   composerTip,
+  contextLabel,
   enterSends,
   fileBadge,
   FILE_SEARCH_CACHE,
@@ -89,6 +90,7 @@ export class MessageComposer {
   private sendBtn: HTMLButtonElement;
   private hint: HTMLElement;
   private tip: HTMLElement | null;
+  private context: HTMLElement;
   private status: HTMLElement;
   private dictate: DictationButton;
   /** Linha do ditado (gravando, transcrevendo, idioma, erro). */
@@ -181,10 +183,11 @@ export class MessageComposer {
     });
     this.hint = h('p', { class: 'ui-msg__hint', hidden: true });
     this.status = h('p', { class: 'ui-msg__status', role: 'status', hidden: true, attrs: { 'aria-live': 'polite' } });
+    this.context = h('p', { class: 'ui-msg__context', hidden: true });
     this.tip = term ? null : h('p', { class: 'ui-msg__tip', text: composerTip() });
     // O menu abre para cima, ancorado na linha da caixa.
     const anchor = h('div', { class: 'ui-msg__anchor' }, this.menu, this.row);
-    this.el = h('div', { class: `ui-msg ui-msg--${variant}` }, this.hint, this.fileList, anchor, this.dictStatus, this.status, this.tip);
+    this.el = h('div', { class: `ui-msg ui-msg--${variant}` }, this.hint, this.context, this.fileList, anchor, this.dictStatus, this.status, this.tip);
     // Arrastar para a caixa: só arquivos (um texto arrastado segue o caminho normal do navegador).
     const dragging = (e: DragEvent) => this.mode.kind === 'ready' && !!e.dataTransfer?.types.includes('Files');
     this.el.addEventListener('dragover', (e) => {
@@ -254,6 +257,7 @@ export class MessageComposer {
       setHidden(this.tip, !ready);
       setText(this.tip, `${composerTip(this.provider)} ${ATTACH_TIP}`);
     }
+    this.syncContext(ready ? agent?.context : undefined);
     setHidden(this.hint, term || mode.kind !== 'hint');
     setText(this.hint, mode.kind === 'hint' ? mode.text : '');
     this.syncButton();
@@ -480,6 +484,16 @@ export class MessageComposer {
     this.dictStatus.classList.toggle('is-error', error);
     // Avisos de sucesso somem sozinhos; "Gravando…" e "Transcrevendo…" ficam até a próxima mudança.
     if (!error && !/…$/.test(text)) this.dictTimer = setTimeout(() => setHidden(this.dictStatus, true), 6_000);
+  }
+
+  private syncContext(info: ContextInfo | undefined): void {
+    setHidden(this.context, !info);
+    if (!info) return;
+    const label = contextLabel(info);
+    const full = `${tr('ctx')} [${label.bar}] ${label.text}${label.hint ? ` · ${label.hint}` : ''}`;
+    this.context.className = `ui-msg__context is-${label.level}`;
+    setText(this.context, full);
+    setAttr(this.context, 'aria-label', full);
   }
 
   private syncButton(): void {

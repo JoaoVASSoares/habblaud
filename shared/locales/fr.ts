@@ -3790,6 +3790,8 @@ export const FR: Readonly<Record<string, string>> = {
   "/{0} abre um painel no terminal da sessão, que o escritório não mostra: rode esse comando no Claude Code": "/{0} ouvre un panneau dans le terminal de la session, que le bureau n'affiche pas : lancez cette commande dans Claude Code",
   "/{0} sem argumento abre um painel no terminal da sessão, que o escritório não mostra: mande com o argumento (ex.: /model opus) ou rode no Claude Code": "/{0} sans argument ouvre un panneau dans le terminal de la session, que le bureau n'affiche pas : envoyez-la avec l'argument (ex. : /model opus) ou lancez-la dans Claude Code",
   "Comandos de barra": "Commandes slash",
+  "considere /compact": "envisagez /compact",
+  "ctx": "ctx",
   "só no terminal": "terminal uniquement",
   "Abre um painel no terminal da sessão, que o escritório não mostra": "Ouvre un panneau dans le terminal de la session, que le bureau n'affiche pas",
   "Arquivos do projeto": "Fichiers du projet",

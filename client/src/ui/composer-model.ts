@@ -4,7 +4,8 @@
 // No Codex a mensagem entra na fila da sessão (`codex queue`) e vira prompt quando ela fica ociosa: "Entregue" diz
 // isso; sem quem entregue (no Docker, o auxiliar do host), a dica é a do `npm run codex:bridge`.
 import { MESSAGE_MAX, panelCommandReason } from '../../../shared/messages';
-import type { AgentInfo, OutboxStatus, Provider, SessionCommand } from '../../../shared/types';
+import { CONTEXT_BLOCKS, CONTEXT_HIGH_PERCENT, contextBlocks, contextLevel, formatTokens } from '../../../shared/context';
+import type { AgentInfo, ContextInfo, OutboxStatus, Provider, SessionCommand } from '../../../shared/types';
 import { tr } from '../../../shared/i18n';
 
 /** Dica para quem tem o recurso ligado, mas a sessão do agente não está com o plugin conectado. */
@@ -268,4 +269,24 @@ export const OFFLINE_ERROR = tr('não foi possível falar com o Habblaud');
 /** Prazo da consulta acabou sem notícia: onde conferir. */
 export function timeoutError(provider: Provider = 'claude'): string {
   return provider === 'codex' ? CODEX_TIMEOUT_ERROR : TIMEOUT_ERROR;
+}
+
+export interface ContextLabel {
+  bar: string;
+  text: string;
+  level: 'ok' | 'warn' | 'high';
+  hint?: string;
+}
+
+export function contextLabel(c: ContextInfo): ContextLabel {
+  const filled = contextBlocks(c.percent);
+  const approx = c.source === 'estimated' ? '~' : '';
+  const usage = c.tokens !== undefined && c.window !== undefined ? ` · ${approx}${formatTokens(c.tokens)}/${formatTokens(c.window)}` : '';
+  const label: ContextLabel = {
+    bar: '█'.repeat(filled) + '░'.repeat(CONTEXT_BLOCKS - filled),
+    text: `${approx}${Math.round(c.percent)}%${usage}`,
+    level: contextLevel(c.percent),
+  };
+  if (c.percent >= CONTEXT_HIGH_PERCENT) label.hint = tr('considere /compact');
+  return label;
 }

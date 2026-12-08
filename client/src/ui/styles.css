@@ -5521,6 +5521,21 @@ button.ui-term__think:hover,
   font-family: var(--font-mono);
 }
 
+.ui-msg__context {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--lv-ok);
+}
+
+.ui-msg__context.is-warn {
+  color: var(--lv-warn);
+}
+
+.ui-msg__context.is-high {
+  color: var(--lv-crit);
+}
+
 .ui-msg__tip {
   margin-top: 6px;
 }

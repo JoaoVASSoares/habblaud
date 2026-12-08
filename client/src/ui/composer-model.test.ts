@@ -7,6 +7,7 @@ import {
   canSend,
   commandOptions,
   commandQuery,
+  contextLabel,
   menuAction,
   MESSAGE_FILE_MAX_BYTES,
   MESSAGE_FILES_MAX,
@@ -281,5 +282,28 @@ describe('anexos colados ou arrastados', () => {
     expect(fileBadge('pacote.tar.gzip2')).toBe('GZIP');
     expect(fileBadge('Makefile')).toBe('ARQ');
     expect(fileBadge('.gitignore')).toBe('ARQ');
+  });
+});
+
+describe('contextLabel', () => {
+  it('exato: barra de 8 blocos, porcentagem e tokens', () => {
+    expect(contextLabel({ percent: 62, tokens: 124_000, window: 200_000, source: 'exact' })).toEqual({
+      bar: '█████░░░',
+      text: '62% · 124k/200k',
+      level: 'warn',
+    });
+  });
+
+  it('estimado leva ~ na porcentagem e nos tokens', () => {
+    expect(contextLabel({ percent: 62, tokens: 124_000, window: 200_000, source: 'estimated' }).text).toBe('~62% · ~124k/200k');
+  });
+
+  it('a partir de 80% pede /compact; abaixo disso, não', () => {
+    expect(contextLabel({ percent: 80, source: 'exact' })).toMatchObject({ level: 'high', hint: 'considere /compact' });
+    expect(contextLabel({ percent: 79, source: 'exact' }).hint).toBeUndefined();
+  });
+
+  it('sem tokens ou janela mostra só a porcentagem, arredondada', () => {
+    expect(contextLabel({ percent: 41.6, source: 'exact' }).text).toBe('42%');
   });
 });

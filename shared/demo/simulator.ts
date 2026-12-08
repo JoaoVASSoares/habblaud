@@ -15,7 +15,7 @@
 // semente gera o mesmo escritório. A sessão do Codex da abertura e parte das outras (pelo hash do id) são do TUI
 // ligado ao daemon: os pedidos dela vêm pelo canal paralelo ('parallel', sem prazo; vale quem responder primeiro);
 // as demais usam o hook (25 s). Isso também não gasta sorteio.
-import type { AccountInfo, AccountUsage, Activity, AgentInfo, FeedItem, Notice, OfficeSnapshot, PendingReply, PermissionDecision, PermissionRequestInfo, ReplyOption, RoomInfo, ShellJob, TaskItem } from '../types';
+import type { AccountInfo, AccountUsage, Activity, AgentInfo, ContextInfo, FeedItem, Notice, OfficeSnapshot, PendingReply, PermissionDecision, PermissionRequestInfo, ReplyOption, RoomInfo, ShellJob, TaskItem } from '../types';
 import { codexApprovalReason, describePrompt, describeShellJob, describeTool, SHELL_DONE_TOOL, SHELL_WAIT_TOOL, SPECIAL, type ActivityDescription, type ShellOutcome } from '../activity';
 import { answerSummary, ASK_TOOL, checkAnswers } from '../answers';
 import { describeGitHubEvent, GITHUB_TOOL, RoomEffects } from '../github';
@@ -249,6 +249,12 @@ export interface DemoOptions {
 const SLOT_COOLDOWN_MS = 30_000;
 const OFFLINE_GRACE_MS = 20_000;
 const DONE_GRACE_MS = 25_000;
+
+const DEMO_CONTEXT_WINDOW = 200_000;
+
+function demoContext(tokens: number): ContextInfo {
+  return { percent: Math.min(100, (tokens / DEMO_CONTEXT_WINDOW) * 100), tokens, window: DEMO_CONTEXT_WINDOW, source: 'exact' };
+}
 
 export class DemoSimulator {
   private rng: () => number;
@@ -652,6 +658,7 @@ export class DemoSimulator {
       canMessage: true,
     };
     if (codex) info.provider = 'codex';
+    else info.context = demoContext(20_000 + (hash32(id) % 150_000));
     // Abertura: o 1º agente do Claude Code já foi compactado 2 vezes, para a gaveta mostrar a linha (sem gastar o sorteio).
     if (!codex && warm && k === 0) info.stats.compactions = 2;
     const a: SimAgent = {
@@ -1026,6 +1033,7 @@ export class DemoSimulator {
       u.week = Math.min(100, u.week + 0.001 + a.rng() * 0.002);
     }
     a.info.stats.tokensIn += Math.floor(2_000 + a.rng() * 12_000);
+    if (a.info.context) a.info.context = demoContext(10_000 + (a.info.stats.tokensIn % 175_000));
     a.info.stats.tokensOut += Math.floor(80 + a.rng() * 900);
     if (a.info.stats.costUSD !== undefined) a.info.stats.costUSD = +(a.info.stats.costUSD + a.rng() * 0.04).toFixed(4);
     if (d.kind === 'edit' || d.kind === 'write') {
