@@ -8,6 +8,7 @@ import {
   commandOptions,
   commandQuery,
   contextLabel,
+  contextToShow,
   menuAction,
   MESSAGE_FILE_MAX_BYTES,
   MESSAGE_FILES_MAX,
@@ -305,5 +306,23 @@ describe('contextLabel', () => {
 
   it('sem tokens ou janela mostra só a porcentagem, arredondada', () => {
     expect(contextLabel({ percent: 41.6, source: 'exact' }).text).toBe('42%');
+  });
+});
+
+describe('contextToShow', () => {
+  const ctx = { percent: 62, source: 'exact' as const };
+  const agent = (over: Partial<AgentInfo> = {}) => ({ kind: 'main', status: 'working', context: ctx, ...over }) as AgentInfo;
+
+  it('mostra o contexto do agente principal vivo, mesmo sem o plugin de mensagens conectado', () => {
+    expect(contextToShow(agent())).toEqual(ctx);
+    expect(contextToShow(agent({ canMessage: false }))).toEqual(ctx);
+  });
+
+  it('esconde sem agente, sem dado, subagente e sessão encerrada', () => {
+    expect(contextToShow(undefined)).toBeUndefined();
+    expect(contextToShow(agent({ context: undefined }))).toBeUndefined();
+    expect(contextToShow(agent({ kind: 'sub' }))).toBeUndefined();
+    expect(contextToShow(agent({ status: 'offline' }))).toBeUndefined();
+    expect(contextToShow(agent({ status: 'done' }))).toBeUndefined();
   });
 });

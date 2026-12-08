@@ -26,6 +26,7 @@ import {
   composerMode,
   composerTip,
   contextLabel,
+  contextToShow,
   enterSends,
   fileBadge,
   FILE_SEARCH_CACHE,
@@ -257,7 +258,7 @@ export class MessageComposer {
       setHidden(this.tip, !ready);
       setText(this.tip, `${composerTip(this.provider)} ${ATTACH_TIP}`);
     }
-    this.syncContext(ready ? agent?.context : undefined);
+    this.syncContext(contextToShow(agent));
     setHidden(this.hint, term || mode.kind !== 'hint');
     setText(this.hint, mode.kind === 'hint' ? mode.text : '');
     this.syncButton();

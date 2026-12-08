@@ -290,3 +290,8 @@ export function contextLabel(c: ContextInfo): ContextLabel {
   if (c.percent >= CONTEXT_HIGH_PERCENT) label.hint = tr('considere /compact');
   return label;
 }
+
+export function contextToShow(agent: AgentInfo | undefined): ContextInfo | undefined {
+  if (!agent || agent.kind !== 'main' || agent.status === 'offline' || agent.status === 'done') return undefined;
+  return agent.context;
+}
