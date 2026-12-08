@@ -22,6 +22,10 @@ instalação está no README principal.
   `npm run usage:install`: o seu statusline fica intocado. A conta é a pasta de `CLAUDE_CONFIG_DIR` (o primeiro
   item) ou `~/.claude` (`~` é o `HOME`; no Windows sem ele, o `USERPROFILE`). Valores iguais gravados há menos de
   10 s não são regravados; falha ao gravar = silêncio.
+- **Contexto da sessão:** no início da sessão e a cada `session.measure`, lê `$.session.usage().context` e grava
+  `<pasta de uso>/context/<sessão>.json` (`sessionId`, `percent`, `tokens`, `window`, `fetchedAt`) para a barra de
+  contexto do Habblaud. A porcentagem sai de `tokens ÷ window`. O tap de statusline grava o mesmo arquivo a partir de
+  `context_window`. Valores iguais gravados há menos de 10 s não são regravados; falha ao gravar = silêncio.
 - **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Habblaud local
   (`GET http://127.0.0.1:<HABBLAUD_PORT ou 4747>/api/mod/summary`) quem está esperando, já sem esta sessão e os
   subagentes dela, e mostra `🏢 Valentina precisa de você em loja-virtual` ou

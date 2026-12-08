@@ -62,3 +62,18 @@ agente, no estilo da status line do Claude Code.
 - Limiar do aviso "considere /compact" (proposta: 80%).
 - Mapa de modelo para tamanho de janela na reserva.
 - Testes: seguir o padrão dos `*.test.ts` vizinhos.
+
+## Decisões da implementação
+
+- Arquivo de contexto: `<pasta de uso>/context/<sessionId>.json` com `sessionId`, `percent`, `tokens`, `window` e
+  `fetchedAt`. O tap só aceita `session_id` com letras, números, `_` e `-` (até 128), para o nome do arquivo nunca sair
+  da pasta.
+- O servidor ignora registro parado há mais de 10 minutos, apaga arquivo com mais de 24 horas e relê a pasta a cada 5 s;
+  a mudança só gera atualização para a página quando o conteúdo muda.
+- O mod calcula a porcentagem por `tokens ÷ window`: o `percent` de `$.session.usage().context` não é usado.
+- Reserva pelo transcript: `stats.contextTokens` guarda o uso da resposta mais recente (não o acumulado). A janela é
+  200k, ou 1M quando o id do modelo contém `[1m]`.
+- A barra só aparece quando a caixa de mensagem está pronta para enviar; sem dado de contexto, fica escondida.
+- O modo demo ganhou contexto derivado de `hash32` e dos tokens acumulados, sem consumir o sorteio.
+- Os nomes `context_window.used_percentage`, `context_window_size` e `current_usage` do JSON da status line vieram do
+  script de status line do usuário e da documentação, não de uma captura real: conferir numa sessão com o tap ativo.
