@@ -73,7 +73,7 @@ agente, no estilo da status line do Claude Code.
 - O mod calcula a porcentagem por `tokens ÷ window`: o `percent` de `$.session.usage().context` não é usado.
 - Reserva pelo transcript: `stats.contextTokens` guarda o uso da resposta mais recente (não o acumulado). A janela é
   200k, ou 1M quando o id do modelo contém `[1m]`.
-- A barra só aparece quando a caixa de mensagem está pronta para enviar; sem dado de contexto, fica escondida.
+- A barra aparece para todo agente principal vivo que tenha dado de contexto, inclusive com a caixa em modo dica (plugin de mensagens não conectado); sem dado, fica escondida. Vista no terminal ao vivo de uma sessão real.
 - O modo demo ganhou contexto derivado de `hash32` e dos tokens acumulados, sem consumir o sorteio.
 - Os nomes `context_window.used_percentage`, `context_window_size` e `current_usage` do JSON da status line vieram do
   script de status line do usuário e da documentação, não de uma captura real: conferir numa sessão com o tap ativo.
