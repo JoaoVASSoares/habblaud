@@ -155,11 +155,22 @@ export interface TaskItem {
   activeForm?: string;
 }
 
+export interface ContextInfo {
+  /** 0 a 100. */
+  percent: number;
+  tokens?: number;
+  window?: number;
+  /** 'exact': registro da status line ou do mod; 'estimated': calculado pelo transcript. */
+  source: 'exact' | 'estimated';
+}
+
 export interface AgentStats {
   toolCalls: number;
   /** input + cache read + cache creation. */
   tokensIn: number;
   tokensOut: number;
+  /** Tamanho do contexto na resposta mais recente (input + cache read + cache creation). */
+  contextTokens?: number;
   costUSD?: number;
   linesAdded?: number;
   linesRemoved?: number;
@@ -210,6 +221,8 @@ export interface AgentInfo {
   /** Quando o status mudou pela última vez (epoch ms). */
   statusSince: number;
   stats: AgentStats;
+  /** Uso da janela de contexto da sessão (só agente principal do Claude Code). */
+  context?: ContextInfo;
   /** Semente 32-bit para a aparência determinística do personagem. */
   seed: number;
   /** Peças escolhidas no editor do personagem, aplicadas por cima da aparência da `seed` (ver shared/appearance.ts). */
