@@ -33,6 +33,9 @@ export const OFFLINE_POLL_MS = 30_000
 export const FETCH_TIMEOUT_MS = 2_000
 /** Valores idênticos gravados há menos que isto não são regravados (a mesma regra do tap). */
 export const MIN_REWRITE_MS = 10_000
+
+const LARGE_WINDOW = 1_000_000
+const LARGE_WINDOW_BASE = 400_000
 /** Nomes na linha embaixo do prompt antes do "e mais N". */
 const MAX_NAMES = 3
 
@@ -185,8 +188,9 @@ export function usageRecord(rateLimits: readonly SessionRateLimit[], configDir: 
 export function contextRecord(context: { window: number; tokens?: number }, sessionId: string, now: number): ContextRecord | undefined {
   const { window, tokens } = context
   if (!sessionId || tokens === undefined || !Number.isFinite(window) || !Number.isFinite(tokens) || window <= 0 || tokens < 0) return undefined
-  const percent = Math.min(100, (tokens / window) * 100)
-  return { sessionId, percent, tokens, window, fetchedAt: now }
+  const base = window >= LARGE_WINDOW ? LARGE_WINDOW_BASE : window
+  const percent = Math.min(100, (tokens / base) * 100)
+  return { sessionId, percent, tokens, window: base, fetchedAt: now }
 }
 
 /** Texto numa linha só (nomes e salas vêm do servidor; uma quebra de linha estragaria a linha de status). */

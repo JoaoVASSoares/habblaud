@@ -19,6 +19,10 @@ describe('parseContextFile', () => {
     });
   });
 
+  it('janela de 1M no registro vira a base de 400k do Claude Code', () => {
+    expect(parseContextFile(record({ percent: 62, tokens: 246_866, window: 1_000_000 }), NOW)?.info).toEqual({ percent: 62, tokens: 246_866, window: 400_000, source: 'exact' });
+  });
+
   it('limita a porcentagem a 0–100', () => {
     expect(parseContextFile(record({ percent: 150 }), NOW)?.info.percent).toBe(100);
     expect(parseContextFile(record({ percent: -3 }), NOW)?.info.percent).toBe(0);

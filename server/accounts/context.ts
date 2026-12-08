@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { effectiveWindow } from '../../shared/context';
 import type { ContextInfo } from '../../shared/types';
 
 const MAX_FILE_BYTES = 64 * 1024;
@@ -33,7 +34,7 @@ export function parseContextFile(raw: string, now: number): ContextRecord | unde
   const tokens = num(r.tokens);
   const window = num(r.window);
   if (tokens !== undefined) info.tokens = tokens;
-  if (window !== undefined) info.window = window;
+  if (window !== undefined) info.window = effectiveWindow(window);
   return { sessionId, info, fetchedAt: Math.min(now, fetchedAt) };
 }
 

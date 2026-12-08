@@ -1,7 +1,8 @@
 import type { ContextInfo } from './types';
 
 export const CONTEXT_WINDOW_DEFAULT = 200_000;
-export const CONTEXT_WINDOW_LARGE = 1_000_000;
+export const CONTEXT_WINDOW_LARGE_RAW = 1_000_000;
+export const CONTEXT_WINDOW_LARGE = 400_000;
 export const CONTEXT_WARN_PERCENT = 50;
 export const CONTEXT_HIGH_PERCENT = 80;
 export const CONTEXT_BLOCKS = 8;
@@ -22,6 +23,10 @@ export function formatTokens(n: number): string {
   if (n >= 1_000_000) return `${Math.round(n / 100_000) / 10}M`.replace('.0M', 'M');
   if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
   return String(Math.round(n));
+}
+
+export function effectiveWindow(size: number): number {
+  return size >= CONTEXT_WINDOW_LARGE_RAW ? CONTEXT_WINDOW_LARGE : size;
 }
 
 export function contextWindowOf(model: string | undefined): number {

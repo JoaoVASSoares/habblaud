@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contextBlocks, contextLevel, contextWindowOf, estimateContext, formatTokens } from './context';
+import { contextBlocks, contextLevel, contextWindowOf, effectiveWindow, estimateContext, formatTokens } from './context';
 
 describe('contexto da sessão', () => {
   it('contextLevel muda em 50 e 80', () => {
@@ -23,9 +23,14 @@ describe('contexto da sessão', () => {
     expect(formatTokens(900)).toBe('900');
   });
 
-  it('contextWindowOf usa 200k, ou 1M com [1m] no id do modelo', () => {
+  it('contextWindowOf usa 200k, ou 400k (a base do Claude Code na janela de 1M) com [1m] no id do modelo', () => {
     expect(contextWindowOf(undefined)).toBe(200_000);
-    expect(contextWindowOf('claude-opus-4[1m]')).toBe(1_000_000);
+    expect(contextWindowOf('claude-opus-4[1m]')).toBe(400_000);
+  });
+
+  it('effectiveWindow: janela de 1M vale 400k; as demais ficam como estão', () => {
+    expect(effectiveWindow(1_000_000)).toBe(400_000);
+    expect(effectiveWindow(200_000)).toBe(200_000);
   });
 
   it('estimateContext marca como estimado e limita a 100%', () => {
@@ -33,7 +38,7 @@ describe('contexto da sessão', () => {
     expect(estimateContext(9e9, undefined).percent).toBe(100);
   });
 
-  it('estimateContext: acima de 200k de tokens a janela só pode ser a de 1M', () => {
-    expect(estimateContext(366_000, 'claude-sonnet-5-5')).toEqual({ percent: 37, tokens: 366_000, window: 1_000_000, source: 'estimated' });
+  it('estimateContext: acima de 200k de tokens a janela só pode ser a grande (400k de base)', () => {
+    expect(estimateContext(246_866, 'claude-sonnet-5-5')).toEqual({ percent: 62, tokens: 246_866, window: 400_000, source: 'estimated' });
   });
 });

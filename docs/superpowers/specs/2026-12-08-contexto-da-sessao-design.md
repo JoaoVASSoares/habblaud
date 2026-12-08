@@ -70,10 +70,13 @@ agente, no estilo da status line do Claude Code.
   da pasta.
 - O servidor ignora registro parado há mais de 10 minutos, apaga arquivo com mais de 24 horas e relê a pasta a cada 5 s;
   a mudança só gera atualização para a página quando o conteúdo muda.
-- O mod calcula a porcentagem por `tokens ÷ window`: o `percent` de `$.session.usage().context` não é usado.
+- Base do percentual: numa sessão com janela de 1M, o Claude Code calcula `used_percentage` sobre ~400k (medido em
+  três sessões reais: 246 866 tokens = 62%, 128 724 = 32%, 321 539 = 80%). O Habblaud trata janela de 1M como 400k no
+  leitor do servidor, no mod e na estimativa; a barra mostra `62% · 247k/400k`, igual à status line.
+- O mod calcula a porcentagem por `tokens ÷ base`: o `percent` de `$.session.usage().context` não é usado.
 - Reserva pelo transcript: `stats.contextTokens` guarda o uso da resposta mais recente (não o acumulado). A janela é
-  200k, ou 1M quando o id do modelo contém `[1m]`.
+  200k; acima de 200k tokens, ou com `[1m]` no id do modelo, a base é 400k.
 - A barra aparece para todo agente principal vivo que tenha dado de contexto, inclusive com a caixa em modo dica (plugin de mensagens não conectado); sem dado, fica escondida. Vista no terminal ao vivo de uma sessão real.
 - O modo demo ganhou contexto derivado de `hash32` e dos tokens acumulados, sem consumir o sorteio.
-- Os nomes `context_window.used_percentage`, `context_window_size` e `current_usage` do JSON da status line vieram do
-  script de status line do usuário e da documentação, não de uma captura real: conferir numa sessão com o tap ativo.
+- Os nomes `session_id`, `context_window.used_percentage`, `context_window_size` e `current_usage` foram conferidos com
+  o tap instalado numa sessão real.

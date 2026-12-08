@@ -106,6 +106,14 @@ describe('contexto da sessão', () => {
     expect(JSON.parse(w.contextWrites[1]!.text)).toMatchObject({ percent: 62, tokens: 124_000 })
   })
 
+  test('janela de 1M: a porcentagem e a janela gravadas seguem a base de 400k do Claude Code', async ($, on) => {
+    const w = world(on, { surfaces: [] })
+    await $.session.measure({ context: { window: 1_000_000, tokens: 246_866, percent: 0.25 }, rateLimits: LIMITS, changed: ['context'] })
+    const rec = JSON.parse(w.contextWrites[0]!.text)
+    expect(rec).toMatchObject({ tokens: 246_866, window: 400_000 })
+    expect(Math.round(rec.percent)).toBe(62)
+  })
+
   test('janela zero, tokens negativos ou acima da janela: nada ou limitado a 100', async ($, on) => {
     const w = world(on, { surfaces: [] })
     await $.session.measure({ context: { window: 0, tokens: 10, percent: 0 }, rateLimits: LIMITS, changed: ['context'] })
