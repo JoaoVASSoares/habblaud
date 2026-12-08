@@ -52,6 +52,15 @@ export interface UsageRecord {
   source: 'mod'
 }
 
+/** O arquivo de contexto da sessão: o formato que o tap grava em <uso>/context/<sessão>.json. */
+export interface ContextRecord {
+  sessionId: string
+  percent: number
+  tokens: number
+  window: number
+  fetchedAt: number
+}
+
 /** Quem precisa de você, como GET /api/mod/summary devolve (sem demo e sem esta sessão). */
 export interface WaitingAgent {
   id: string
@@ -172,6 +181,14 @@ export function usageRecord(rateLimits: readonly SessionRateLimit[], configDir: 
   return rec
 }
 
+/** O registro de contexto, ou undefined sem janela positiva ou com tokens negativos; a porcentagem sai de tokens ÷ janela. */
+export function contextRecord(context: { window: number; tokens: number }, sessionId: string, now: number): ContextRecord | undefined {
+  const { window, tokens } = context
+  if (!sessionId || !Number.isFinite(window) || !Number.isFinite(tokens) || window <= 0 || tokens < 0) return undefined
+  const percent = Math.min(100, (tokens / window) * 100)
+  return { sessionId, percent, tokens, window, fetchedAt: now }
+}
+
 /** Texto numa linha só (nomes e salas vêm do servidor; uma quebra de linha estragaria a linha de status). */
 function oneLine(s: string): string {
   return s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim()
@@ -250,6 +267,7 @@ export function outdatedText(url: string): string {
 let env: ModEnv | undefined
 /** Última gravação do arquivo de uso (chave = arquivo + valores), para não regravar o mesmo em menos de 10 s. */
 let lastWrite: { key: string; at: number } | undefined
+let lastContextWrite: { key: string; at: number } | undefined
 /** Texto da linha de status; null = ainda não mexemos nela nesta carga (a primeira chamada sempre passa). */
 let lastStatus: string | undefined | null = null
 let timer: { cancel: () => void } | undefined
@@ -292,6 +310,20 @@ async function writeUsage($: EngineInterface, rateLimits: readonly SessionRateLi
   // metade e fica com o último registro bom (server/accounts/statusline.ts).
   await $.fs.write(file, `${JSON.stringify(rec)}\n`)
   lastWrite = { key, at: now }
+}
+
+/** Grava o contexto desta sessão (se mudou ou já passou o intervalo). Pode lançar: quem chama engole. */
+async function writeContext($: EngineInterface, context: { window: number; tokens: number }): Promise<void> {
+  const e = await readEnv($)
+  if (!e.usageDir) return
+  const [now, sessionId] = await Promise.all([$.clock.now(), $.session.id()])
+  const rec = contextRecord(context, sessionId, now)
+  if (!rec) return
+  const file = `${e.usageDir}/context/${rec.sessionId}.json`
+  const key = JSON.stringify([file, rec.percent, rec.tokens, rec.window])
+  if (lastContextWrite && lastContextWrite.key === key && now - lastContextWrite.at >= 0 && now - lastContextWrite.at < MIN_REWRITE_MS) return
+  await $.fs.write(file, `${JSON.stringify(rec)}\n`)
+  lastContextWrite = { key, at: now }
 }
 
 /** GET /api/mod/summary com prazo de 2 s; nunca lança. */
@@ -385,6 +417,12 @@ export const register: Register = (on) => {
       // falha ao gravar = silêncio (o Habblaud continua com o último número que tinha)
     }
     try {
+      const usage = await $.session.usage()
+      await writeContext($, usage.context)
+    } catch {
+      // falha ao gravar = silêncio
+    }
+    try {
       schedule($, POLL_MS)
     } catch {
       // sem o aviso embaixo do prompt, o resto segue
@@ -397,6 +435,11 @@ export const register: Register = (on) => {
   on('session.measure', async ($, e, next) => {
     try {
       await writeUsage($, e.rateLimits)
+    } catch {
+      // falha ao gravar = silêncio
+    }
+    try {
+      await writeContext($, e.context)
     } catch {
       // falha ao gravar = silêncio
     }

@@ -41,6 +41,7 @@ function world(on: On, w: World = {}) {
   const clock = mock.clock(on, { now: NOW })
   mock.env(on, w.env ?? { HOME: '/home/fulano', CLAUDE_CONFIG_DIR: '~/.claude-conta2,/outra/pasta', HABBLAUD_PORT: PORT })
   const writes: Array<{ path: string; text: string }> = []
+  const contextWrites: Array<{ path: string; text: string }> = []
   const fetches: string[] = []
   const statuses: Array<string | undefined> = []
   const commands: string[] = []
@@ -55,7 +56,7 @@ function world(on: On, w: World = {}) {
   on('session.surfaces', () => ({ value: w.surfaces ?? ['terminal'] }))
   on('fs.write', ($, e) => {
     if (w.writeFails) return { deny: 'EACCES: permissão negada' }
-    writes.push({ path: e.path, text: e.text })
+    ;(/[\\/]context[\\/]/.test(e.path) ? contextWrites : writes).push({ path: e.path, text: e.text })
     return { value: undefined }
   })
   on('ui.status', ($, e) => {
@@ -72,7 +73,7 @@ function world(on: On, w: World = {}) {
     }
     return { value: 'status' in a ? response(a.status, a.text) : response(200, JSON.stringify(a)) }
   })
-  return { clock, writes, fetches, statuses, commands }
+  return { clock, writes, contextWrites, fetches, statuses, commands }
 }
 
 const START = { cwd: '/work', surface: 'terminal', isInteractive: true } as const
@@ -82,6 +83,44 @@ const RUN: CommandRunInput = { command: 'habblaud', args: '', origin: { kind: 'c
 function response(status: number, text: string): HttpResponse {
   return { status, ok: status >= 200 && status < 300, headers: { 'content-type': 'application/json' }, text }
 }
+
+describe('contexto da sessão', () => {
+  const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:/, '')
+
+  test('session.start grava context/<sessão>.json com a porcentagem calculada por tokens e janela', async ($, on) => {
+    const w = world(on)
+    await $.session.start(START)
+    expect(w.contextWrites.length).toBe(1)
+    expect(norm(w.contextWrites[0]!.path)).toBe('/home/fulano/.habblaud/usage/context/sess-1.json')
+    expect(JSON.parse(w.contextWrites[0]!.text)).toEqual({ sessionId: 'sess-1', percent: 0.5, tokens: 1_000, window: 200_000, fetchedAt: NOW })
+  })
+
+  test('session.measure grava de novo quando o contexto muda e não regrava o mesmo valor em menos de 10 s', async ($, on) => {
+    const w = world(on, { surfaces: [] })
+    await $.session.start(START)
+    await w.clock.advance(5_000)
+    await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['context'] })
+    expect(w.contextWrites.length).toBe(1)
+    await $.session.measure({ context: { window: 200_000, tokens: 124_000, percent: 0.62 }, rateLimits: LIMITS, changed: ['context'] })
+    expect(w.contextWrites.length).toBe(2)
+    expect(JSON.parse(w.contextWrites[1]!.text)).toMatchObject({ percent: 62, tokens: 124_000 })
+  })
+
+  test('janela zero, tokens negativos ou acima da janela: nada ou limitado a 100', async ($, on) => {
+    const w = world(on, { surfaces: [] })
+    await $.session.measure({ context: { window: 0, tokens: 10, percent: 0 }, rateLimits: LIMITS, changed: ['context'] })
+    await $.session.measure({ context: { window: 200_000, tokens: -5, percent: 0 }, rateLimits: LIMITS, changed: ['context'] })
+    expect(w.contextWrites.length).toBe(0)
+    await $.session.measure({ context: { window: 200_000, tokens: 300_000, percent: 1 }, rateLimits: LIMITS, changed: ['context'] })
+    expect(JSON.parse(w.contextWrites[0]!.text)).toMatchObject({ percent: 100 })
+  })
+
+  test('gravação negada não derruba o hook nem a do uso do plano', async ($, on) => {
+    const w = world(on, { writeFails: true })
+    await $.session.start(START)
+    expect(w.contextWrites.length).toBe(0)
+  })
+})
 
 describe('uso do plano', () => {
   test('session.start grava o arquivo no formato do tap, com source "mod"', async ($, on) => {
