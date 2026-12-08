@@ -6,6 +6,7 @@
 import http from 'node:http';
 import { basename, dirname, join } from 'node:path';
 import { codexDirsRefused, isDefaultDir } from './accounts/detect';
+import { ContextReader } from './accounts/context';
 import { AccountsService } from './accounts/service';
 import { codexAppServerOffReason, isTruthy, loadConfig, messagesOffReason, terminalOffReason, worldSocketUrl } from './config';
 import { createApiHandler, sendJson } from './http/app';
@@ -129,6 +130,7 @@ const accounts = new AccountsService({
   usageDir: config.usageDir,
   onChange: () => late.office?.markDirty(),
 });
+const contextReader = new ContextReader(join(config.usageDir, 'context'));
 const office = new Office({
   names,
   roomAlias: (path) => roomAliases.get(path),
@@ -138,6 +140,7 @@ const office = new Office({
   build: config.dev ? undefined : createBuildReader(config.rootDir),
   startedAt,
   accounts: (sessions) => accounts.list(sessions),
+  context: () => contextReader.read(Date.now()),
   sources: () => late.agents?.sources() ?? [],
   accountName: (id) => accounts.find(id)?.detected.name,
   terminal: config.terminal,
@@ -426,6 +429,14 @@ if (config.demo) office.setDemo(true);
 // As fontes síncronas (a do Claude Code) terminam o boot aqui, antes de o hub começar a transmitir.
 void agents.start();
 accounts.start();
+let contextSignature = '';
+const contextTimer = setInterval(() => {
+  const signature = JSON.stringify([...contextReader.read(Date.now())]);
+  if (signature === contextSignature) return;
+  contextSignature = signature;
+  office.markDirty();
+}, 5_000);
+contextTimer.unref();
 hub.start();
 if (timeline) {
   timeline.start();
@@ -699,6 +710,7 @@ function shutdown(signal: string): void {
   stats.stop();
   agents.stop();
   accounts.stop();
+  clearInterval(contextTimer);
   hub.stop();
   terminals?.stop();
   timeline?.stop();

@@ -473,6 +473,7 @@ class LineParser {
     const tout = n(r.output_tokens);
     const s = this.s;
     if (s.skipUsage?.has(msgId)) return;
+    if (tin > 0) s.stats.contextTokens = tin;
     if (s.firstMsgIds && s.firstMsgIds.size < FIRST_MSG_IDS && !s.usageByMsg.has(msgId)) s.firstMsgIds.add(msgId);
     // Linhas da mesma mensagem repetem o uso (às vezes parcial): conta só o acréscimo.
     const prev = s.usageByMsg.get(msgId) ?? { tin: 0, tout: 0 };

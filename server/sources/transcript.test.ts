@@ -244,6 +244,15 @@ describe('parseLine — títulos, tarefas e números', () => {
     expect(s.stats.toolCalls).toBe(1);
   });
 
+  it('contextTokens: uso da resposta mais recente, não o acumulado', () => {
+    const s = createTranscriptState();
+    feed(s, [L.assistant([L.text('a')], { msgId: 'm1', usage: { input_tokens: 10, output_tokens: 1, cache_read_input_tokens: 90_000, cache_creation_input_tokens: 5_000 } })]);
+    expect(s.stats.contextTokens).toBe(95_010);
+    feed(s, [L.assistant([L.text('b')], { msgId: 'm2', usage: { input_tokens: 4, output_tokens: 1, cache_read_input_tokens: 20_000, cache_creation_input_tokens: 0 } })]);
+    expect(s.stats.contextTokens).toBe(20_004);
+    expect(s.stats.tokensIn).toBe(95_010 + 20_004);
+  });
+
   it('cost-state mais recente vale; modelo, branch e modo de permissão', () => {
     const s = createTranscriptState();
     feed(s, [

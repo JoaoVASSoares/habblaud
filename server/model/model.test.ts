@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Activity } from '../../shared/types';
+import type { Activity, ContextInfo } from '../../shared/types';
 import { nameKey } from '../../shared/appearance';
 import { hash32 } from '../../shared/hash';
 import { NAME_POOL } from '../../shared/names';
@@ -767,6 +767,34 @@ describe('Office', () => {
     on.setDemo(true);
     expect(on.commit().snapshot.agents.filter((a) => a.canMessage).every((a) => a.kind === 'main' && a.id.startsWith('demo:'))).toBe(true);
     expect(on.commit().snapshot.agents.some((a) => a.canMessage)).toBe(true);
+  });
+});
+
+describe('Office: contexto da sessão', () => {
+  const deps = { names: new NameStore(null), version: 't', startedAt: 0, accounts: () => [], sources: () => [], accountName: () => undefined };
+  const stats = { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 };
+  const transcript = (contextTokens?: number) => ({ title: undefined, tasks: [], stats: { ...stats, contextTokens }, model: undefined }) as unknown as Parameters<Office['applyTranscript']>[1];
+
+  it('registro da sessão vira context exato; sem registro, estimativa do transcript', () => {
+    const exact = new Map<string, ContextInfo>([['s1', { percent: 62, tokens: 124_000, window: 200_000, source: 'exact' }]]);
+    const office = new Office({ ...deps, context: () => exact });
+    office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: '/p/a', role: 'Agente principal', startedAt: 0, status: 'working' });
+    office.addMain({ id: 'acc:2', account: 'acc', sessionId: 's2', cwd: '/p/b', role: 'Agente principal', startedAt: 0, status: 'working' });
+    office.applyTranscript('acc:2', transcript(100_000));
+    const agents = new Map(office.commit().snapshot.agents.map((a) => [a.id, a]));
+    expect(agents.get('acc:1')?.context).toEqual({ percent: 62, tokens: 124_000, window: 200_000, source: 'exact' });
+    expect(agents.get('acc:2')?.context).toEqual({ percent: 50, tokens: 100_000, window: 200_000, source: 'estimated' });
+  });
+
+  it('subagente, agente encerrado e agente sem dado não ganham context', () => {
+    const exact = new Map<string, ContextInfo>([['s1', { percent: 62, source: 'exact' }]]);
+    const office = new Office({ ...deps, context: () => exact });
+    office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: '/p/a', role: 'Agente principal', startedAt: 0, status: 'working' });
+    office.addSub({ id: 's1:sub', parentId: 'acc:1', sessionId: 's1', role: 'Explore', background: false, startedAt: 0 });
+    office.addMain({ id: 'acc:3', account: 'acc', sessionId: 's3', cwd: '/p/c', role: 'Agente principal', startedAt: 0, status: 'working' });
+    expect(office.commit().snapshot.agents.filter((a) => a.context).map((a) => a.id)).toEqual(['acc:1']);
+    office.closeMain('acc:1');
+    expect(office.commit().snapshot.agents.some((a) => a.context)).toBe(false);
   });
 });
 
