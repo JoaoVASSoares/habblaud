@@ -125,18 +125,22 @@ export function writeUsage(rec, dir, now) {
 export function writeContext(rec, dir, now) {
   const folder = join(dir, 'context');
   const file = join(folder, `${rec.sessionId}.json`);
-  try {
-    const prev = JSON.parse(readFileSync(file, 'utf8'));
-    const same = JSON.stringify([prev.percent, prev.tokens, prev.window]) === JSON.stringify([rec.percent, rec.tokens, rec.window]);
-    if (same && typeof prev.fetchedAt === 'number' && now - prev.fetchedAt >= 0 && now - prev.fetchedAt < MIN_REWRITE_MS) return false;
-  } catch {
-    // primeiro registro (ou ilegível): grava
-  }
+  const prev = readJson(file);
+  const same = prev && JSON.stringify([prev.percent, prev.tokens, prev.window]) === JSON.stringify([rec.percent, rec.tokens, rec.window]);
+  if (same && typeof prev.fetchedAt === 'number' && now - prev.fetchedAt >= 0 && now - prev.fetchedAt < MIN_REWRITE_MS) return false;
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const tmp = `${file}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(rec)}\n`, { mode: 0o600 });
   renameSync(tmp, file);
   return true;
+}
+
+function readJson(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return undefined;
+  }
 }
 
 function isFile(p) {
@@ -175,20 +179,22 @@ export function tap(stdinText, env = process.env, now = Date.now()) {
     return false;
   }
   const dir = usageDirOf(env);
-  let wrote = false;
-  try {
+  const attempt = (write) => {
+    try {
+      return write() === true;
+    } catch {
+      return false;
+    }
+  };
+  const usage = attempt(() => {
     const rec = usageRecord(input, now, env);
-    if (rec) wrote = writeUsage(rec, dir, now) || wrote;
-  } catch {
-    // a captura de limites não atrapalha a de contexto
-  }
-  try {
+    return rec ? writeUsage(rec, dir, now) : false;
+  });
+  const context = attempt(() => {
     const rec = contextRecord(input, now);
-    if (rec) wrote = writeContext(rec, dir, now) || wrote;
-  } catch {
-    // falha ao gravar = silêncio
-  }
-  return wrote;
+    return rec ? writeContext(rec, dir, now) : false;
+  });
+  return usage || context;
 }
 
 async function readStdin() {

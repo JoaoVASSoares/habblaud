@@ -115,6 +115,12 @@ describe('contexto da sessão', () => {
     expect(JSON.parse(w.contextWrites[0]!.text)).toMatchObject({ percent: 100 })
   })
 
+  test('tokens ausentes (antes da primeira resposta): nada é gravado', async ($, on) => {
+    const w = world(on, { surfaces: [] })
+    await $.session.measure({ context: { window: 200_000 }, rateLimits: LIMITS, changed: ['context'] })
+    expect(w.contextWrites.length).toBe(0)
+  })
+
   test('gravação negada não derruba o hook nem a do uso do plano', async ($, on) => {
     const w = world(on, { writeFails: true })
     await $.session.start(START)

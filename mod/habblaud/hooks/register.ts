@@ -182,9 +182,9 @@ export function usageRecord(rateLimits: readonly SessionRateLimit[], configDir: 
 }
 
 /** O registro de contexto, ou undefined sem janela positiva ou com tokens negativos; a porcentagem sai de tokens ÷ janela. */
-export function contextRecord(context: { window: number; tokens: number }, sessionId: string, now: number): ContextRecord | undefined {
+export function contextRecord(context: { window: number; tokens?: number }, sessionId: string, now: number): ContextRecord | undefined {
   const { window, tokens } = context
-  if (!sessionId || !Number.isFinite(window) || !Number.isFinite(tokens) || window <= 0 || tokens < 0) return undefined
+  if (!sessionId || tokens === undefined || !Number.isFinite(window) || !Number.isFinite(tokens) || window <= 0 || tokens < 0) return undefined
   const percent = Math.min(100, (tokens / window) * 100)
   return { sessionId, percent, tokens, window, fetchedAt: now }
 }
@@ -313,7 +313,7 @@ async function writeUsage($: EngineInterface, rateLimits: readonly SessionRateLi
 }
 
 /** Grava o contexto desta sessão (se mudou ou já passou o intervalo). Pode lançar: quem chama engole. */
-async function writeContext($: EngineInterface, context: { window: number; tokens: number }): Promise<void> {
+async function writeContext($: EngineInterface, context: { window: number; tokens?: number }): Promise<void> {
   const e = await readEnv($)
   if (!e.usageDir) return
   const [now, sessionId] = await Promise.all([$.clock.now(), $.session.id()])

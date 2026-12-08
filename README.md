@@ -887,7 +887,7 @@ stale readings, demo accounts or the timelapse), and it is silent: no sound and 
   file first goes to `settings.json.habblaud-backup-<data>`. If the account had no statusline, one is created that only
   captures usage. `npm run usage:install -- --dry-run` shows what would change without writing anything.
 - The tap passes the same JSON on to your statusline (output and exit code are still its own) and writes **only**
-  `{accountId, configDir, fetchedAt, five_hour, seven_day}` — no prompts, costs or project paths. Any
+  `{accountId, configDir, fetchedAt, five_hour, seven_day}` (plus, per session in `context/<session>.json`, only `{sessionId, percent, tokens, window, fetchedAt}` for the context bar) — no prompts, costs or project paths. Any
   failure while capturing is ignored: the statusline never breaks because of Habblaud.
 
 | Source | How it works |

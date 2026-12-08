@@ -465,6 +465,13 @@ class LineParser {
     this.changed();
   }
 
+  private contextAfterCompact(): void {
+    const meta = this.j.compactMetadata as Record<string, unknown> | undefined;
+    const post = meta?.postTokens;
+    if (typeof post === 'number' && Number.isFinite(post) && post >= 0) this.s.stats.contextTokens = post;
+    else delete this.s.stats.contextTokens;
+  }
+
   private usage(msgId: string, u: unknown): void {
     if (!u || typeof u !== 'object') return;
     const r = u as Record<string, unknown>;
@@ -801,6 +808,7 @@ class LineParser {
       case 'compact_boundary':
         // Fora do push: ele sai cedo sem activities, e o prefixo dos subagentes também conta.
         this.s.stats.compactions = (this.s.stats.compactions ?? 0) + 1;
+        this.contextAfterCompact();
         this.changed();
         this.push(SPECIAL.compact());
         return;

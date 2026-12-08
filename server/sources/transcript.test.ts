@@ -253,6 +253,17 @@ describe('parseLine — títulos, tarefas e números', () => {
     expect(s.stats.tokensIn).toBe(95_010 + 20_004);
   });
 
+  it('compactação: contextTokens vira o postTokens do boundary, ou some quando ele não traz', () => {
+    const s = createTranscriptState();
+    feed(s, [
+      L.assistant([L.text('a')], { msgId: 'm1', usage: { input_tokens: 10, output_tokens: 1, cache_read_input_tokens: 180_000, cache_creation_input_tokens: 0 } }),
+      L.system('compact_boundary', { compactMetadata: { trigger: 'manual', postTokens: 21_620 } }),
+    ]);
+    expect(s.stats.contextTokens).toBe(21_620);
+    feed(s, [L.system('compact_boundary', { compactMetadata: { trigger: 'auto' } })]);
+    expect(s.stats.contextTokens).toBeUndefined();
+  });
+
   it('cost-state mais recente vale; modelo, branch e modo de permissão', () => {
     const s = createTranscriptState();
     feed(s, [

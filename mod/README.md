@@ -54,7 +54,7 @@ carregar o módulo; nada fora desta lista é chamado):
 ```
 ❯ ./register.ts hooks: session.start, session.measure, command.run{command=habblaud}
 ❯ ./register.ts answers its own command: command.run{command=habblaud}
-❯ ./register.ts calls: $.clock.after (via askHabblaud), $.clock.every (via schedule), $.clock.now (via writeUsage), $.command.register, $.env.get (via readEnv), $.fs.write (via writeUsage), $.http.fetch (via askHabblaud), $.session.id (via poll), $.session.surfaces (via poll), $.session.usage, $.ui.status (via setStatus)
+❯ ./register.ts calls: $.clock.after (via askHabblaud), $.clock.every (via schedule), $.clock.now (via writeContext, writeUsage), $.command.register, $.env.get (via readEnv), $.fs.write (via writeContext, writeUsage), $.http.fetch (via askHabblaud), $.session.id (via poll, writeContext), $.session.surfaces (via poll), $.session.usage, $.ui.status (via setStatus)
 ❯ ./register.ts env writes: nothing
 ❯ ./register.ts env reads: CLAUDE_CONFIG_DIR, HABBLAUD_LANG, HABBLAUD_PORT, HABBLAUD_USAGE_DIR, HOME, USERPROFILE
 ```

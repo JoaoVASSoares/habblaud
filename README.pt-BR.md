@@ -898,7 +898,7 @@ Desligue em **Configurações › Avisos › Avisos de limite de uso**.
   arquivo vai antes para `settings.json.habblaud-backup-<data>`. Se a conta não tinha statusline, é criado um que só
   captura o uso. `npm run usage:install -- --dry-run` mostra o que mudaria sem gravar.
 - O tap repassa o mesmo JSON ao seu statusline (saída e código de saída continuam os dele) e grava **somente**
-  `{accountId, configDir, fetchedAt, five_hour, seven_day}` — nada de prompts, custos ou caminhos de projeto. Qualquer
+  `{accountId, configDir, fetchedAt, five_hour, seven_day}` (e, por sessão, em `context/<sessão>.json`, só `{sessionId, percent, tokens, window, fetchedAt}` do contexto) — nada de prompts, custos ou caminhos de projeto. Qualquer
   falha na captura é ignorada: o statusline nunca quebra por causa do Habblaud.
 
 | Fonte | Como funciona |

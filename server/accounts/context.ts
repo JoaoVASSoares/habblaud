@@ -69,7 +69,7 @@ export class ContextReader {
         try {
           unlinkSync(path);
         } catch {
-          // sem permissão para apagar: o arquivo só fica de fora
+          continue;
         }
         continue;
       }

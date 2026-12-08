@@ -29,6 +29,6 @@ export function contextWindowOf(model: string | undefined): number {
 }
 
 export function estimateContext(tokens: number, model: string | undefined): ContextInfo {
-  const window = contextWindowOf(model);
+  const window = tokens > CONTEXT_WINDOW_DEFAULT ? CONTEXT_WINDOW_LARGE : contextWindowOf(model);
   return { percent: clampPercent(Math.round((tokens / window) * 100)), tokens, window, source: 'estimated' };
 }

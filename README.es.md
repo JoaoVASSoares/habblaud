@@ -907,7 +907,7 @@ notificación del navegador. Desactívalo en **Configuración › Avisos › Avi
   una copia del archivo va a `settings.json.habblaud-backup-<data>`. Si la cuenta no tenía statusline, se crea uno que
   solo captura el uso. `npm run usage:install -- --dry-run` muestra lo que cambiaría sin guardar nada.
 - El tap le pasa el mismo JSON a tu statusline (la salida y el código de salida siguen siendo los suyos) y guarda
-  **solamente** `{accountId, configDir, fetchedAt, five_hour, seven_day}`: nada de prompts, costos ni rutas de
+  **solamente** `{accountId, configDir, fetchedAt, five_hour, seven_day}` (y, por sesión en `context/<sesión>.json`, solo `{sessionId, percent, tokens, window, fetchedAt}` para la barra de contexto): nada de prompts, costos ni rutas de
   proyecto. Cualquier fallo en la captura se ignora: el statusline nunca se rompe por culpa de Habblaud.
 
 | Fuente | Cómo funciona |

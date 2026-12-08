@@ -916,7 +916,7 @@ timelapse) et reste silencieux : pas de son ni de notification du navigateur. D�
   statusline, il en crée une qui ne fait que capturer l'utilisation. `npm run usage:install -- --dry-run` montre ce qui
   changerait sans rien écrire.
 - La dérivation transmet le même JSON à votre statusline (sa sortie et son code de sortie restent inchangés) et
-  n'enregistre **que** `{accountId, configDir, fetchedAt, five_hour, seven_day}` — ni prompts, ni coûts, ni chemins de
+  n'enregistre **que** `{accountId, configDir, fetchedAt, five_hour, seven_day}` (et, par session dans `context/<session>.json`, seulement `{sessionId, percent, tokens, window, fetchedAt}` pour la barre de contexte) — ni prompts, ni coûts, ni chemins de
   projet. Tout échec de capture est ignoré : la statusline ne casse jamais à cause de Habblaud.
 
 | Source | Fonctionnement |

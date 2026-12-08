@@ -32,4 +32,8 @@ describe('contexto da sessão', () => {
     expect(estimateContext(124_000, undefined)).toEqual({ percent: 62, tokens: 124_000, window: 200_000, source: 'estimated' });
     expect(estimateContext(9e9, undefined).percent).toBe(100);
   });
+
+  it('estimateContext: acima de 200k de tokens a janela só pode ser a de 1M', () => {
+    expect(estimateContext(366_000, 'claude-sonnet-5-5')).toEqual({ percent: 37, tokens: 366_000, window: 1_000_000, source: 'estimated' });
+  });
 });
