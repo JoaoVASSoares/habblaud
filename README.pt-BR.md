@@ -649,6 +649,9 @@ e espera o próximo pedido, dar uma instrução nova ou corrigir o rumo, sem pro
 - **Imagens do agente:** prints e imagens que o agente cita (`SendUserFile`, `Read`, captura do navegador, caminho no
   resultado) aparecem como miniatura no terminal; um toque abre a imagem. Só PNG, JPG, GIF e WebP, com o terminal ligado
   (acesso local), e nunca de pastas de segredos (`.ssh`, `.env`, chaves...). A rota é `GET /api/terminal/image?path=`.
+- **Vídeos do agente:** caminhos de `.mp4`, `.webm` e `.mov` aparecem como player no terminal, até 200 MB. O servidor
+  responde por trechos (`Range`), então dá para avançar sem baixar tudo. No Docker, só toca o que está numa pasta
+  montada; o resto não aparece. `.mov` e `.mp4` em H.265 dependem do navegador.
 - **Anexos:** cole (`Ctrl`/`⌘`+`V`) ou arraste imagens e arquivos para a caixa. Eles aparecem em cima dela, com
   miniatura, e vão com a mensagem: até 5 por mensagem, 15 MB cada, e dá para mandar só os anexos, sem texto. Os
   arquivos são gravados no computador, em `~/.habblaud/attachments/`, e a mensagem leva os caminhos para o agente ler.

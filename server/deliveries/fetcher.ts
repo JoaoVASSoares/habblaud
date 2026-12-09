@@ -95,6 +95,10 @@ export class FileFetcher {
     return this.host.present();
   }
 
+  localPath(path: string): string | undefined {
+    return this.opts.direct ? path : this.opts.mapHostPath?.(path);
+  }
+
   async get(path: string): Promise<FetchResult> {
     const hit = this.cache.get(path);
     if (hit) {
@@ -102,7 +106,7 @@ export class FileFetcher {
       this.cache.set(path, hit);
       return { data: hit };
     }
-    const local = this.opts.direct ? path : this.opts.mapHostPath?.(path);
+    const local = this.localPath(path);
     if (local) {
       const r = this.readLocal(local);
       if ('data' in r || this.opts.direct) return r;

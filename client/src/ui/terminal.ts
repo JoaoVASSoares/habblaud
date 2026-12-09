@@ -12,6 +12,7 @@
 // testado em ui/terminal.test.ts; a montagem usa só textContent (o markdown das respostas vem de ui/markdown.ts).
 // Sessão do Codex: selo "Codex" no cabeçalho e um spinner neutro no rodapé (o ✻ é do Claude Code).
 import type { AgentInfo, Provider, RecentSession, TaskItem, TerminalEntry, TerminalInit } from '../../../shared/types';
+import { isVideoPath } from '../../../shared/media';
 import { MessageComposer } from './composer';
 import { ReplyCard } from './reply';
 import type { UiComponent, UiContext } from './context';
@@ -513,20 +514,31 @@ export function terminalImageUrl(path: string): string {
   return `/api/terminal/image?path=${encodeURIComponent(path)}`;
 }
 
+function mediaItem(path: string, strip: HTMLElement): HTMLElement {
+  const url = terminalImageUrl(path);
+  const name = path.split(/[\\/]/).pop() ?? path;
+  if (isVideoPath(path)) {
+    const video = h('video', { attrs: { src: url, controls: '', preload: 'metadata', title: name } });
+    const box = h('div', { class: 'ui-term__video' }, video);
+    video.addEventListener('error', () => {
+      box.remove();
+      if (!strip.childElementCount) strip.remove();
+    });
+    return box;
+  }
+  const img = h('img', { attrs: { src: url, alt: name } });
+  const link = h('a', { class: 'ui-term__image', title: name, attrs: { href: url, target: '_blank', rel: 'noopener' } }, img);
+  img.addEventListener('error', () => {
+    link.remove();
+    if (!strip.childElementCount) strip.remove();
+  });
+  return link;
+}
+
 function imageStrip(paths: readonly string[] | undefined): HTMLElement | null {
   if (!paths?.length) return null;
   const strip = h('div', { class: 'ui-term__images' });
-  for (const path of paths) {
-    const url = terminalImageUrl(path);
-    const name = path.split(/[\\/]/).pop() ?? path;
-    const img = h('img', { attrs: { src: url, alt: name } });
-    const link = h('a', { class: 'ui-term__image', title: name, attrs: { href: url, target: '_blank', rel: 'noopener' } }, img);
-    img.addEventListener('error', () => {
-      link.remove();
-      if (!strip.childElementCount) strip.remove();
-    });
-    strip.append(link);
-  }
+  for (const path of paths) strip.append(mediaItem(path, strip));
   return strip;
 }
 

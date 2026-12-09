@@ -61,6 +61,7 @@ export function pathProblem(path: string): string | undefined {
 export function checkFile(
   path: string,
   fs: { realpath(p: string): string; stat(p: string): { isFile(): boolean; size: number } } = { realpath: realpathSync, stat: statSync },
+  maxBytes: number = DELIVERY_FILE_MAX_BYTES,
 ): { path: string; size: number } | { error: string } {
   const bad = pathProblem(path);
   if (bad) return { error: bad };
@@ -75,7 +76,7 @@ export function checkFile(
   const realBad = pathProblem(real);
   if (realBad) return { error: realBad };
   if (!st.isFile()) return { error: tr('não é um arquivo') };
-  if (st.size > DELIVERY_FILE_MAX_BYTES) return { error: tr('arquivo grande demais para ver aqui') };
+  if (st.size > maxBytes) return { error: tr('arquivo grande demais para ver aqui') };
   return { path: real, size: st.size };
 }
 

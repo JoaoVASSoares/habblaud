@@ -24,7 +24,8 @@ import { ATTACHMENT_BODY_MAX, parseAttachment, type AttachmentStore } from '../s
 import type { SpawnFolder } from '../spawn/folders';
 import { AUDIO_BODY_MAX, type DictationService } from '../dictation/dictation';
 import type { DeliveryIndex } from '../deliveries/deliveries';
-import { extensionOf, pathProblem } from '../deliveries/files';
+import { checkFile, extensionOf, fileType, pathProblem } from '../deliveries/files';
+import { sendVideo, VIDEO_MAX_BYTES } from './video';
 import type { FileFetcher } from '../deliveries/fetcher';
 import { HOST_WAIT_MS } from '../host-wait';
 
@@ -603,14 +604,21 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/terminal/image') {
       const files = deps.files;
       const wanted = url.searchParams.get('path') ?? '';
-      const type = IMAGE_TYPES[extensionOf(wanted)];
+      const imageType = IMAGE_TYPES[extensionOf(wanted)];
+      const video = fileType(wanted)?.kind === 'video' ? fileType(wanted) : undefined;
+      const name = wanted.split(/[\\/]/).pop() ?? 'arquivo';
       if (!files || !deps.terminal) sendJson(res, 403, { error: tr('imagens do terminal desligadas (precisam do terminal: acesso local)') });
       else if (!isRead) methodNotAllowed(res, 'GET');
       else if (!trusted(req, 'terminal')) sendJson(res, 403, { error: denied(req, tr('as imagens do terminal só abrem pelo próprio computador (http://localhost)')) });
-      else if (!type || pathProblem(wanted)) sendJson(res, 400, { error: tr('caminho de imagem inválido') });
-      else
+      else if ((!imageType && !video) || pathProblem(wanted)) sendJson(res, 400, { error: tr('caminho de imagem inválido') });
+      else if (video) {
+        const local = files.localPath(wanted);
+        const checked = local ? checkFile(local, undefined, VIDEO_MAX_BYTES) : undefined;
+        if (!checked || 'error' in checked) sendJson(res, 404, { error: checked && 'error' in checked ? checked.error : tr('arquivo não encontrado') });
+        else sendVideo(req, res, checked.path, checked.size, video.type, name);
+      } else if (imageType)
         files.get(wanted).then(
-          (r) => ('data' in r ? sendFile(res, r.data, type, wanted.split(/[\\/]/).pop() ?? 'imagem') : sendJson(res, r.status, { error: r.error })),
+          (r) => ('data' in r ? sendFile(res, r.data, imageType, name) : sendJson(res, r.status, { error: r.error })),
           (err) => fail(res, err),
         );
       return true;

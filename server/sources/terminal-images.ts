@@ -1,9 +1,10 @@
-// Caminhos de imagens citados numa entrada do terminal (prompt, entrada ou resultado de ferramenta): o navegador os
-// mostra como miniatura, buscando em /api/terminal/image. Só texto: quem confere o arquivo é a rota.
+// Caminhos de imagens e vídeos citados numa entrada do terminal (prompt, entrada ou resultado de ferramenta): o navegador os
+// mostra como miniatura ou player, buscando em /api/terminal/image. Só texto: quem confere o arquivo é a rota.
 import { isAbsolute, join, normalize } from 'node:path';
+import { VIDEO_EXTENSIONS } from '../../shared/media';
 
 export const IMAGES_PER_ENTRY = 6;
-const EXT = '(?:png|jpe?g|gif|webp)';
+const EXT = `(?:png|jpe?g|gif|webp|${VIDEO_EXTENSIONS.join('|')})`;
 const ABSOLUTE = new RegExp(`(?:^|[\\s(\\["'→:=-])((?:/|[A-Za-z]:[\\\\/])[^\\n"'<>|*?\\]()]*?\\.${EXT})(?![\\w.])`, 'gi');
 const LINKED = new RegExp(`\\(([^()\\s]+\\.${EXT})\\)`, 'gi');
 const IS_IMAGE = new RegExp(`\\.${EXT}$`, 'i');

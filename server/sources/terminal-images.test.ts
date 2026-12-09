@@ -16,6 +16,11 @@ describe('imagePathsInText', () => {
     expect(imagePathsInText('- [Screenshot](.playwright-mcp/x.png)')).toEqual([]);
   });
 
+  it('acha vídeos pelas extensões mp4, webm e mov', () => {
+    expect(imagePathsInText('Gravei /tmp/demo.mp4 e /tmp/b.webm')).toEqual(['/tmp/demo.mp4', '/tmp/b.webm']);
+    expect(imagePathsInText('- [Vídeo](out/c.mov)', '/proj')).toEqual(['/proj/out/c.mov']);
+  });
+
   it('ignora outras extensões', () => {
     expect(imagePathsInText('/a/b.txt e /a/c.pdf')).toEqual([]);
   });
