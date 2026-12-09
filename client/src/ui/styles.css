@@ -5648,6 +5648,22 @@ a.ui-md__link:hover {
   color: #d0d8e8;
 }
 
+.ui-md__copy {
+  top: 3px;
+  right: 4px;
+}
+
+.ui-md__block:hover > .ui-md__copy,
+.ui-md__copy:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ui-md__block:hover > .ui-md__lang,
+.ui-md__block:focus-within > .ui-md__lang {
+  opacity: 0;
+}
+
 .ui-md__lang + .ui-md__pre {
   padding-top: 18px;
 }

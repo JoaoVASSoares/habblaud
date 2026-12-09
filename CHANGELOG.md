@@ -12,6 +12,9 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Copiar só o código.** Cada bloco de código nas respostas do terminal ganha um botão de copiar (aparece ao passar o
+  mouse) que copia apenas o conteúdo do bloco, sem o texto em volta.
+
 - **Imagens no terminal.** Prints e imagens que o agente cita ou gera (resultado de ferramenta, `SendUserFile`, `Read`
   de um `.png`, anexos que você mandou) aparecem como miniatura no terminal do escritório; um toque abre a imagem
   inteira. Só PNG, JPG, GIF e WebP, só com o terminal ligado (acesso local) e nunca em pastas de segredos.

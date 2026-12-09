@@ -7,6 +7,12 @@
 // (cabeçalho, alinhamento e markdown inline nas células) e links: [texto](url), <url> e endereços http(s) soltos.
 // Links http(s) e mailto abrem numa aba nova; outros esquemas viram texto com o endereço na dica.
 
+import { tr } from '../../../shared/i18n';
+import { copyText, h, setText, setTitle } from './dom';
+import { ICONS } from './icons';
+
+const COPIED_MS = 1600;
+
 export type MdInline =
   | { type: 'text'; text: string }
   | { type: 'code'; text: string }
@@ -427,6 +433,31 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string): HTMLEle
   return node;
 }
 
+function codeCopyButton(code: string): HTMLButtonElement {
+  const label = tr('Copiar código');
+  const icon = h('span', { class: 'ui-term__copy-icon', attrs: { 'aria-hidden': 'true' } });
+  icon.innerHTML = ICONS.copy;
+  const done = h('span', { class: 'ui-term__copy-done', text: tr('Copiado') });
+  const btn = h('button', { class: 'ui-term__copy ui-md__copy', type: 'button', title: label, attrs: { 'aria-label': label } }, icon, done);
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const ok = await copyText(code);
+    btn.classList.toggle('is-done', ok);
+    btn.classList.toggle('is-fail', !ok);
+    icon.innerHTML = ok ? ICONS.check : ICONS.copy;
+    setText(done, ok ? tr('Copiado') : tr('Não foi possível copiar'));
+    setTitle(btn, ok ? tr('Copiado') : tr('Não foi possível copiar'));
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      btn.classList.remove('is-done', 'is-fail');
+      icon.innerHTML = ICONS.copy;
+      setTitle(btn, label);
+    }, COPIED_MS);
+  });
+  return btn;
+}
+
 /** Monta o markdown como nós de DOM (só textContent: seguro para texto vindo do transcript). */
 export function renderMarkdown(src: string): DocumentFragment {
   const frag = document.createDocumentFragment();
@@ -453,7 +484,7 @@ export function renderMarkdown(src: string): DocumentFragment {
         }
         const pre = el('pre', 'ui-md__pre');
         pre.textContent = b.text;
-        box.append(pre);
+        box.append(pre, codeCopyButton(b.text));
         frag.append(box);
         break;
       }

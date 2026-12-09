@@ -297,6 +297,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Progresso das tarefas da sala": "Room task progress",
   "Atividade recente": "Recent activity",
   "Copiar caminho": "Copy path",
+  "Copiar código": "Copy code",
   "Fechar detalhes (Esc)": "Close details (Esc)",
   "Subagente": "Subagent",
   "Agente": "Agent",
