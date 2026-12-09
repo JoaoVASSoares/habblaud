@@ -16,6 +16,7 @@ import type { TerminalEntry, TerminalInputKind } from '../../shared/types';
 import { APP_PLAN_TOOL, APP_WRAP_UP_TOOL, formatDuration, maskSecrets, truncate } from '../../shared/activity';
 import { forkDirective, parseTaskNotification } from './transcript';
 import { tr } from '../../shared/i18n';
+import { imagePathsInInput, imagePathsInText, uniqueImages } from './terminal-images';
 
 export interface TerminalParser {
   /** Interpreta uma linha do JSONL. Linhas inválidas ou irrelevantes devolvem []. */
@@ -480,7 +481,11 @@ class Parser implements TerminalParser {
 
   private userEntry(c: Ctx, raw: string): void {
     const text = marked(prepare(raw, TEXT_MAX));
-    if (text) this.emit({ kind: 'user', id: `${c.uuid}:u`, at: c.at, text });
+    if (!text) return;
+    const e: Extract<TerminalEntry, { kind: 'user' }> = { kind: 'user', id: `${c.uuid}:u`, at: c.at, text };
+    const images = uniqueImages(imagePathsInText(raw, c.cwd));
+    if (images) e.images = images;
+    this.emit(e);
   }
 
   /** `text` deve vir numa linha só (oneLine) ou ser fixo; a máscara aqui é a última garantia. */
@@ -648,6 +653,8 @@ class Parser implements TerminalParser {
     const e: ResultEntry = { kind: 'result', id: `${id}:r`, at: c.at, toolUseId: id, text: p.text || tr('(sem saída)') };
     if (error) e.error = true;
     if (p.truncated) e.truncated = true;
+    const images = uniqueImages(imagePathsInText(raw, c.cwd));
+    if (images) e.images = images;
     this.emit(e);
   }
 
@@ -722,6 +729,8 @@ class Parser implements TerminalParser {
             e.input = view.input;
             e.inputKind = view.inputKind;
           }
+          const images = uniqueImages(imagePathsInInput(b.input, c.cwd));
+          if (images) e.images = images;
           this.emit(e);
           return;
         }

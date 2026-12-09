@@ -24,6 +24,7 @@ import { ATTACHMENT_BODY_MAX, parseAttachment, type AttachmentStore } from '../s
 import type { SpawnFolder } from '../spawn/folders';
 import { AUDIO_BODY_MAX, type DictationService } from '../dictation/dictation';
 import type { DeliveryIndex } from '../deliveries/deliveries';
+import { extensionOf, pathProblem } from '../deliveries/files';
 import type { FileFetcher } from '../deliveries/fetcher';
 import { HOST_WAIT_MS } from '../host-wait';
 
@@ -287,6 +288,8 @@ export function modSummary(
 }
 
 /** Devolve um handler que trata /api/* e responde false para o resto. */
+const IMAGE_TYPES: Readonly<Record<string, string>> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
+
 export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: ServerResponse, url: URL) => boolean {
   const { office, hub, accounts } = deps;
   const terminals = deps.terminal ? deps.terminals : undefined;
@@ -595,6 +598,21 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         if (info) sendJson(res, 200, info);
         else sendJson(res, 404, { error: tr('ditado desconhecido') });
       } else methodNotAllowed(res, path === '/api/dictation' ? 'GET, POST' : 'GET');
+      return true;
+    }
+    if (path === '/api/terminal/image') {
+      const files = deps.files;
+      const wanted = url.searchParams.get('path') ?? '';
+      const type = IMAGE_TYPES[extensionOf(wanted)];
+      if (!files || !deps.terminal) sendJson(res, 403, { error: tr('imagens do terminal desligadas (precisam do terminal: acesso local)') });
+      else if (!isRead) methodNotAllowed(res, 'GET');
+      else if (!trusted(req, 'terminal')) sendJson(res, 403, { error: denied(req, tr('as imagens do terminal só abrem pelo próprio computador (http://localhost)')) });
+      else if (!type || pathProblem(wanted)) sendJson(res, 400, { error: tr('caminho de imagem inválido') });
+      else
+        files.get(wanted).then(
+          (r) => ('data' in r ? sendFile(res, r.data, type, wanted.split(/[\\/]/).pop() ?? 'imagem') : sendJson(res, r.status, { error: r.error })),
+          (err) => fail(res, err),
+        );
       return true;
     }
     if (path === '/api/deliveries' || path.startsWith('/api/deliveries/')) {

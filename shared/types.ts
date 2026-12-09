@@ -555,7 +555,7 @@ export type TerminalInputKind = 'command' | 'diff' | 'json' | 'text';
  */
 export type TerminalEntry =
   /** Prompt do usuário ou comando de barra (ex.: "/model"). */
-  | { kind: 'user'; id: string; at: number; text: string }
+  | { kind: 'user'; id: string; at: number; text: string; images?: string[] }
   /** Texto da resposta do agente (markdown). */
   | { kind: 'assistant'; id: string; at: number; text: string }
   /** Bloco de raciocínio; `text` ausente quando o transcript só guarda a assinatura. */
@@ -564,9 +564,9 @@ export type TerminalEntry =
    * Chamada de ferramenta. `id` = id do tool_use. `title` no estilo do Claude Code: "Bash(npm test)",
    * "Read(server/index.ts)". `input` = argumentos relevantes (comando, diff...), quando houver.
    */
-  | { kind: 'tool'; id: string; at: number; tool: string; title: string; input?: string; inputKind?: TerminalInputKind }
+  | { kind: 'tool'; id: string; at: number; tool: string; title: string; input?: string; inputKind?: TerminalInputKind; images?: string[] }
   /** Resultado de uma ferramenta. `truncated` = o texto foi cortado (resultado longo demais). */
-  | { kind: 'result'; id: string; at: number; toolUseId: string; text: string; error?: boolean; truncated?: boolean }
+  | { kind: 'result'; id: string; at: number; toolUseId: string; text: string; error?: boolean; truncated?: boolean; images?: string[] }
   /** Evento da sessão: compactação, interrupção, resultado em segundo plano, erro da API... */
   | { kind: 'system'; id: string; at: number; text: string; detail?: string; level?: 'info' | 'warn' | 'error' };
 

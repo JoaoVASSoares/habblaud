@@ -646,6 +646,9 @@ e espera o próximo pedido, dar uma instrução nova ou corrigir o rumo, sem pro
   texto (o Claude Code não anexa o arquivo citado numa mensagem vinda de um plugin) e o agente o abre pelo caminho. A lista segue
   o `.gitignore` e nunca mostra arquivos de ambiente, chaves ou pastas de credenciais; só os nomes saem do computador
   para a página. No Docker, quem lista é o auxiliar do host: deixe o `npm run codex:bridge` rodando.
+- **Imagens do agente:** prints e imagens que o agente cita (`SendUserFile`, `Read`, captura do navegador, caminho no
+  resultado) aparecem como miniatura no terminal; um toque abre a imagem. Só PNG, JPG, GIF e WebP, com o terminal ligado
+  (acesso local), e nunca de pastas de segredos (`.ssh`, `.env`, chaves...). A rota é `GET /api/terminal/image?path=`.
 - **Anexos:** cole (`Ctrl`/`⌘`+`V`) ou arraste imagens e arquivos para a caixa. Eles aparecem em cima dela, com
   miniatura, e vão com a mensagem: até 5 por mensagem, 15 MB cada, e dá para mandar só os anexos, sem texto. Os
   arquivos são gravados no computador, em `~/.habblaud/attachments/`, e a mensagem leva os caminhos para o agente ler.

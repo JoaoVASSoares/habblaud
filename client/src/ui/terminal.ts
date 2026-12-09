@@ -509,6 +509,27 @@ function expander(label: string, cls: string, detail: string, detailCls: string)
   return wrap;
 }
 
+export function terminalImageUrl(path: string): string {
+  return `/api/terminal/image?path=${encodeURIComponent(path)}`;
+}
+
+function imageStrip(paths: readonly string[] | undefined): HTMLElement | null {
+  if (!paths?.length) return null;
+  const strip = h('div', { class: 'ui-term__images' });
+  for (const path of paths) {
+    const url = terminalImageUrl(path);
+    const name = path.split(/[\\/]/).pop() ?? path;
+    const img = h('img', { attrs: { src: url, alt: name } });
+    const link = h('a', { class: 'ui-term__image', title: name, attrs: { href: url, target: '_blank', rel: 'noopener' } }, img);
+    img.addEventListener('error', () => {
+      link.remove();
+      if (!strip.childElementCount) strip.remove();
+    });
+    strip.append(link);
+  }
+  return strip;
+}
+
 function mark(text: string, extra = ''): HTMLElement {
   return h('span', { class: `ui-term__mark ${extra}`.trim(), text, attrs: { 'aria-hidden': 'true' } });
 }
@@ -526,6 +547,7 @@ function resultBlock(r: ResultEntry, copy: Copier): HTMLElement {
   if (r.truncated) out.append(h('span', { class: 'ui-term__cut', text: tr('(resultado cortado)'), attrs: { 'data-chrome': '' } }));
   const el = h('div', { class: `ui-term__result${r.error ? ' is-error' : ''}` }, h('span', { class: 'ui-term__elbow', text: '⎿', attrs: { 'aria-hidden': 'true' } }), out);
   if (text) el.append(copy(copyTextOf(r), tr('resultado')));
+  out.append(...[imageStrip(r.images)].filter((n): n is HTMLElement => n !== null));
   return el;
 }
 
@@ -553,7 +575,7 @@ function toolRow(t: ToolEntry, now: number, copy: Copier): ToolRefs {
   const input = toolInput(t);
   // Título + argumentos com o próprio botão de copiar (o comando; sem argumentos, o título).
   const what = t.inputKind === 'command' || t.tool === 'Bash' ? tr('comando') : input ? tr('entrada da ferramenta') : tr('ferramenta');
-  const call = h('div', { class: 'ui-term__call' }, title, input, copy(copyTextOf(t), what));
+  const call = h('div', { class: 'ui-term__call' }, title, input, imageStrip(t.images), copy(copyTextOf(t), what));
   const slot = h('div', { class: 'ui-term__slot' });
   const el = row('tool', t.at, now, mark(DOT, 'ui-term__dot'), h('div', { class: 'ui-term__col' }, call, slot));
   el.classList.add('is-pending');
@@ -570,7 +592,7 @@ function attachResult(refs: ToolRefs, r: ResultEntry, copy: Copier): void {
 function entryRow(e: PlainEntry, now: number, copy: Copier): HTMLElement {
   switch (e.kind) {
     case 'user': {
-      const el = row('user', e.at, now, mark('>'), h('div', { class: 'ui-term__col' }, collapsible(e.text, PROMPT_PREVIEW_LINES, 'ui-term__user-text')));
+      const el = row('user', e.at, now, mark('>'), h('div', { class: 'ui-term__col' }, collapsible(e.text, PROMPT_PREVIEW_LINES, 'ui-term__user-text'), imageStrip(e.images)));
       el.append(copy(copyTextOf(e), 'prompt'));
       return el;
     }

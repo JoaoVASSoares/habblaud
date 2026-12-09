@@ -11779,3 +11779,7 @@ html.is-replay #world {
   width: 10px;
   height: 10px;
 }
+
+.ui-term__images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ui-term__image { display: block; border: 1px solid var(--ui-border, #2a3a4a); border-radius: 4px; overflow: hidden; line-height: 0; }
+.ui-term__image img { display: block; max-width: min(100%, 360px); max-height: 220px; object-fit: contain; background: #0b1218; }

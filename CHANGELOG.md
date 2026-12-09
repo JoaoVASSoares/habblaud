@@ -12,6 +12,10 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Imagens no terminal.** Prints e imagens que o agente cita ou gera (resultado de ferramenta, `SendUserFile`, `Read`
+  de um `.png`, anexos que você mandou) aparecem como miniatura no terminal do escritório; um toque abre a imagem
+  inteira. Só PNG, JPG, GIF e WebP, só com o terminal ligado (acesso local) e nunca em pastas de segredos.
+
 - **Barra de contexto acima da caixa de mensagem.** Ao escrever para um agente do Claude Code, o escritório mostra
   `ctx [█████░░░] 62% · 124k/200k` com o quanto da janela de contexto da sessão já foi usado, no mesmo estilo da status
   line (verde abaixo de 50%, amarelo abaixo de 80%, vermelho a partir de 80%, quando ainda sugere `/compact`). O valor
