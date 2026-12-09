@@ -19,6 +19,9 @@ do meio (0.**3**.0).
   `ffmpeg`) aparecem como player com controles, com avanço e retrocesso sem baixar o arquivo todo. Até 200 MB, só com o
   terminal ligado (acesso local) e, no Docker, só para arquivos em pastas montadas.
 
+- **Modelo na linha do contexto.** Acima da caixa de mensagem, o nome do modelo do agente (`Opus 5.5 · ctx [█████░░░] 62%`)
+  aparece antes do contexto; sem dados de contexto, aparece só o modelo.
+
 - **Barra de contexto acima da caixa de mensagem.** Ao escrever para um agente do Claude Code, o escritório mostra
   `ctx [█████░░░] 62% · 124k/200k` com o quanto da janela de contexto da sessão já foi usado, no mesmo estilo da status
   line (verde abaixo de 50%, amarelo abaixo de 80%, vermelho a partir de 80%, quando ainda sugere `/compact`). O valor

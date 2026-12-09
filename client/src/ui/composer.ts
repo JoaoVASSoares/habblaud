@@ -27,6 +27,7 @@ import {
   composerTip,
   contextLabel,
   contextToShow,
+  modelToShow,
   enterSends,
   fileBadge,
   FILE_SEARCH_CACHE,
@@ -258,7 +259,7 @@ export class MessageComposer {
       setHidden(this.tip, !ready);
       setText(this.tip, `${composerTip(this.provider)} ${ATTACH_TIP}`);
     }
-    this.syncContext(contextToShow(agent));
+    this.syncContext(modelToShow(agent), contextToShow(agent));
     setHidden(this.hint, term || mode.kind !== 'hint');
     setText(this.hint, mode.kind === 'hint' ? mode.text : '');
     this.syncButton();
@@ -487,13 +488,14 @@ export class MessageComposer {
     if (!error && !/…$/.test(text)) this.dictTimer = setTimeout(() => setHidden(this.dictStatus, true), 6_000);
   }
 
-  private syncContext(info: ContextInfo | undefined): void {
-    setHidden(this.context, !info);
-    if (!info) return;
-    const label = contextLabel(info);
-    const full = `${tr('ctx')} [${label.bar}] ${label.text}${label.hint ? ` · ${label.hint}` : ''}`;
-    this.context.className = `ui-msg__context is-${label.level}`;
-    setText(this.context, full);
+  private syncContext(model: string | undefined, info: ContextInfo | undefined): void {
+    setHidden(this.context, !model && !info);
+    if (!model && !info) return;
+    const label = info ? contextLabel(info) : undefined;
+    const usage = label ? `${tr('ctx')} [${label.bar}] ${label.text}${label.hint ? ` · ${label.hint}` : ''}` : '';
+    const full = [model, usage].filter(Boolean).join(' · ');
+    this.context.className = `ui-msg__context is-${label?.level ?? 'ok'}`;
+    this.context.replaceChildren(...[model ? h('span', { class: 'ui-msg__model', text: model }) : null, model && usage ? ' · ' : null, usage || null].filter((n): n is string | HTMLElement => n !== null));
     setAttr(this.context, 'aria-label', full);
   }
 

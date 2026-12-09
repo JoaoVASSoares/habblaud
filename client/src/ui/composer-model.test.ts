@@ -12,6 +12,7 @@ import {
   menuAction,
   MESSAGE_FILE_MAX_BYTES,
   MESSAGE_FILES_MAX,
+  modelToShow,
   moveActive,
   CODEX_BRIDGE_HINT,
   CODEX_TIMEOUT_ERROR,
@@ -324,5 +325,21 @@ describe('contextToShow', () => {
     expect(contextToShow(agent({ kind: 'sub' }))).toBeUndefined();
     expect(contextToShow(agent({ status: 'offline' }))).toBeUndefined();
     expect(contextToShow(agent({ status: 'done' }))).toBeUndefined();
+  });
+});
+
+describe('modelToShow', () => {
+  const agent = (over: Partial<AgentInfo> = {}) => ({ kind: 'main', status: 'working', model: 'claude-opus-5-5', ...over }) as AgentInfo;
+
+  it('mostra o nome curto do modelo do agente principal vivo', () => {
+    expect(modelToShow(agent())).toBe('Opus 5.5');
+    expect(modelToShow(agent({ model: 'gpt-5.3-codex' }))).toBe('GPT-5.3 Codex');
+  });
+
+  it('esconde sem modelo, sem agente, subagente e sessão encerrada', () => {
+    expect(modelToShow(agent({ model: undefined }))).toBeUndefined();
+    expect(modelToShow(undefined)).toBeUndefined();
+    expect(modelToShow(agent({ kind: 'sub' }))).toBeUndefined();
+    expect(modelToShow(agent({ status: 'offline' }))).toBeUndefined();
   });
 });

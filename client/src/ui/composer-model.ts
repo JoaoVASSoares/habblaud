@@ -7,6 +7,7 @@ import { MESSAGE_MAX, panelCommandReason } from '../../../shared/messages';
 import { CONTEXT_BLOCKS, CONTEXT_HIGH_PERCENT, contextBlocks, contextLevel, formatTokens } from '../../../shared/context';
 import type { AgentInfo, ContextInfo, OutboxStatus, Provider, SessionCommand } from '../../../shared/types';
 import { tr } from '../../../shared/i18n';
+import { prettyModel } from './format';
 
 /** Dica para quem tem o recurso ligado, mas a sessão do agente não está com o plugin conectado. */
 export const PLUGIN_HINT = tr('Para mandar mensagens daqui: npm run mod:install (plugin habblaud-mensagens)');
@@ -291,7 +292,14 @@ export function contextLabel(c: ContextInfo): ContextLabel {
   return label;
 }
 
+function isLiveMain(agent: AgentInfo | undefined): agent is AgentInfo {
+  return !!agent && agent.kind === 'main' && agent.status !== 'offline' && agent.status !== 'done';
+}
+
 export function contextToShow(agent: AgentInfo | undefined): ContextInfo | undefined {
-  if (!agent || agent.kind !== 'main' || agent.status === 'offline' || agent.status === 'done') return undefined;
-  return agent.context;
+  return isLiveMain(agent) ? agent.context : undefined;
+}
+
+export function modelToShow(agent: AgentInfo | undefined): string | undefined {
+  return isLiveMain(agent) && agent.model ? prettyModel(agent.model) : undefined;
 }

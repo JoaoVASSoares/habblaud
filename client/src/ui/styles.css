@@ -11785,3 +11785,4 @@ html.is-replay #world {
 .ui-term__image img { display: block; max-width: min(100%, 360px); max-height: 220px; object-fit: contain; background: #0b1218; }
 .ui-term__video { border: 1px solid var(--ui-border, #2a3a4a); border-radius: 4px; overflow: hidden; line-height: 0; }
 .ui-term__video video { display: block; max-width: min(100%, 480px); max-height: 280px; background: #0b1218; }
+.ui-msg__context .ui-msg__model { color: var(--ui-text, inherit); font-weight: 600; }
