@@ -344,15 +344,7 @@ export class Sidebar implements UiComponent {
     this.filterOpen = open;
     setHidden(this.filterPanel, !open);
     setAttr(this.filterBtn, 'aria-expanded', String(open));
-    if (open) document.addEventListener('pointerdown', this.onOutsidePointer, true);
-    else document.removeEventListener('pointerdown', this.onOutsidePointer, true);
   }
-
-  private onOutsidePointer = (e: PointerEvent): void => {
-    const t = e.target;
-    if (t instanceof Node && (this.filterPanel.contains(t) || this.filterBtn.contains(t))) return;
-    this.setFilterPanel(false);
-  };
 
   private filterKey(e: KeyboardEvent): void {
     if (e.key !== 'Escape' || !this.filterOpen) return;
