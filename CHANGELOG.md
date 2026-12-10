@@ -12,6 +12,11 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Recolher salas e filtrar por sala na barra lateral.** Cada sala da lista ganha uma seta para recolher e expandir
+  (com "Recolher todas / Expandir todas"), e uma fileira nova de filtros por sala, ao lado dos filtros de conta: sala nova
+  ganha o filtro sozinha, ligado. Só a lista da barra lateral muda; o escritório, o feed e os avisos continuam
+  mostrando tudo. Buscar ou clicar num agente do escritório expande a sala dele.
+
 - **Copiar só o código.** Cada bloco de código nas respostas do terminal ganha um botão de copiar (aparece ao passar o
   mouse) que copia apenas o conteúdo do bloco, sem o texto em volta.
 
