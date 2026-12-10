@@ -1,11 +1,12 @@
 // Barra lateral: busca, filtro por conta e a lista de salas -> agentes -> subagentes.
 // Agente dispensado (ui/dismiss.ts) sai da lista e das contagens da sala; no fim da lista fica quantos são e o
 // botão de trazer todos de volta.
-import type { AccountInfo, AgentInfo } from '../../../shared/types';
+import type { AccountInfo, AgentInfo, RoomInfo } from '../../../shared/types';
 import { roomTheme } from '../art';
 import type { UiComponent, UiContext } from './context';
 import { moveAgent, orderAgents } from './agentorder';
 import { moveRoom, orderRooms } from './roomorder';
+import { toggleId } from './roomfold';
 import { h, iconButton, KeyedList, setAttr, setHidden, setStyleVar, setText, setTitle } from './dom';
 import { plural, shortPath } from './format';
 import { ICONS } from './icons';
@@ -46,6 +47,8 @@ export class Sidebar implements UiComponent {
   private query = '';
   private filters: HTMLElement;
   private filterList: KeyedList<AccountInfo, HTMLButtonElement>;
+  private roomFilters: HTMLElement;
+  private roomFilterList: KeyedList<RoomInfo, HTMLButtonElement>;
   private scroller: HTMLElement;
   private rooms: KeyedList<RoomGroup>;
   private roomRefs = new WeakMap<HTMLElement, RoomRefs>();
@@ -110,6 +113,29 @@ export class Sidebar implements UiComponent {
       },
     });
 
+    this.roomFilters = h('div', { class: 'ui-room-filters', role: 'group', attrs: { 'aria-label': tr('Filtrar por sala') } });
+    this.roomFilterList = new KeyedList<RoomInfo, HTMLButtonElement>(this.roomFilters, {
+      animate: false,
+      key: (r) => r.id,
+      create: (r) => {
+        const b = h('button', { class: 'ui-room-filter', type: 'button' }, h('span', { class: 'ui-room-filter__dot', attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'ui-room-filter__name' }));
+        b.addEventListener('click', () => this.toggleRoomFilter(r.id));
+        return b;
+      },
+      update: (b, r) => {
+        const hidden = this.ctx.prefs.hiddenRooms.includes(r.id);
+        setText(b.lastElementChild!, r.name);
+        setAttr(b, 'aria-pressed', String(!hidden));
+        setTitle(b, hidden ? tr('Mostrar a sala {0} na lista', [r.name]) : tr('Ocultar a sala {0} na lista (o escritório continua mostrando todas)', [r.name]));
+        b.classList.toggle('is-off', hidden);
+        try {
+          setStyleVar(b, '--room', roomTheme(r.seed).accent);
+        } catch {
+          setStyleVar(b, '--room', '');
+        }
+      },
+    });
+
     this.scroller = h('div', { class: 'ui-side__scroll' });
     const list = h('div', { class: 'ui-rooms', role: 'list', attrs: { 'aria-label': tr('Salas') } });
     this.scroller.append(list);
@@ -128,7 +154,7 @@ export class Sidebar implements UiComponent {
         click: () => {
           this.input.value = '';
           this.query = '';
-          this.ctx.updatePrefs({ hiddenAccounts: [] });
+          this.ctx.updatePrefs({ hiddenAccounts: [], hiddenRooms: [] });
         },
       },
     });
@@ -149,7 +175,7 @@ export class Sidebar implements UiComponent {
     this.el = h(
       'aside',
       { class: 'ui-panel ui-sidebar', attrs: { 'aria-label': tr('Salas e agentes'), id: 'ui-sidebar' } },
-      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), search, this.filters),
+      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), search, this.filters, this.roomFilters),
       this.scroller,
     );
   }
@@ -166,13 +192,18 @@ export class Sidebar implements UiComponent {
     this.filterList.sync(accounts.length > 1 ? accounts : []);
     setHidden(this.filters, accounts.length <= 1);
 
+    const hiddenRooms = new Set(this.ctx.prefs.hiddenRooms);
+    const allRooms = [...(snap?.rooms ?? [])].sort((a, b) => a.slot - b.slot);
+    this.roomFilterList.sync(allRooms.length > 1 ? allRooms : []);
+    setHidden(this.roomFilters, allRooms.length <= 1);
+
     // Ordem das salas escolhida pelo usuário (arrastando o cabeçalho da sala).
-    const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, dismissed: this.ctx.dismissed }), (g) => g.room.id);
+    const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, hiddenRooms, dismissed: this.ctx.dismissed }), (g) => g.room.id);
     this.shownRooms = groups.map((g) => g.room.id);
     this.rooms.sync(groups);
 
     this.renderDismissed();
-    const filtering = this.query.trim().length > 0 || hidden.size > 0;
+    const filtering = this.query.trim().length > 0 || hidden.size > 0 || hiddenRooms.size > 0;
     const total = (snap?.agents.length ?? 0) - this.ctx.dismissed.size;
     // Escritório vazio sem filtro: o cartão central já explica; a lista não repete o aviso.
     const showEmpty = groups.length === 0 && (filtering || !officeIsEmpty(this.ctx));
@@ -183,7 +214,7 @@ export class Sidebar implements UiComponent {
         filtering && total > 0
           ? this.query.trim()
             ? tr('Nenhum agente encontrado para “{0}”.', [this.query.trim()])
-            : tr('Nenhum agente nas contas selecionadas.')
+            : tr('Nenhum agente nas contas e salas selecionadas.')
           : tr('Nenhuma sessão aberta no momento.'),
       );
       setHidden(this.clearBtn, !(filtering && total > 0));
@@ -209,6 +240,10 @@ export class Sidebar implements UiComponent {
     const mains = (this.ctx.store.snapshot?.agents ?? []).filter((a) => a.kind === 'main' && this.ctx.dismissed.has(a.id)).length;
     setHidden(this.dismissedLine, mains === 0);
     if (mains) setText(this.dismissedText, plural(mains, tr('agente dispensado'), tr('agentes dispensados')));
+  }
+
+  private toggleRoomFilter(id: string): void {
+    this.ctx.updatePrefs({ hiddenRooms: toggleId(this.ctx.prefs.hiddenRooms, id) });
   }
 
   private toggleAccount(id: string): void {
