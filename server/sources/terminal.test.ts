@@ -278,6 +278,23 @@ describe('terminal — respostas e ferramentas', () => {
     expect(view('t18')).toEqual({ title: 'update_plan', input: '{\n  "advance": true\n}', kind: 'json' });
   });
 
+  it('resultado de um Agent traz o modelo resolvido do subagente', () => {
+    const withModel = JSON.stringify({
+      type: 'user',
+      uuid: 'u-agent',
+      timestamp: new Date(T0).toISOString(),
+      cwd: '/projetos/demo',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'ag', content: 'Async agent launched' }] },
+      toolUseResult: { status: 'async_launched', agentId: 'x1', resolvedModel: 'claude-haiku-5-5' },
+    });
+    const e = run([L.assistant([L.tool('ag', 'Agent', { subagent_type: 'general-purpose', description: 'Teste' })], { at: T0 }), withModel, L.result('b', 'ok')]);
+    const r = only(e, 'result');
+    expect(r.map((x) => [x.toolUseId, x.model])).toEqual([
+      ['ag', 'claude-haiku-5-5'],
+      ['b', undefined],
+    ]);
+  });
+
   it('resultados: texto, blocos, imagem, erro, recusa e id próprio', () => {
     const e = run([
       L.assistant([L.tool('a', 'Bash', { command: 'npm test' }), L.tool('b', 'Read', { file_path: '/projetos/demo/logo.png' })], { at: T0 }),

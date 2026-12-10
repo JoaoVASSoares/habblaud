@@ -677,7 +677,6 @@ export class Office {
     const provider = p.provider ?? parent.info.provider;
     if (provider && provider !== 'claude') info.provider = provider;
     if (p.title) info.title = p.title;
-    if (p.subagentType) info.subagentType = p.subagentType;
     if (p.background) info.background = true;
     this.agents.set(p.id, { info, history: [], turnStart: now });
     this.markDirty();

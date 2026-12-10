@@ -5046,6 +5046,10 @@
   color: #f3f6fc;
 }
 
+.ui-term__model {
+  color: #8f9ab3;
+}
+
 .ui-term__in {
   margin-top: 4px;
   padding: 5px 9px;

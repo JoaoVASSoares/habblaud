@@ -17,7 +17,7 @@ import { MessageComposer } from './composer';
 import { ReplyCard } from './reply';
 import type { UiComponent, UiContext } from './context';
 import { copyText, h, iconButton, KeyedList, prefersReducedMotion, setAttr, setHidden, setText, setTitle, setVariant } from './dom';
-import { calendarDayDiff, formatClock, formatDateTime, formatDuration, formatElapsed, relativeTime } from './format';
+import { calendarDayDiff, formatClock, formatDateTime, formatDuration, formatElapsed, prettyModel, relativeTime } from './format';
 import { ICONS } from './icons';
 import { maximizeButton, Movable } from './movable';
 import type { PtyControl } from './pty';
@@ -576,9 +576,14 @@ function toolInput(t: ToolEntry): HTMLElement | null {
   return collapsible(input, INPUT_PREVIEW_LINES, `ui-term__in ui-term__in--${kind === 'json' ? 'json' : 'text'}`, fillPlain, INPUT_PREVIEW_CHARS);
 }
 
+export function toolModelLabel(r: ResultEntry): string | undefined {
+  return r.model ? prettyModel(r.model) : undefined;
+}
+
 interface ToolRefs {
   row: HTMLElement;
   slot: HTMLElement;
+  title: HTMLElement;
 }
 
 function toolRow(t: ToolEntry, now: number, copy: Copier): ToolRefs {
@@ -591,7 +596,7 @@ function toolRow(t: ToolEntry, now: number, copy: Copier): ToolRefs {
   const slot = h('div', { class: 'ui-term__slot' });
   const el = row('tool', t.at, now, mark(DOT, 'ui-term__dot'), h('div', { class: 'ui-term__col' }, call, slot));
   el.classList.add('is-pending');
-  return { row: el, slot };
+  return { row: el, slot, title };
 }
 
 function attachResult(refs: ToolRefs, r: ResultEntry, copy: Copier): void {
@@ -599,6 +604,9 @@ function attachResult(refs: ToolRefs, r: ResultEntry, copy: Copier): void {
   refs.row.classList.toggle('is-error', !!r.error);
   refs.row.classList.toggle('is-ok', !r.error);
   refs.slot.replaceChildren(resultBlock(r, copy));
+  const model = toolModelLabel(r);
+  refs.title.querySelector('.ui-term__model')?.remove();
+  if (model) refs.title.append(' ', h('span', { class: 'ui-term__model', text: model }));
 }
 
 function entryRow(e: PlainEntry, now: number, copy: Copier): HTMLElement {

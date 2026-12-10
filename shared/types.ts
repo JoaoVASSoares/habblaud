@@ -200,8 +200,6 @@ export interface AgentInfo {
   role: string;
   /** Título da sessão (principal) ou descrição da tarefa (sub). */
   title?: string;
-  /** Subagente: tipo cru informado na chamada ("general-purpose", "Explore"); ausente quando a chamada não indicou. */
-  subagentType?: string;
   sessionId: string;
   /** Conta de origem = AccountInfo.id (basename do config dir, ex.: ".claude", ".claude-conta2"). */
   account: string;
@@ -569,8 +567,8 @@ export type TerminalEntry =
    * "Read(server/index.ts)". `input` = argumentos relevantes (comando, diff...), quando houver.
    */
   | { kind: 'tool'; id: string; at: number; tool: string; title: string; input?: string; inputKind?: TerminalInputKind; images?: string[] }
-  /** Resultado de uma ferramenta. `truncated` = o texto foi cortado (resultado longo demais). */
-  | { kind: 'result'; id: string; at: number; toolUseId: string; text: string; error?: boolean; truncated?: boolean; images?: string[] }
+  /** Resultado de uma ferramenta. `truncated` = o texto foi cortado (resultado longo demais). `model` = modelo do subagente lançado pela chamada. */
+  | { kind: 'result'; id: string; at: number; toolUseId: string; text: string; error?: boolean; truncated?: boolean; images?: string[]; model?: string }
   /** Evento da sessão: compactação, interrupção, resultado em segundo plano, erro da API... */
   | { kind: 'system'; id: string; at: number; text: string; detail?: string; level?: 'info' | 'warn' | 'error' };
 

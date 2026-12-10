@@ -1,47 +1,36 @@
-# Linha do subagente no compositor (tipo, descrição e modelo)
+# Modelo do subagente no terminal
 
-Design curto, aprovado em conversa em 2026-12-10.
+Design curto, ajustado em 2026-12-10 depois do primeiro teste.
 
 ## Intenção
 
-No Claude Code, a linha de um subagente mostra `Agent(general-purpose: Implementar Task 1 (1b schema e códigos))` e o
-modelo dele (`Opus 5.5`). No Habblaud o terminal/gaveta de um subagente não mostra nada disso: a linha acima do campo de
-texto (`ui-msg__context`) só aparece para agente principal ativo, e o tipo cru do subagente (`general-purpose`) não chega
-ao cliente. O objetivo é saber de relance o que cada subagente é e qual modelo ele usa.
+No Claude Code, a linha de um subagente mostra `Agent(general-purpose: Escrever plano) Opus 5.5`. No Habblaud o log do
+terminal de quem disparou o subagente mostrava só `Agent(general-purpose: Escrever plano)`, e o terminal do próprio
+subagente não mostrava o modelo.
 
 ## Objetivos
 
-- Para subagente, a linha acima do campo de texto mostra `Agent(tipo: descrição) Modelo`.
-- Sem tipo, mostra `Agent(descrição) Modelo`. Sem descrição, `Agent(tipo) Modelo`.
-- O modelo vai no final, formatado com o mesmo `prettyModel` do agente principal.
-- Descrição longa é cortada com reticências; o texto completo fica no `title` e no `aria-label`.
+- Terminal de quem disparou: a linha da chamada `Agent(tipo: descrição)` ganha o modelo do subagente no fim.
+- Terminal do subagente: a linha acima da caixa de mensagem mostra só o nome do modelo (como o agente principal), também
+  depois de ele terminar.
 
 ## Não objetivos
 
-- O campo de texto do subagente continua desligado ("Subagentes não recebem mensagens").
-- Nada muda na linha do agente principal (modelo + `ctx`).
-- A barra `ctx [███]` não aparece para subagente: o contexto dele não é rastreado.
-
-## Abordagens consideradas
-
-1. **Reaproveitar a linha `ui-msg__context` do compositor** (escolhida): o espaço já existe, na posição que o usuário
-   pediu, e o agente principal já mostra o modelo ali.
-2. Cabeçalho novo na gaveta/terminal do subagente: mais um elemento de interface para manter e fora da posição pedida.
-3. Só aumentar o `hovertip`: não resolve, o usuário quer ver no terminal, não ao passar o mouse.
+- A linha acima da caixa do subagente não repete `Agent(...)` nem mostra a barra `ctx`.
+- Nada muda no agente principal nem no campo de texto do subagente (continua desligado).
 
 ## Decisões
 
-- Formato igual ao do Claude Code: `tipo: descrição` quando há tipo.
-- Posição: logo acima do campo de texto, igual ao agente principal.
-- O servidor já guarda o tipo (`SubInput.subagentType`, `watcher.ts`) mas só o usa para nomear o personagem; o `role`
-  do `AgentInfo` é um rótulo derivado. Passar o tipo cru ao cliente como `subagentType?: string` em `AgentInfo`
-  (`shared/types.ts`), preenchido em `Office.addSub`.
-- `modelToShow` e `contextToShow` continuam só para agente principal; um helper novo (`subagentLine`) monta o texto da
-  linha do subagente, e o compositor escolhe entre os dois.
+- O modelo vem do `resolvedModel` que o Claude Code grava em `toolUseResult` no resultado da chamada do Agent
+  (`server/sources/terminal.ts`), no campo `model` da entrada `result`. O cliente junta o resultado à chamada pelo
+  `toolUseId` e acrescenta o nome curto (`prettyModel`) no título.
+- Sem `resolvedModel` (chamada que ainda não voltou ou resultado sem o campo), a linha fica sem modelo.
+- Para o terminal do subagente, `modelToShow` passa a valer para `kind === 'sub'`, usando o `model` lido do transcript
+  do próprio subagente.
 
-## Fica para quem implementar
+## Abordagens consideradas
 
-- Confirmar com um subagente real que o `model` dele é preenchido pelo transcript; se não for, usar o do pai como reserva.
-- Limite de caracteres da descrição e estilo CSS do corte.
-- Textos novos via `tr()` com as traduções em `shared/locales/` (`npm run i18n:check`).
-- Entrada em "Não lançado" no `CHANGELOG.md` e testes de `composer-model`.
+1. Modelo no resultado da chamada e o cliente o junta ao título (escolhida): o terminal só acrescenta entradas, e o
+   cliente já junta resultado e chamada.
+2. Reemitir a entrada da chamada com o modelo: a deduplicação por id impede.
+3. Cruzar a chamada com o AgentInfo do subagente no cliente: exige propagar o id da chamada até o subagente.

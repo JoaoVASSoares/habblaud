@@ -28,8 +28,6 @@ import {
   contextLabel,
   contextToShow,
   modelToShow,
-  subagentLine,
-  type SubagentLine,
   enterSends,
   fileBadge,
   FILE_SEARCH_CACHE,
@@ -261,9 +259,7 @@ export class MessageComposer {
       setHidden(this.tip, !ready);
       setText(this.tip, `${composerTip(this.provider)} ${ATTACH_TIP}`);
     }
-    const sub = subagentLine(agent);
-    if (sub) this.syncSubagent(sub);
-    else this.syncContext(modelToShow(agent), contextToShow(agent));
+    this.syncContext(modelToShow(agent), contextToShow(agent));
     setHidden(this.hint, term || mode.kind !== 'hint');
     setText(this.hint, mode.kind === 'hint' ? mode.text : '');
     this.syncButton();
@@ -492,16 +488,7 @@ export class MessageComposer {
     if (!error && !/…$/.test(text)) this.dictTimer = setTimeout(() => setHidden(this.dictStatus, true), 6_000);
   }
 
-  private syncSubagent(line: SubagentLine): void {
-    setHidden(this.context, false);
-    this.context.className = 'ui-msg__context is-ok';
-    this.context.replaceChildren(...[line.label, line.model ? ' ' : null, line.model ? h('span', { class: 'ui-msg__model', text: line.model }) : null].filter((n): n is string | HTMLElement => n !== null));
-    setTitle(this.context, line.full);
-    setAttr(this.context, 'aria-label', line.full);
-  }
-
   private syncContext(model: string | undefined, info: ContextInfo | undefined): void {
-    setTitle(this.context, '');
     setHidden(this.context, !model && !info);
     if (!model && !info) return;
     const label = info ? contextLabel(info) : undefined;

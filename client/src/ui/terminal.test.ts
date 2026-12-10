@@ -21,6 +21,7 @@ import {
   TerminalLog,
   terminalFooter,
   terminalUrl,
+  toolModelLabel,
 } from './terminal';
 
 const user = (id: string, text = 'oi'): TerminalEntry => ({ kind: 'user', id, at: 1, text });
@@ -192,6 +193,11 @@ describe('previewText', () => {
 });
 
 describe('ferramentas', () => {
+  it('toolModelLabel mostra o nome curto do modelo do subagente no fim da chamada', () => {
+    expect(toolModelLabel(result('r1', 'a', { model: 'claude-haiku-5-5' }) as Extract<TerminalEntry, { kind: 'result' }>)).toBe('Haiku 5.5');
+    expect(toolModelLabel(result('r2', 'a') as Extract<TerminalEntry, { kind: 'result' }>)).toBeUndefined();
+  });
+
   it('splitToolTitle separa o nome dos argumentos', () => {
     expect(splitToolTitle('Bash(npm test)')).toEqual({ name: 'Bash', args: '(npm test)' });
     expect(splitToolTitle('Read(server/index.ts)')).toEqual({ name: 'Read', args: '(server/index.ts)' });

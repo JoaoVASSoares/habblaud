@@ -692,7 +692,6 @@ export class DemoSimulator {
     const person = pickName(id, this.usedNames());
     const rng = mulberry32(hash32(id));
     const desc = this.pick(SUB_TASKS, rng);
-    const role = this.pick(parent.info.provider === 'codex' ? CODEX_SUB_ROLES : SUB_TYPES, rng);
     const info: AgentInfo = {
       id,
       kind: 'sub',
@@ -700,7 +699,7 @@ export class DemoSimulator {
       roomId: parent.info.roomId,
       name: person.name,
       look: person.look,
-      role,
+      role: this.pick(parent.info.provider === 'codex' ? CODEX_SUB_ROLES : SUB_TYPES, rng),
       title: desc,
       sessionId: parent.info.sessionId,
       account: parent.info.account,
@@ -717,7 +716,6 @@ export class DemoSimulator {
       background: rng() < 0.3,
     };
     if (parent.info.provider === 'codex') info.provider = 'codex';
-    else info.subagentType = role;
     const sub: SimAgent = {
       info,
       project: parent.project,

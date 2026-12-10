@@ -653,6 +653,8 @@ class Parser implements TerminalParser {
     const e: ResultEntry = { kind: 'result', id: `${id}:r`, at: c.at, toolUseId: id, text: p.text || tr('(sem saída)') };
     if (error) e.error = true;
     if (p.truncated) e.truncated = true;
+    const model = str(rec(c.j.toolUseResult)?.resolvedModel);
+    if (model) e.model = model;
     const images = uniqueImages(imagePathsInText(raw, c.cwd));
     if (images) e.images = images;
     this.emit(e);

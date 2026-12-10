@@ -1,5 +1,7 @@
 # Linha do subagente no compositor Implementation Plan
 
+> **Substituído:** o desenho mudou depois do primeiro teste. Vale o design em `docs/superpowers/specs/2026-12-10-linha-do-subagente-no-compositor-design.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Mostrar, acima do campo de texto de um subagente ativo, a linha `Agent(tipo: descrição) Modelo`, como o Claude Code.

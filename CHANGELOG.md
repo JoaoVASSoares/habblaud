@@ -20,9 +20,9 @@ do meio (0.**3**.0).
 - **Barra de contexto para o Codex.** A linha acima da caixa de mensagem também mostra quanto da janela da sessão
   do Codex está ocupado, usando o último tamanho de contexto e a janela registrados pelo próprio Codex.
 
-- **Tipo, descrição e modelo do subagente.** O terminal de um subagente mostra, acima da caixa de
-  mensagem, `Agent(tipo: descrição)` e o modelo que ele usa (ex.: `Agent(general-purpose: Escrever plano) Opus 5.5`),
-  como no Claude Code.
+- **Modelo do subagente no terminal.** A linha da chamada do subagente no terminal de quem o disparou mostra o modelo
+  que ele usa no fim (ex.: `Agent(general-purpose: Escrever plano) Opus 5.5`), como no Claude Code. No terminal do
+  próprio subagente, a linha acima da caixa de mensagem mostra o nome do modelo, também depois de ele terminar.
 
 - **Recolher salas e filtrar por sala na barra lateral.** Cada sala da lista ganha uma seta para recolher e expandir
   (com um botão para recolher ou expandir todas) e um olho para ocultá-la da lista. Os filtros de conta e de sala ficam
