@@ -70,6 +70,20 @@ describe('nome do subagente a partir do tipo', () => {
   });
 });
 
+describe('tipo do subagente no AgentInfo', () => {
+  it('guarda o tipo cru do subagente', () => {
+    const { office, addSub } = makeOffice();
+    addSub('s1:a', 'general-purpose');
+    expect(office.get('s1:a')!.subagentType).toBe('general-purpose');
+  });
+
+  it('sem tipo, o campo não existe', () => {
+    const { office, addSub } = makeOffice();
+    addSub('s1:b');
+    expect(office.get('s1:b')!.subagentType).toBeUndefined();
+  });
+});
+
 describe('nameFromType', () => {
   it('separa por pontuação e capitaliza cada palavra', () => {
     expect(nameFromType('code-reviewer')?.name).toBe('Code Reviewer');
