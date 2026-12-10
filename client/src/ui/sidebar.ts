@@ -1,4 +1,4 @@
-// Barra lateral: busca, filtro por conta e a lista de salas -> agentes -> subagentes.
+// Barra lateral: busca, filtros por conta e por sala (painel do funil) e a lista de salas -> agentes -> subagentes.
 // Agente dispensado (ui/dismiss.ts) sai da lista e das contagens da sala; no fim da lista fica quantos são e o
 // botão de trazer todos de volta.
 import type { AccountInfo, AgentInfo, RoomInfo } from '../../../shared/types';
@@ -6,7 +6,7 @@ import { roomTheme } from '../art';
 import type { UiComponent, UiContext } from './context';
 import { moveAgent, orderAgents } from './agentorder';
 import { moveRoom, orderRooms } from './roomorder';
-import { isCollapsed, setCollapsed, toggleId } from './roomfold';
+import { isCollapsed, setIds, toggleId } from './roomfold';
 import { h, iconButton, KeyedList, setAttr, setHidden, setStyleVar, setText, setTitle } from './dom';
 import { plural, shortPath } from './format';
 import { ICONS } from './icons';
@@ -20,6 +20,7 @@ interface RoomRefs {
   head: HTMLButtonElement;
   fold: HTMLButtonElement;
   foldIcon: HTMLElement;
+  eye: HTMLButtonElement;
   name: HTMLElement;
   count: HTMLElement;
   path: HTMLElement;
@@ -51,6 +52,17 @@ export class Sidebar implements UiComponent {
   private filterList: KeyedList<AccountInfo, HTMLButtonElement>;
   private roomFilters: HTMLElement;
   private foldAll: HTMLButtonElement;
+  private filterBtn: HTMLButtonElement;
+  private filterBadge: HTMLElement;
+  private filterPanel: HTMLElement;
+  private accSection: HTMLElement;
+  private roomSection: HTMLElement;
+  private hiddenRoomsLine: HTMLElement;
+  private hiddenRoomsText: HTMLElement;
+  private filterOpen = false;
+  private expandedKey = '';
+  private roomSeq = 0;
+  private allRoomIds: string[] = [];
   private collapsedNow: ReadonlySet<string> = new Set();
   private searching = false;
   private roomFilterList: KeyedList<RoomInfo, HTMLButtonElement>;
@@ -141,8 +153,27 @@ export class Sidebar implements UiComponent {
       },
     });
 
-    this.foldAll = h('button', { class: 'ui-link-btn ui-fold-all', type: 'button', hidden: true });
-    this.foldAll.addEventListener('click', () => this.toggleAllCollapsed());
+    this.foldAll = iconButton(ICONS.chevronUp, tr('Recolher todas'), () => this.toggleAllCollapsed(), 'ui-fold-all');
+    this.foldAll.hidden = true;
+
+    const funnelIcon = h('span', { class: 'ui-filter-btn__icon', attrs: { 'aria-hidden': 'true' } });
+    funnelIcon.innerHTML = ICONS.filter;
+    this.filterBadge = h('span', { class: 'ui-filter-btn__badge', hidden: true });
+    this.filterBtn = h('button', {
+      class: 'ui-icon-btn ui-filter-btn',
+      type: 'button',
+      title: tr('Filtros'),
+      attrs: { 'aria-label': tr('Filtros'), 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'ui-side-filters' },
+      on: { click: () => this.setFilterPanel(!this.filterOpen) },
+    }, funnelIcon, this.filterBadge);
+
+    this.accSection = h('div', { class: 'ui-filter-pop__sec' }, h('div', { class: 'ui-filter-pop__sechead' }, h('h3', { text: tr('Contas') })), this.filters);
+    const roomsAll = h('button', { class: 'ui-link-btn', type: 'button', text: tr('Todas'), on: { click: () => this.ctx.updatePrefs({ hiddenRooms: [] }) } });
+    const roomsNone = h('button', { class: 'ui-link-btn', type: 'button', text: tr('Nenhuma'), on: { click: () => this.ctx.updatePrefs({ hiddenRooms: setIds(this.ctx.prefs.hiddenRooms, this.allRoomIds, true) }) } });
+    this.roomSection = h('div', { class: 'ui-filter-pop__sec' }, h('div', { class: 'ui-filter-pop__sechead' }, h('h3', { text: tr('Salas') }), h('span', { class: 'ui-filter-pop__all' }, roomsAll, roomsNone)), this.roomFilters);
+    this.filterPanel = h('div', { class: 'ui-filter-pop', role: 'group', hidden: true, attrs: { 'aria-label': tr('Filtros'), id: 'ui-side-filters' } }, this.accSection, this.roomSection);
+    this.filterPanel.addEventListener('keydown', (e) => this.filterKey(e));
+    this.filterBtn.addEventListener('keydown', (e) => this.filterKey(e));
 
     this.scroller = h('div', { class: 'ui-side__scroll' });
     const list = h('div', { class: 'ui-rooms', role: 'list', attrs: { 'aria-label': tr('Salas') } });
@@ -169,6 +200,15 @@ export class Sidebar implements UiComponent {
     this.empty = h('div', { class: 'ui-side__empty', hidden: true }, this.emptyText, this.clearBtn);
     this.scroller.append(this.empty);
 
+    this.hiddenRoomsText = h('span');
+    this.hiddenRoomsLine = h(
+      'p',
+      { class: 'ui-side__dismissed', hidden: true },
+      this.hiddenRoomsText,
+      h('button', { class: 'ui-link-btn', type: 'button', text: tr('Mostrar'), on: { click: () => this.ctx.updatePrefs({ hiddenRooms: [] }) } }),
+    );
+    this.scroller.append(this.hiddenRoomsLine);
+
     // Dispensados: quantos e o botão de trazer todos de volta.
     this.dismissedText = h('span');
     this.dismissedLine = h(
@@ -183,7 +223,7 @@ export class Sidebar implements UiComponent {
     this.el = h(
       'aside',
       { class: 'ui-panel ui-sidebar', attrs: { 'aria-label': tr('Salas e agentes'), id: 'ui-sidebar' } },
-      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), search, this.filters, this.roomFilters, this.foldAll),
+      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), h('div', { class: 'ui-side__tools' }, search, this.filterBtn, this.foldAll), this.filterPanel),
       this.scroller,
     );
   }
@@ -198,21 +238,40 @@ export class Sidebar implements UiComponent {
     const accounts = snap?.accounts ?? [];
     const hidden = new Set(this.ctx.prefs.hiddenAccounts);
     this.filterList.sync(accounts.length > 1 ? accounts : []);
-    setHidden(this.filters, accounts.length <= 1);
 
     const sel = this.ctx.selection();
     const selKey = sel ? `${sel.type}:${sel.id}` : '';
     const collapsed = new Set(this.ctx.prefs.collapsedRooms);
-    if (selKey !== this.lastSelKey && sel?.type === 'agent') {
-      const roomId = snap?.agents.find((a) => a.id === sel.id)?.roomId;
-      if (roomId && collapsed.delete(roomId)) this.ctx.updatePrefs({ collapsedRooms: [...collapsed] });
+    if (selKey !== this.expandedKey) {
+      if (sel?.type === 'agent') {
+        const roomId = snap?.agents.find((a) => a.id === sel.id)?.roomId;
+        if (roomId) {
+          this.expandedKey = selKey;
+          if (collapsed.delete(roomId)) this.ctx.updatePrefs({ collapsedRooms: [...collapsed] });
+        }
+      } else {
+        this.expandedKey = selKey;
+      }
     }
     this.collapsedNow = collapsed;
     this.searching = this.query.trim().length > 0;
     const hiddenRooms = new Set(this.ctx.prefs.hiddenRooms);
     const allRooms = [...(snap?.rooms ?? [])].sort((a, b) => a.slot - b.slot);
     this.roomFilterList.sync(allRooms.length > 1 ? allRooms : []);
-    setHidden(this.roomFilters, allRooms.length <= 1);
+    this.allRoomIds = allRooms.map((r) => r.id);
+    const hiddenRoomsPresent = allRooms.filter((r) => hiddenRooms.has(r.id)).length;
+    const hiddenAccountsPresent = accounts.filter((a) => hidden.has(a.id)).length;
+    setHidden(this.accSection, accounts.length <= 1);
+    setHidden(this.roomSection, allRooms.length <= 1);
+    const hasFilters = accounts.length > 1 || allRooms.length > 1;
+    setHidden(this.filterBtn, !hasFilters);
+    if (!hasFilters) this.setFilterPanel(false);
+    const hiddenCount = hiddenRoomsPresent + hiddenAccountsPresent;
+    setText(this.filterBadge, String(hiddenCount));
+    setHidden(this.filterBadge, hiddenCount === 0);
+    setAttr(this.filterBtn, 'aria-label', hiddenCount ? tr('Filtros ({0} ocultos)', [hiddenCount]) : tr('Filtros'));
+    setHidden(this.hiddenRoomsLine, hiddenRoomsPresent === 0);
+    if (hiddenRoomsPresent) setText(this.hiddenRoomsText, plural(hiddenRoomsPresent, tr('sala oculta'), tr('salas ocultas')));
 
     // Ordem das salas escolhida pelo usuário (arrastando o cabeçalho da sala).
     const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, hiddenRooms, dismissed: this.ctx.dismissed }), (g) => g.room.id);
@@ -262,17 +321,44 @@ export class Sidebar implements UiComponent {
     const ids = this.shownRooms;
     setHidden(this.foldAll, ids.length < 2);
     const allFolded = ids.length > 0 && ids.every((id) => this.collapsedNow.has(id));
-    setText(this.foldAll, allFolded ? tr('Expandir todas') : tr('Recolher todas'));
+    this.foldAll.disabled = this.searching;
+    if (this.foldAll.dataset.folded === String(allFolded)) return;
     this.foldAll.dataset.folded = String(allFolded);
+    this.foldAll.innerHTML = allFolded ? ICONS.chevronDown : ICONS.chevronUp;
+    const label = allFolded ? tr('Expandir todas') : tr('Recolher todas');
+    setTitle(this.foldAll, label);
+    setAttr(this.foldAll, 'aria-label', label);
   }
 
   private toggleAllCollapsed(): void {
     const allFolded = this.foldAll.dataset.folded === 'true';
-    this.ctx.updatePrefs({ collapsedRooms: setCollapsed(this.ctx.prefs.collapsedRooms, this.shownRooms, !allFolded) });
+    this.ctx.updatePrefs({ collapsedRooms: setIds(this.ctx.prefs.collapsedRooms, this.shownRooms, !allFolded) });
   }
 
   private toggleCollapse(id: string): void {
     this.ctx.updatePrefs({ collapsedRooms: toggleId(this.ctx.prefs.collapsedRooms, id) });
+  }
+
+  private setFilterPanel(open: boolean): void {
+    if (this.filterOpen === open) return;
+    this.filterOpen = open;
+    setHidden(this.filterPanel, !open);
+    setAttr(this.filterBtn, 'aria-expanded', String(open));
+    if (open) document.addEventListener('pointerdown', this.onOutsidePointer, true);
+    else document.removeEventListener('pointerdown', this.onOutsidePointer, true);
+  }
+
+  private onOutsidePointer = (e: PointerEvent): void => {
+    const t = e.target;
+    if (t instanceof Node && (this.filterPanel.contains(t) || this.filterBtn.contains(t))) return;
+    this.setFilterPanel(false);
+  };
+
+  private filterKey(e: KeyboardEvent): void {
+    if (e.key !== 'Escape' || !this.filterOpen) return;
+    e.stopPropagation();
+    this.setFilterPanel(false);
+    this.filterBtn.focus();
   }
 
   private toggleRoomFilter(id: string): void {
@@ -306,7 +392,6 @@ export class Sidebar implements UiComponent {
       tasks,
     );
     head.addEventListener('click', () => this.ctx.select({ type: 'room', id: g.room.id }, { focus: true }));
-    this.wireRoomDrag(head, g.room.id);
     // Botão direito: renomear a sala (ui/roomrename.ts).
     head.addEventListener('contextmenu', (e) => {
       if (!this.ctx.renameRoom) return;
@@ -319,11 +404,15 @@ export class Sidebar implements UiComponent {
     } catch {
       // Sem tema: mantém a cor padrão do CSS.
     }
-    const agentsEl = h('ul', { class: 'ui-nodes' });
+    const agentsEl = h('ul', { class: 'ui-nodes', attrs: { id: `ui-nodes-${++this.roomSeq}` } });
     const foldIcon = h('span', { class: 'ui-room__fold-icon', attrs: { 'aria-hidden': 'true' } });
-    const fold = h('button', { class: 'ui-room__fold', type: 'button' }, foldIcon);
+    const fold = h('button', { class: 'ui-room__fold', type: 'button', attrs: { 'aria-controls': agentsEl.id } }, foldIcon);
     fold.addEventListener('click', () => this.toggleCollapse(g.room.id));
-    const section = h('section', { class: 'ui-room', role: 'listitem' }, head, fold, agentsEl);
+    const eye = h('button', { class: 'ui-room__eye', type: 'button', title: tr('Ocultar a sala da lista') });
+    eye.innerHTML = ICONS.eye;
+    eye.addEventListener('click', () => this.toggleRoomFilter(g.room.id));
+    const section = h('section', { class: 'ui-room', role: 'listitem' }, head, fold, eye, agentsEl);
+    this.wireRoomDrag(head, section, g.room.id);
     const accs = new KeyedList<AccountInfo | string>(accsEl, {
       animate: false,
       key: (a) => (typeof a === 'string' ? a : a.id),
@@ -335,7 +424,7 @@ export class Sidebar implements UiComponent {
       create: (n) => this.createNode(n),
       update: (el, n) => this.updateNode(el, n),
     });
-    this.roomRefs.set(section, { head, fold, foldIcon, name, count, path, accs, tasks, tasksBar, tasksText, nodes });
+    this.roomRefs.set(section, { head, fold, foldIcon, eye, name, count, path, accs, tasks, tasksBar, tasksText, nodes });
     return section;
   }
 
@@ -359,7 +448,13 @@ export class Sidebar implements UiComponent {
     setAttr(r.fold, 'aria-expanded', String(!folded));
     setAttr(r.fold, 'aria-label', folded ? tr('Expandir a sala {0}', [g.room.name]) : tr('Recolher a sala {0}', [g.room.name]));
     setTitle(r.fold, folded ? tr('Expandir a sala') : tr('Recolher a sala'));
-    r.foldIcon.innerHTML = folded ? ICONS.chevronRight : ICONS.chevronDown;
+    const foldState = folded ? 'closed' : 'open';
+    if (r.foldIcon.dataset.state !== foldState) {
+      r.foldIcon.dataset.state = foldState;
+      r.foldIcon.innerHTML = folded ? ICONS.chevronRight : ICONS.chevronDown;
+    }
+    r.fold.disabled = this.searching;
+    setAttr(r.eye, 'aria-label', tr('Ocultar a sala {0} da lista', [g.room.name]));
 
     const t = g.tasks;
     setHidden(r.tasks, t.total === 0);
@@ -374,7 +469,7 @@ export class Sidebar implements UiComponent {
   }
 
   /** Arrastar o cabeçalho de uma sala reordena as salas da lista. */
-  private wireRoomDrag(head: HTMLElement, roomId: string): void {
+  private wireRoomDrag(head: HTMLElement, section: HTMLElement, roomId: string): void {
     head.draggable = true;
     const after = (e: DragEvent) => {
       const rect = head.getBoundingClientRect();
@@ -396,7 +491,7 @@ export class Sidebar implements UiComponent {
       head.classList.remove('is-dragging');
       clear();
     });
-    head.addEventListener('dragover', (e) => {
+    section.addEventListener('dragover', (e) => {
       const from = this.draggingRoom;
       if (!from || from === roomId) return;
       e.preventDefault();
@@ -404,8 +499,8 @@ export class Sidebar implements UiComponent {
       clear();
       head.classList.add(after(e) ? 'is-drop-after' : 'is-drop-before');
     });
-    head.addEventListener('dragleave', () => head.classList.remove('is-drop-before', 'is-drop-after'));
-    head.addEventListener('drop', (e) => {
+    section.addEventListener('dragleave', () => head.classList.remove('is-drop-before', 'is-drop-after'));
+    section.addEventListener('drop', (e) => {
       const from = this.draggingRoom;
       clear();
       if (!from || from === roomId) return;

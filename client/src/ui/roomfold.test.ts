@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCollapsed, MAX_ROOM_IDS, setCollapsed, toggleId } from './roomfold';
+import { isCollapsed, MAX_ROOM_IDS, setIds, toggleId } from './roomfold';
 
 describe('toggleId', () => {
   it('adiciona o que falta e remove o que já está', () => {
@@ -25,11 +25,11 @@ describe('isCollapsed', () => {
   });
 });
 
-describe('setCollapsed', () => {
+describe('setIds', () => {
   it('recolhe todas as salas mostradas sem duplicar', () => {
-    expect(setCollapsed(['a', 'x'], ['a', 'b', 'c'], true)).toEqual(['x', 'a', 'b', 'c']);
+    expect(setIds(['a', 'x'], ['a', 'b', 'c'], true)).toEqual(['x', 'a', 'b', 'c']);
   });
   it('expande só as mostradas e mantém as outras recolhidas', () => {
-    expect(setCollapsed(['a', 'x', 'b'], ['a', 'b'], false)).toEqual(['x']);
+    expect(setIds(['a', 'x', 'b'], ['a', 'b'], false)).toEqual(['x']);
   });
 });
