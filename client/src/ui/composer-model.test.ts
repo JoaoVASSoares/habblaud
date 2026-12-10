@@ -13,6 +13,8 @@ import {
   MESSAGE_FILE_MAX_BYTES,
   MESSAGE_FILES_MAX,
   modelToShow,
+  subagentLine,
+  SUBAGENT_TITLE_MAX,
   moveActive,
   CODEX_BRIDGE_HINT,
   CODEX_TIMEOUT_ERROR,
@@ -341,5 +343,52 @@ describe('modelToShow', () => {
     expect(modelToShow(undefined)).toBeUndefined();
     expect(modelToShow(agent({ kind: 'sub' }))).toBeUndefined();
     expect(modelToShow(agent({ status: 'offline' }))).toBeUndefined();
+  });
+});
+
+describe('subagentLine', () => {
+  const sub = (over: Partial<AgentInfo> = {}) =>
+    ({ kind: 'sub', status: 'working', subagentType: 'general-purpose', title: 'Implementar Task 1 (1b schema e códigos)', model: 'claude-opus-5-5', ...over }) as AgentInfo;
+
+  it('tipo, descrição e modelo no final, como no Claude Code', () => {
+    expect(subagentLine(sub())).toEqual({
+      label: 'Agent(general-purpose: Implementar Task 1 (1b schema e códigos))',
+      model: 'Opus 5.5',
+      full: 'Agent(general-purpose: Implementar Task 1 (1b schema e códigos)) Opus 5.5',
+    });
+  });
+
+  it('sem tipo mostra só a descrição', () => {
+    expect(subagentLine(sub({ subagentType: undefined, title: 'Escrever plano 1b auth aluno' }))?.label).toBe('Agent(Escrever plano 1b auth aluno)');
+  });
+
+  it('só o tipo, ou nem tipo nem descrição, sem parênteses vazios', () => {
+    expect(subagentLine(sub({ subagentType: 'Explore', title: undefined }))?.label).toBe('Agent(Explore)');
+    expect(subagentLine(sub({ subagentType: undefined, title: undefined }))?.label).toBe('Agent');
+    expect(subagentLine(sub({ subagentType: undefined, title: '   ' }))?.label).toBe('Agent');
+  });
+
+  it('sem modelo, não sobra separador', () => {
+    const line = subagentLine(sub({ model: undefined }))!;
+    expect(line.model).toBeUndefined();
+    expect(line.full).toBe(line.label);
+  });
+
+  it('quebras de linha e espaços repetidos viram um espaço só', () => {
+    expect(subagentLine(sub({ subagentType: undefined, title: 'a\n  b' }))?.label).toBe('Agent(a b)');
+  });
+
+  it('descrição longa é cortada com reticências e o texto inteiro fica em full', () => {
+    const title = 'x'.repeat(120);
+    const line = subagentLine(sub({ subagentType: undefined, title }))!;
+    expect(line.label).toBe(`Agent(${'x'.repeat(SUBAGENT_TITLE_MAX - 1)}…)`);
+    expect(line.full).toBe(`Agent(${title}) Opus 5.5`);
+  });
+
+  it('só vale para subagente vivo', () => {
+    expect(subagentLine(undefined)).toBeUndefined();
+    expect(subagentLine(sub({ kind: 'main' }))).toBeUndefined();
+    expect(subagentLine(sub({ status: 'done' }))).toBeUndefined();
+    expect(subagentLine(sub({ status: 'offline' }))).toBeUndefined();
   });
 });
