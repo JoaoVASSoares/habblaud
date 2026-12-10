@@ -6,7 +6,7 @@ import { roomTheme } from '../art';
 import type { UiComponent, UiContext } from './context';
 import { moveAgent, orderAgents } from './agentorder';
 import { moveRoom, orderRooms } from './roomorder';
-import { toggleId } from './roomfold';
+import { isCollapsed, setCollapsed, toggleId } from './roomfold';
 import { h, iconButton, KeyedList, setAttr, setHidden, setStyleVar, setText, setTitle } from './dom';
 import { plural, shortPath } from './format';
 import { ICONS } from './icons';
@@ -18,6 +18,8 @@ import { tr } from '../../../shared/i18n';
 
 interface RoomRefs {
   head: HTMLButtonElement;
+  fold: HTMLButtonElement;
+  foldIcon: HTMLElement;
   name: HTMLElement;
   count: HTMLElement;
   path: HTMLElement;
@@ -48,6 +50,9 @@ export class Sidebar implements UiComponent {
   private filters: HTMLElement;
   private filterList: KeyedList<AccountInfo, HTMLButtonElement>;
   private roomFilters: HTMLElement;
+  private foldAll: HTMLButtonElement;
+  private collapsedNow: ReadonlySet<string> = new Set();
+  private searching = false;
   private roomFilterList: KeyedList<RoomInfo, HTMLButtonElement>;
   private scroller: HTMLElement;
   private rooms: KeyedList<RoomGroup>;
@@ -136,6 +141,9 @@ export class Sidebar implements UiComponent {
       },
     });
 
+    this.foldAll = h('button', { class: 'ui-link-btn ui-fold-all', type: 'button', hidden: true });
+    this.foldAll.addEventListener('click', () => this.toggleAllCollapsed());
+
     this.scroller = h('div', { class: 'ui-side__scroll' });
     const list = h('div', { class: 'ui-rooms', role: 'list', attrs: { 'aria-label': tr('Salas') } });
     this.scroller.append(list);
@@ -175,7 +183,7 @@ export class Sidebar implements UiComponent {
     this.el = h(
       'aside',
       { class: 'ui-panel ui-sidebar', attrs: { 'aria-label': tr('Salas e agentes'), id: 'ui-sidebar' } },
-      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), search, this.filters, this.roomFilters),
+      h('div', { class: 'ui-side__head' }, h('div', { class: 'ui-side__title' }, h('h2', { text: tr('Escritório') }), close), search, this.filters, this.roomFilters, this.foldAll),
       this.scroller,
     );
   }
@@ -192,6 +200,15 @@ export class Sidebar implements UiComponent {
     this.filterList.sync(accounts.length > 1 ? accounts : []);
     setHidden(this.filters, accounts.length <= 1);
 
+    const sel = this.ctx.selection();
+    const selKey = sel ? `${sel.type}:${sel.id}` : '';
+    const collapsed = new Set(this.ctx.prefs.collapsedRooms);
+    if (selKey !== this.lastSelKey && sel?.type === 'agent') {
+      const roomId = snap?.agents.find((a) => a.id === sel.id)?.roomId;
+      if (roomId && collapsed.delete(roomId)) this.ctx.updatePrefs({ collapsedRooms: [...collapsed] });
+    }
+    this.collapsedNow = collapsed;
+    this.searching = this.query.trim().length > 0;
     const hiddenRooms = new Set(this.ctx.prefs.hiddenRooms);
     const allRooms = [...(snap?.rooms ?? [])].sort((a, b) => a.slot - b.slot);
     this.roomFilterList.sync(allRooms.length > 1 ? allRooms : []);
@@ -201,6 +218,7 @@ export class Sidebar implements UiComponent {
     const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, hiddenRooms, dismissed: this.ctx.dismissed }), (g) => g.room.id);
     this.shownRooms = groups.map((g) => g.room.id);
     this.rooms.sync(groups);
+    this.renderFoldAll();
 
     this.renderDismissed();
     const filtering = this.query.trim().length > 0 || hidden.size > 0 || hiddenRooms.size > 0;
@@ -221,8 +239,6 @@ export class Sidebar implements UiComponent {
     }
 
     // Ao mudar a seleção (ex.: clique no canvas), traz o item para a área visível.
-    const sel = this.ctx.selection();
-    const selKey = sel ? `${sel.type}:${sel.id}` : '';
     if (selKey !== this.lastSelKey) {
       this.lastSelKey = selKey;
       if (sel) {
@@ -240,6 +256,23 @@ export class Sidebar implements UiComponent {
     const mains = (this.ctx.store.snapshot?.agents ?? []).filter((a) => a.kind === 'main' && this.ctx.dismissed.has(a.id)).length;
     setHidden(this.dismissedLine, mains === 0);
     if (mains) setText(this.dismissedText, plural(mains, tr('agente dispensado'), tr('agentes dispensados')));
+  }
+
+  private renderFoldAll(): void {
+    const ids = this.shownRooms;
+    setHidden(this.foldAll, ids.length < 2);
+    const allFolded = ids.length > 0 && ids.every((id) => this.collapsedNow.has(id));
+    setText(this.foldAll, allFolded ? tr('Expandir todas') : tr('Recolher todas'));
+    this.foldAll.dataset.folded = String(allFolded);
+  }
+
+  private toggleAllCollapsed(): void {
+    const allFolded = this.foldAll.dataset.folded === 'true';
+    this.ctx.updatePrefs({ collapsedRooms: setCollapsed(this.ctx.prefs.collapsedRooms, this.shownRooms, !allFolded) });
+  }
+
+  private toggleCollapse(id: string): void {
+    this.ctx.updatePrefs({ collapsedRooms: toggleId(this.ctx.prefs.collapsedRooms, id) });
   }
 
   private toggleRoomFilter(id: string): void {
@@ -287,7 +320,10 @@ export class Sidebar implements UiComponent {
       // Sem tema: mantém a cor padrão do CSS.
     }
     const agentsEl = h('ul', { class: 'ui-nodes' });
-    const section = h('section', { class: 'ui-room', role: 'listitem' }, head, agentsEl);
+    const foldIcon = h('span', { class: 'ui-room__fold-icon', attrs: { 'aria-hidden': 'true' } });
+    const fold = h('button', { class: 'ui-room__fold', type: 'button' }, foldIcon);
+    fold.addEventListener('click', () => this.toggleCollapse(g.room.id));
+    const section = h('section', { class: 'ui-room', role: 'listitem' }, head, fold, agentsEl);
     const accs = new KeyedList<AccountInfo | string>(accsEl, {
       animate: false,
       key: (a) => (typeof a === 'string' ? a : a.id),
@@ -299,7 +335,7 @@ export class Sidebar implements UiComponent {
       create: (n) => this.createNode(n),
       update: (el, n) => this.updateNode(el, n),
     });
-    this.roomRefs.set(section, { head, name, count, path, accs, tasks, tasksBar, tasksText, nodes });
+    this.roomRefs.set(section, { head, fold, foldIcon, name, count, path, accs, tasks, tasksBar, tasksText, nodes });
     return section;
   }
 
@@ -318,6 +354,12 @@ export class Sidebar implements UiComponent {
     r.head.classList.toggle('is-selected', selected);
     setAttr(r.head, 'aria-current', selected ? 'true' : null);
     section.classList.toggle('is-empty', present === 0);
+    const folded = isCollapsed(this.collapsedNow, g.room.id, this.searching);
+    section.classList.toggle('is-collapsed', folded);
+    setAttr(r.fold, 'aria-expanded', String(!folded));
+    setAttr(r.fold, 'aria-label', folded ? tr('Expandir a sala {0}', [g.room.name]) : tr('Recolher a sala {0}', [g.room.name]));
+    setTitle(r.fold, folded ? tr('Expandir a sala') : tr('Recolher a sala'));
+    r.foldIcon.innerHTML = folded ? ICONS.chevronRight : ICONS.chevronDown;
 
     const t = g.tasks;
     setHidden(r.tasks, t.total === 0);
