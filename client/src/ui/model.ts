@@ -368,7 +368,7 @@ export function groupRooms(snap: Pick<OfficeSnapshot, 'rooms' | 'agents' | 'acco
   const dismissed = filter?.dismissed ?? new Set<string>();
   const hiddenRooms = filter?.hiddenRooms ?? new Set<string>();
   // Dispensar também filtra: a sala em que todos foram dispensados sai da lista, como sai do escritório.
-  const filtering = query.length > 0 || hidden.size > 0 || hiddenRooms.size > 0 || dismissed.size > 0;
+  const filtering = query.length > 0 || hidden.size > 0 || dismissed.size > 0;
 
   const byRoom = new Map<string, AgentInfo[]>();
   for (const a of snap.agents) {

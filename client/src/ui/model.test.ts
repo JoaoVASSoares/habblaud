@@ -110,6 +110,12 @@ describe('groupRooms', () => {
     expect(g.map((r) => r.room.id)).toEqual(all.filter((id) => id !== 'api'));
     expect(groupRooms(snap, { query: '', hiddenAccounts: new Set(), hiddenRooms: new Set() }).map((r) => r.room.id)).toEqual(all);
   });
+  it('ocultar uma sala não esconde as salas vazias que continuam ligadas', () => {
+    const withEmpty = { rooms: [...rooms, room('vazia', 9)], agents, accounts };
+    const g = groupRooms(withEmpty, { query: '', hiddenAccounts: new Set(), hiddenRooms: new Set(['loja']) });
+    expect(g.map((r) => r.room.id)).toContain('vazia');
+    expect(g.map((r) => r.room.id)).not.toContain('loja');
+  });
   it('se o principal bate, mostra todos os subagentes', () => {
     const g = groupRooms(snap, { query: 'joao', hiddenAccounts: new Set() });
     expect(g[0].nodes[0].subs).toHaveLength(2);

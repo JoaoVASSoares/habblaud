@@ -221,7 +221,7 @@ export class Sidebar implements UiComponent {
     this.renderFoldAll();
 
     this.renderDismissed();
-    const filtering = this.query.trim().length > 0 || hidden.size > 0 || hiddenRooms.size > 0;
+    const filtering = this.query.trim().length > 0 || hidden.size > 0 || allRooms.some((r) => hiddenRooms.has(r.id));
     const total = (snap?.agents.length ?? 0) - this.ctx.dismissed.size;
     // Escritório vazio sem filtro: o cartão central já explica; a lista não repete o aviso.
     const showEmpty = groups.length === 0 && (filtering || !officeIsEmpty(this.ctx));

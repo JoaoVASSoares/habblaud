@@ -1613,16 +1613,13 @@
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.022);
   border: 1px solid var(--ui-line);
-}
-
-.ui-room {
   position: relative;
 }
 
 .ui-room__fold {
   position: absolute;
   top: 6px;
-  right: 6px;
+  left: 11px;
   z-index: 1;
   display: grid;
   place-items: center;
@@ -1670,7 +1667,7 @@
   flex-direction: column;
   gap: 3px;
   width: 100%;
-  padding: 8px 34px 8px 14px;
+  padding: 8px 10px 8px 36px;
   border-radius: 8px 8px 0 0;
   transition: background-color 0.15s;
 }
