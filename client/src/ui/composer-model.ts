@@ -300,6 +300,19 @@ export function contextToShow(agent: AgentInfo | undefined): ContextInfo | undef
   return isLiveMain(agent) ? agent.context : undefined;
 }
 
+const BRANCH_MAX = 32;
+
+export function agentExtras(agent: AgentInfo | undefined): string[] {
+  if (!isLiveMain(agent) || (agent.provider ?? 'claude') !== 'claude') return [];
+  const out: string[] = [];
+  const effort = agent.context?.effort;
+  if (effort) out.push(tr('effort {0}', [effort]));
+  const branch = agent.gitBranch;
+  if (branch) out.push(`⎇ ${branch.length > BRANCH_MAX ? `${branch.slice(0, BRANCH_MAX - 1)}…` : branch}`);
+  if (agent.worktree !== undefined) out.push(agent.worktree ? tr('worktree') : tr('repo'));
+  return out;
+}
+
 export function modelToShow(agent: AgentInfo | undefined): string | undefined {
   if (!agent?.model) return undefined;
   return agent.kind === 'sub' || isLiveMain(agent) ? prettyModel(agent.model) : undefined;

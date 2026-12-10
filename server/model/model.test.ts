@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Activity, ContextInfo } from '../../shared/types';
@@ -1187,5 +1187,47 @@ describe('Office: aparência por sessão', () => {
     names.remember('s1', { name: 'Ana', look: 'f' }, { seed: 99, parts: { hairStyle: 'bob' } });
     names.assign('s1', new Set(['Ana']));
     expect(names.appearance('s1')).toEqual({ seed: 99, parts: { hairStyle: 'bob' } });
+  });
+});
+
+describe('Office: worktree do agente', () => {
+  const deps = { names: new NameStore(null), version: 't', startedAt: 0, accounts: () => [], sources: () => [], accountName: () => undefined };
+
+  it('principal claude vivo recebe worktree conforme o .git da pasta do projeto', () => {
+    const tmp = tempDir();
+    try {
+      const repo = join(tmp.dir, 'repo');
+      const wt = join(tmp.dir, 'wt');
+      mkdirSync(join(repo, '.git'), { recursive: true });
+      mkdirSync(wt, { recursive: true });
+      writeFileSync(join(wt, '.git'), 'gitdir: /x/.git/worktrees/wt\n');
+      const office = new Office(deps);
+      office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: repo, role: 'Agente principal', startedAt: 0, status: 'working' });
+      office.addMain({ id: 'acc:2', account: 'acc', sessionId: 's2', cwd: wt, role: 'Agente principal', startedAt: 0, status: 'working' });
+      office.addMain({ id: 'acc:3', account: 'acc', sessionId: 's3', cwd: join(tmp.dir, 'sem-git'), role: 'Agente principal', startedAt: 0, status: 'working' });
+      const agents = new Map(office.commit().snapshot.agents.map((a) => [a.id, a]));
+      expect(agents.get('acc:1')?.worktree).toBe(false);
+      expect(agents.get('acc:2')?.worktree).toBe(true);
+      expect(agents.get('acc:3')).not.toHaveProperty('worktree');
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('subagente, Codex e agente encerrado não recebem worktree', () => {
+    const tmp = tempDir();
+    try {
+      mkdirSync(join(tmp.dir, '.git'));
+      const office = new Office(deps);
+      office.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: tmp.dir, role: 'Agente principal', startedAt: 0, status: 'working' });
+      office.addSub({ id: 's1:sub', parentId: 'acc:1', sessionId: 's1', role: 'Explore', background: false, startedAt: 0 });
+      office.addMain({ id: 'acc:2', account: 'acc', sessionId: 's2', cwd: tmp.dir, role: 'Agente principal', startedAt: 0, status: 'working', provider: 'codex' });
+      office.addMain({ id: 'acc:3', account: 'acc', sessionId: 's3', cwd: tmp.dir, role: 'Agente principal', startedAt: 0, status: 'working' });
+      office.closeMain('acc:3');
+      const withTree = office.commit().snapshot.agents.filter((a) => a.worktree !== undefined).map((a) => a.id);
+      expect(withTree).toEqual(['acc:1']);
+    } finally {
+      tmp.cleanup();
+    }
   });
 });

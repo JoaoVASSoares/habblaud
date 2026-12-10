@@ -35,6 +35,16 @@ describe('parseContextFile', () => {
     expect(parseContextFile('{"sessionId":"s1","perc', NOW)).toBeUndefined();
   });
 
+  it('lê o effort do registro', () => {
+    expect(parseContextFile(record({ effort: 'medium' }), NOW)?.info.effort).toBe('medium');
+  });
+
+  it('effort que não é texto, ou é vazio, é ignorado', () => {
+    for (const effort of [5, null, '', '   ', { level: 'high' }]) {
+      expect(parseContextFile(record({ effort }), NOW)?.info).not.toHaveProperty('effort');
+    }
+  });
+
   it('fetchedAt no futuro é limitado a agora', () => {
     expect(parseContextFile(record({ fetchedAt: NOW + 60_000 }), NOW)?.fetchedAt).toBe(NOW);
   });

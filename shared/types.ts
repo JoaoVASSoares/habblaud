@@ -162,6 +162,8 @@ export interface ContextInfo {
   window?: number;
   /** 'exact': janela e uso informados pelo provedor; 'estimated': estimativa do Habblaud. */
   source: 'exact' | 'estimated';
+  /** Nível de effort da sessão (statusline do Claude Code); ausente sem o tap instalado. */
+  effort?: string;
 }
 
 export interface AgentStats {
@@ -215,6 +217,8 @@ export interface AgentInfo {
   shells?: ShellJob[];
   model?: string;
   gitBranch?: string;
+  /** A sessão roda num worktree do git (true) ou no repositório principal (false); ausente se a pasta não é git. */
+  worktree?: boolean;
   permissionMode?: string;
   startedAt: number;
   lastEventAt: number;

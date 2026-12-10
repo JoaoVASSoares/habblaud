@@ -11,7 +11,7 @@
 // 2. se houver rate_limits, grava <HABBLAUD_USAGE_DIR ou ~/.habblaud/usage>/<pasta da conta>.json com
 //    SÓ {accountId, configDir, fetchedAt, five_hour, seven_day} (nada mais do stdin, por privacidade);
 //    Se houver context_window e session_id, grava também <pasta de uso>/context/<sessão>.json com SÓ
-//    {sessionId, percent, tokens, window, fetchedAt} (a barra de contexto do Habblaud);
+//    {sessionId, percent, tokens, window, effort, fetchedAt} (a barra de contexto e o effort do Habblaud);
 // 3. roda o comando original com o MESMO stdin, herdando stdout/stderr, e sai com o código dele (no shell em que o
 //    Claude Code o rodaria: ver originalShell).
 //    Sem comando original, não imprime nada.
@@ -95,7 +95,15 @@ export function contextRecord(input, now) {
   const tokens = used > 0 ? used : window ? Math.round((percent / 100) * window) : undefined;
   if (tokens !== undefined) rec.tokens = tokens;
   if (window !== undefined) rec.window = window;
+  const effort = effortOf(input.effort);
+  if (effort !== undefined) rec.effort = effort;
   return rec;
+}
+
+function effortOf(e) {
+  const level = e && typeof e === 'object' ? e.level : undefined;
+  const text = typeof level === 'string' ? level.trim().slice(0, 16) : '';
+  return text || undefined;
 }
 
 export function usageDirOf(env = process.env, home = env.HOME || homedir()) {
@@ -126,7 +134,7 @@ export function writeContext(rec, dir, now) {
   const folder = join(dir, 'context');
   const file = join(folder, `${rec.sessionId}.json`);
   const prev = readJson(file);
-  const same = prev && JSON.stringify([prev.percent, prev.tokens, prev.window]) === JSON.stringify([rec.percent, rec.tokens, rec.window]);
+  const same = prev && JSON.stringify([prev.percent, prev.tokens, prev.window, prev.effort]) === JSON.stringify([rec.percent, rec.tokens, rec.window, rec.effort]);
   if (same && typeof prev.fetchedAt === 'number' && now - prev.fetchedAt >= 0 && now - prev.fetchedAt < MIN_REWRITE_MS) return false;
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const tmp = `${file}.${process.pid}.tmp`;

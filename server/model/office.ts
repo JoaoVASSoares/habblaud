@@ -28,6 +28,7 @@ import type {
 import { SHELL_WAIT_TOOL, SPECIAL, type ShellOutcome } from '../../shared/activity';
 import { nameKey, type AppearanceParts } from '../../shared/appearance';
 import { estimateContext } from '../../shared/context';
+import { WorktreeCache } from '../sources/worktree';
 import { DemoSimulator } from '../../shared/demo/simulator';
 import { describeGitHubEvent, githubEventKey, RoomEffects, type GitHubEvent } from '../../shared/github';
 import { hash32 } from '../../shared/hash';
@@ -219,6 +220,7 @@ const byStart = (a: ShellJob, b: ShellJob) => a.startedAt - b.startedAt || a.id.
 
 export class Office {
   private agents = new Map<string, AgentRecord>();
+  private readonly worktrees = new WorktreeCache();
   private rooms = new Map<string, { path: string; createdAt: number }>();
   private slots = new SlotAllocator(SLOT_COOLDOWN_MS);
   private roomNames = new Map<string, string>();
@@ -1085,6 +1087,8 @@ export class Office {
         continue;
       }
       if ((a.provider ?? 'claude') !== 'claude') continue;
+      const worktree = this.worktrees.lookup(this.roomPath(a.roomId) ?? '', this.now());
+      if (worktree !== undefined) a.worktree = worktree;
       const exact = exactContext?.get(a.sessionId);
       if (exact) a.context = { ...exact };
       else if (a.stats.contextTokens) a.context = estimateContext(a.stats.contextTokens, a.model);

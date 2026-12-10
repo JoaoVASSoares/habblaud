@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgentInfo, SessionCommand } from '../../../shared/types';
 import {
   acceptFiles,
+  agentExtras,
   applyCommand,
   applyMention,
   canSend,
@@ -307,6 +308,38 @@ describe('contextLabel', () => {
 
   it('sem tokens ou janela mostra só a porcentagem, arredondada', () => {
     expect(contextLabel({ percent: 41.6, source: 'exact' }).text).toBe('42%');
+  });
+});
+
+describe('agentExtras', () => {
+  const live = (over: Partial<AgentInfo> = {}) =>
+    agent({ status: 'working', gitBranch: 'feat/x', worktree: true, context: { percent: 10, source: 'exact', effort: 'high' }, ...over });
+
+  it('principal vivo com tudo: effort, branch e worktree, nessa ordem', () => {
+    expect(agentExtras(live())).toEqual(['effort high', '⎇ feat/x', 'worktree']);
+  });
+
+  it('repositório principal termina em repo', () => {
+    expect(agentExtras(live({ worktree: false }))).toEqual(['effort high', '⎇ feat/x', 'repo']);
+  });
+
+  it('item sem dado é omitido; sem nada, lista vazia', () => {
+    expect(agentExtras(live({ context: { percent: 10, source: 'exact' } }))).toEqual(['⎇ feat/x', 'worktree']);
+    expect(agentExtras(live({ gitBranch: undefined, worktree: undefined }))).toEqual(['effort high']);
+    expect(agentExtras(live({ gitBranch: undefined, worktree: undefined, context: undefined }))).toEqual([]);
+    expect(agentExtras(undefined)).toEqual([]);
+  });
+
+  it('subagente, Codex, offline e done não mostram', () => {
+    expect(agentExtras(live({ kind: 'sub' }))).toEqual([]);
+    expect(agentExtras(live({ provider: 'codex' }))).toEqual([]);
+    expect(agentExtras(live({ status: 'offline' }))).toEqual([]);
+    expect(agentExtras(live({ status: 'done' }))).toEqual([]);
+  });
+
+  it('branch longa é cortada em 32 caracteres com reticências', () => {
+    const [, branch] = agentExtras(live({ gitBranch: 'feature/' + 'a'.repeat(60) }));
+    expect(branch).toBe('⎇ ' + ('feature/' + 'a'.repeat(60)).slice(0, 31) + '…');
   });
 });
 

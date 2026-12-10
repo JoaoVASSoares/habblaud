@@ -24,7 +24,7 @@ import { HAS_POSIX_MODES, posixShell, tempDir } from './fixtures';
 const TAP = resolve(__dirname, '../../scripts/statusline-tap.mjs');
 const { configDirOf, contextRecord, originalShell } = (await import(pathToFileURL(TAP).href)) as {
   configDirOf: (input: unknown, env?: NodeJS.ProcessEnv, home?: string) => string;
-  contextRecord: (input: unknown, now: number) => { sessionId: string; percent: number; tokens?: number; window?: number; fetchedAt: number } | undefined;
+  contextRecord: (input: unknown, now: number) => { sessionId: string; percent: number; tokens?: number; window?: number; effort?: string; fetchedAt: number } | undefined;
   originalShell: (env?: NodeJS.ProcessEnv) => string | true;
 };
 const SH = posixShell();
@@ -190,6 +190,16 @@ describe('statusline-tap.mjs: contexto da sessão', { timeout: 20_000 }, () => {
 
   it('contextRecord: sem current_usage, os tokens saem da porcentagem e da janela', () => {
     expect(contextRecord({ session_id: 's', context_window: context({ current_usage: null }) }, 1)).toMatchObject({ tokens: 124_000 });
+  });
+
+  it('contextRecord: grava o effort quando vem em effort.level', () => {
+    expect(contextRecord({ session_id: 's', effort: { level: ' high ' }, context_window: context() }, 1)?.effort).toBe('high');
+  });
+
+  it('contextRecord: ignora effort vazio ou de tipo errado', () => {
+    for (const effort of [{ level: '' }, { level: 5 }, { level: null }, 'high', null, {}]) {
+      expect(contextRecord({ session_id: 's', effort, context_window: context() }, 1)).not.toHaveProperty('effort');
+    }
   });
 
   it('contextRecord: aceita porcentagem em texto; sem sessão ou sem porcentagem, nada', () => {

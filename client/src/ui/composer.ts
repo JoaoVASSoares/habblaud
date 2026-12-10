@@ -26,6 +26,7 @@ import {
   composerMode,
   composerTip,
   contextLabel,
+  agentExtras,
   contextToShow,
   modelToShow,
   enterSends,
@@ -259,7 +260,7 @@ export class MessageComposer {
       setHidden(this.tip, !ready);
       setText(this.tip, `${composerTip(this.provider)} ${ATTACH_TIP}`);
     }
-    this.syncContext(modelToShow(agent), contextToShow(agent));
+    this.syncContext(modelToShow(agent), contextToShow(agent), agentExtras(agent));
     setHidden(this.hint, term || mode.kind !== 'hint');
     setText(this.hint, mode.kind === 'hint' ? mode.text : '');
     this.syncButton();
@@ -488,14 +489,15 @@ export class MessageComposer {
     if (!error && !/…$/.test(text)) this.dictTimer = setTimeout(() => setHidden(this.dictStatus, true), 6_000);
   }
 
-  private syncContext(model: string | undefined, info: ContextInfo | undefined): void {
-    setHidden(this.context, !model && !info);
-    if (!model && !info) return;
+  private syncContext(model: string | undefined, info: ContextInfo | undefined, extras: string[]): void {
+    setHidden(this.context, !model && !info && extras.length === 0);
+    if (!model && !info && extras.length === 0) return;
     const label = info ? contextLabel(info) : undefined;
     const usage = label ? `${tr('ctx')} [${label.bar}] ${label.text}${label.hint ? ` · ${label.hint}` : ''}` : '';
-    const full = [model, usage].filter(Boolean).join(' · ');
+    const parts = [usage, ...extras].filter(Boolean).join(' · ');
+    const full = [model, parts].filter(Boolean).join(' · ');
     this.context.className = `ui-msg__context is-${label?.level ?? 'ok'}`;
-    this.context.replaceChildren(...[model ? h('span', { class: 'ui-msg__model', text: model }) : null, model && usage ? ' · ' : null, usage || null].filter((n): n is string | HTMLElement => n !== null));
+    this.context.replaceChildren(...[model ? h('span', { class: 'ui-msg__model', text: model }) : null, model && parts ? ' · ' : null, parts || null].filter((n): n is string | HTMLElement => n !== null));
     setAttr(this.context, 'aria-label', full);
   }
 

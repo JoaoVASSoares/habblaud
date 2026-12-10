@@ -12,6 +12,9 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Effort, branch e worktree acima da caixa de mensagem.** A linha do agente principal mostra o effort da sessão
+  (com o tap de statusline instalado), a branch e se ele trabalha num worktree ou no repositório principal.
+
 - **Encerrar e arquivar sessões do Codex pelo escritório.** O terminal do Habblaud pode encerrar uma conversa do
   Codex carregada no servidor compartilhado (`app-server daemon`), após confirmação. O Codex guarda a conversa nos
   arquivados, e ela continua disponível no histórico do Habblaud. Funciona com o Habblaud em modo Node e acesso pelo

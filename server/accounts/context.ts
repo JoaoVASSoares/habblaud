@@ -35,6 +35,8 @@ export function parseContextFile(raw: string, now: number): ContextRecord | unde
   const window = num(r.window);
   if (tokens !== undefined) info.tokens = tokens;
   if (window !== undefined) info.window = effectiveWindow(window);
+  const effort = typeof r.effort === 'string' ? r.effort.trim() : '';
+  if (effort) info.effort = effort;
   return { sessionId, info, fetchedAt: Math.min(now, fetchedAt) };
 }
 
