@@ -12,6 +12,10 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Tipo, descrição e modelo do subagente.** O terminal e a gaveta de um subagente mostram, acima da caixa de
+  mensagem, `Agent(tipo: descrição)` e o modelo que ele usa (ex.: `Agent(general-purpose: Escrever plano) Opus 5.5`),
+  como no Claude Code.
+
 - **Recolher salas e filtrar por sala na barra lateral.** Cada sala da lista ganha uma seta para recolher e expandir
   (com um botão para recolher ou expandir todas) e um olho para ocultá-la da lista. Os filtros de conta e de sala ficam
   num painel aberto pelo botão de funil ao lado da busca, com o número de itens ocultos; sala nova ganha o filtro
