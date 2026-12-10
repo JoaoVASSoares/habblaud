@@ -318,7 +318,7 @@ function agentCall(type: string | undefined, title: string): string {
 }
 
 export function subagentLine(agent: AgentInfo | undefined): SubagentLine | undefined {
-  if (!agent || agent.kind !== 'sub' || agent.status === 'offline' || agent.status === 'done') return undefined;
+  if (agent?.kind !== 'sub') return undefined;
   const title = (agent.title ?? '').replace(/\s+/g, ' ').trim();
   const shortTitle = title.length > SUBAGENT_TITLE_MAX ? `${title.slice(0, SUBAGENT_TITLE_MAX - 1)}…` : title;
   const model = agent.model ? prettyModel(agent.model) : undefined;

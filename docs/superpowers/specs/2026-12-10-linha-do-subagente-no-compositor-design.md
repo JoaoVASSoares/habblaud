@@ -11,7 +11,7 @@ ao cliente. O objetivo é saber de relance o que cada subagente é e qual modelo
 
 ## Objetivos
 
-- Para subagente ativo, a linha acima do campo de texto mostra `Agent(tipo: descrição) Modelo`.
+- Para subagente, a linha acima do campo de texto mostra `Agent(tipo: descrição) Modelo`.
 - Sem tipo, mostra `Agent(descrição) Modelo`. Sem descrição, `Agent(tipo) Modelo`.
 - O modelo vai no final, formatado com o mesmo `prettyModel` do agente principal.
 - Descrição longa é cortada com reticências; o texto completo fica no `title` e no `aria-label`.

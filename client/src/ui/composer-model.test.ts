@@ -385,10 +385,10 @@ describe('subagentLine', () => {
     expect(line.full).toBe(`Agent(${title}) Opus 5.5`);
   });
 
-  it('só vale para subagente vivo', () => {
+  it('só vale para subagente, vivo ou já encerrado', () => {
     expect(subagentLine(undefined)).toBeUndefined();
     expect(subagentLine(sub({ kind: 'main' }))).toBeUndefined();
-    expect(subagentLine(sub({ status: 'done' }))).toBeUndefined();
-    expect(subagentLine(sub({ status: 'offline' }))).toBeUndefined();
+    expect(subagentLine(sub({ status: 'done' }))?.model).toBe('Opus 5.5');
+    expect(subagentLine(sub({ status: 'offline' }))?.model).toBe('Opus 5.5');
   });
 });
