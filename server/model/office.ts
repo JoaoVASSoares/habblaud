@@ -83,6 +83,7 @@ export interface OfficeDeps {
   messages?: () => ReadonlySet<string>;
   /** Contexto exato por sessão (ContextReader.read); sem ele, vale a estimativa do transcript. */
   context?: () => ReadonlyMap<string, ContextInfo>;
+  canArchiveCodex?: (account: string, sessionId: string) => boolean;
   /** Verificação de versão nova no GitHub (ver OfficeSnapshot.meta.updates). */
   updates?: () => UpdateStatus;
   /** Terminais interativos (PtyManager): estado do recurso e os abertos. */
@@ -100,6 +101,7 @@ export interface TranscriptSummary {
   /** Pergunta de fim de turno esperando resposta (AgentInfo.reply). */
   reply?: PendingReply;
   stats: AgentStats;
+  context?: ContextInfo;
   model?: string;
   gitBranch?: string;
   permissionMode?: string;
@@ -142,6 +144,7 @@ export interface SubInput {
 interface AgentRecord {
   info: AgentInfo;
   history: Activity[];
+  transcriptContext?: ContextInfo;
   removeAt?: number;
   /** Início do turno atual (para "Concluiu em X"). */
   turnStart?: number;
@@ -433,6 +436,7 @@ export class Office {
     info.sessionId = sessionId;
     info.tasks = [];
     info.stats = zeroStats();
+    delete rec.transcriptContext;
     delete info.title;
     this.addActivity(id, { id: `${id}#clear:${++this.seq}`, at: this.now(), ...SPECIAL.cleared() }, true);
     this.markDirty();
@@ -741,6 +745,10 @@ export class Office {
     set('tasks', t.tasks.map((x) => ({ ...x })));
     set('reply', t.reply ? { ...t.reply, options: t.reply.options.map((o) => ({ ...o })) } : undefined);
     set('stats', { ...t.stats });
+    if (JSON.stringify(rec.transcriptContext) !== JSON.stringify(t.context)) {
+      rec.transcriptContext = t.context ? { ...t.context } : undefined;
+      changed = true;
+    }
     set('model', t.model);
     set('gitBranch', t.gitBranch);
     set('permissionMode', t.permissionMode);
@@ -1069,7 +1077,14 @@ export class Office {
     for (const a of real) if (reach?.has(a.id) && a.kind === 'main' && a.status !== 'offline' && a.status !== 'done') a.canMessage = true;
     const exactContext = this.deps.context?.();
     for (const a of real) {
-      if (a.kind !== 'main' || (a.provider ?? 'claude') !== 'claude' || a.status === 'offline' || a.status === 'done') continue;
+      if (a.kind !== 'main' || a.status === 'offline' || a.status === 'done') continue;
+      if (a.provider === 'codex') {
+        if (this.deps.canArchiveCodex?.(a.account, a.sessionId)) a.canArchiveCodex = true;
+        const context = this.agents.get(a.id)?.transcriptContext;
+        if (context) a.context = { ...context };
+        continue;
+      }
+      if ((a.provider ?? 'claude') !== 'claude') continue;
       const exact = exactContext?.get(a.sessionId);
       if (exact) a.context = { ...exact };
       else if (a.stats.contextTokens) a.context = estimateContext(a.stats.contextTokens, a.model);

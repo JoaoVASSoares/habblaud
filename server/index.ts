@@ -141,6 +141,7 @@ const office = new Office({
   startedAt,
   accounts: (sessions) => accounts.list(sessions),
   context: () => contextReader.read(Date.now()),
+  canArchiveCodex: (account, sessionId) => late.codexAppServer?.canArchive(account, sessionId) ?? false,
   sources: () => late.agents?.sources() ?? [],
   accountName: (id) => accounts.find(id)?.detected.name,
   terminal: config.terminal,
@@ -333,6 +334,7 @@ const codexAppServer =
         registry: permissions,
         codexBin: codexAppServerBin,
         version: config.version,
+        onChange: () => office.markDirty(),
       })
     : undefined;
 late.codexAppServer = codexAppServer;
@@ -495,6 +497,7 @@ const api = createApiHandler({
   permissions: permissions ? createPermissionRoutes(permissions) : undefined,
   messages: messages ? createMessageRoutes(messages, deliveryFiles ? (root) => deliveryFiles.list(root) : undefined, messageFiles) : undefined,
   pty: ptys ? createPtyRoutes(ptys) : undefined,
+  archiveCodex: codexAppServer ? (account, threadId) => codexAppServer.archive(account, threadId) : undefined,
   spawn,
   attachments,
   dictation,

@@ -89,6 +89,7 @@ export interface CodexAppServerServiceOptions {
   /** Intervalo e prazo do batimento (testes); padrão: HEARTBEAT_MS e HEARTBEAT_TIMEOUT_MS. Relógio de verdade. */
   heartbeatMs?: number;
   heartbeatTimeoutMs?: number;
+  onChange?: () => void;
 }
 
 function isDir(p: string): boolean {
@@ -148,6 +149,8 @@ function requestKey(account: string, requestId: string | number): string {
 
 interface Conn {
   client: CodexAppServerClient;
+  loaded: Set<string>;
+  archiving: Set<string>;
   proxy: CodexProxy;
   ready: boolean;
   closed: boolean;
@@ -271,6 +274,28 @@ export class CodexAppServerService implements ParallelSink {
     return !!conn && conn.ready && !conn.closed && conn.owned.has(threadId);
   }
 
+  canArchive(account: string, threadId: string): boolean {
+    const conn = this.states.get(account)?.conn;
+    return !!conn?.ready && conn.loaded.has(threadId) && !conn.notDaemon.has(threadId);
+  }
+
+  async archive(account: string, threadId: string): Promise<boolean> {
+    const conn = this.states.get(account)?.conn;
+    if (!conn || !this.canArchive(account, threadId) || conn.archiving.has(threadId)) return false;
+    conn.archiving.add(threadId);
+    try {
+      if (!(await conn.client.listLoadedThreads()).includes(threadId)) {
+        this.threadEnded(conn, threadId);
+        return false;
+      }
+      await conn.client.archiveThread(threadId);
+      this.threadEnded(conn, threadId);
+      return true;
+    } finally {
+      conn.archiving.delete(threadId);
+    }
+  }
+
   /**
    * O turno da thread abriu ou fechou (`account` = o id da conta, o mesmo da chave `<conta>:<requestId>` e do id do
    * agente). Fechado: desassina UNSUBSCRIBE_AFTER_MS depois (no tick; os pedidos abertos dela fecham e os novos voltam ao
@@ -332,6 +357,8 @@ export class CodexAppServerService implements ParallelSink {
     const client = new CodexAppServerClient({ input: proxy.stdout, output: proxy.stdin, clientName: 'habblaud', version: this.opts.version ?? '0.0.0' });
     const conn: Conn = {
       client,
+      loaded: new Set(),
+      archiving: new Set(),
       proxy,
       ready: false,
       closed: false,
@@ -357,6 +384,10 @@ export class CodexAppServerService implements ParallelSink {
     client.on('approvalResolved', (r: { requestId: string | number }) => this.guard(() => this.onResolved(st, conn, r.requestId)));
     client.on('threadStarted', (threadId: string) =>
       this.guard(() => {
+        if (!conn.loaded.has(threadId)) {
+          conn.loaded.add(threadId);
+          this.opts.onChange?.();
+        }
         // Thread de turno fechado conhecido (o prazo venceu, ou ficou sem prazo): outro cliente acabou de carregá-la. O
         // prazo recomeça agora, em vez de sumir: a thread é assinada e, sem turno novo, solta UNSUBSCRIBE_AFTER_MS depois
         // (o "fechado" não chega de novo). Com o prazo ainda correndo, nada muda (o daemon pode anunciar thread/started a
@@ -365,7 +396,7 @@ export class CodexAppServerService implements ParallelSink {
         this.resume(st, conn, threadId);
       }),
     );
-    client.on('threadClosed', (threadId: string) => this.guard(() => this.forget(conn, threadId)));
+    client.on('threadClosed', (threadId: string) => this.guard(() => this.threadEnded(conn, threadId)));
     client.on('threadActivity', (threadId: string) => {
       if (conn.owned.has(threadId)) conn.activeAt.set(threadId, this.now());
     });
@@ -453,6 +484,9 @@ export class CodexAppServerService implements ParallelSink {
           if (conn.closed) return;
           const now = this.now();
           const loaded = new Set(ids);
+          const changed = loaded.size !== conn.loaded.size || ids.some((id) => !conn.loaded.has(id));
+          conn.loaded = loaded;
+          if (changed) this.opts.onChange?.();
           const all = !conn.discovered;
           conn.discovered = true;
           conn.listAt = 0;
@@ -487,6 +521,7 @@ export class CodexAppServerService implements ParallelSink {
     clearTimeout(conn.heartbeatTimer);
     const wasReady = conn.ready;
     conn.ready = false;
+    if (conn.loaded.size) this.opts.onChange?.();
     // O cliente esquece os pedidos sem emitir o resolved: os cartões desta conexão fecham aqui.
     for (const key of conn.open.keys()) this.opts.registry.resolveParallel(key);
     conn.open.clear();
@@ -531,7 +566,10 @@ export class CodexAppServerService implements ParallelSink {
         // Fora de `resuming` = a thread fechou (ou a conexão caiu) no meio: o resultado não vale mais.
         if (!conn.resuming.delete(threadId) || conn.closed) return;
         if (r === 'ok') this.own(conn, threadId);
-        else if (r === 'not-daemon') conn.notDaemon.add(threadId);
+        else if (r === 'not-daemon') {
+          conn.notDaemon.add(threadId);
+          this.opts.onChange?.();
+        }
         else {
           // Erro do daemon (ou sem resposta): a thread não entra no canal até dar certo; uma linha por conta e thread.
           if (r === 'error') log.warnOnce(`codex-appserver-resume:${st.id}:${threadId}`, tr('Codex ({0}): o thread/resume de uma thread falhou ({1}); os pedidos dela seguem com o hook e tento de novo a cada {2} s.', [st.id, threadId, DISCOVERY_MS / 1000]));
@@ -554,6 +592,11 @@ export class CodexAppServerService implements ParallelSink {
     conn.resuming.delete(threadId);
     conn.retry.delete(threadId);
     conn.notDaemon.delete(threadId);
+  }
+
+  private threadEnded(conn: Conn, threadId: string): void {
+    this.forget(conn, threadId);
+    if (conn.loaded.delete(threadId)) this.opts.onChange?.();
   }
 
   /** Turno fechado há UNSUBSCRIBE_AFTER_MS: sai da thread (o cliente fecha os pedidos abertos dela pelo approvalResolved). */

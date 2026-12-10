@@ -733,6 +733,7 @@ export class CodexSource implements AgentSource, CodexLive {
     if (!t.inOffice) return;
     const s = t.state;
     const summary: TranscriptSummary = { tasks: s.tasks, stats: { ...s.stats } };
+    if (t.kind === 'main' && s.context) summary.context = s.context;
     // Como no histórico: o nome dado à thread (/rename) vale mais que a 1ª instrução. Só o principal tem título no Office.
     const title = (t.kind === 'main' ? this.threadNames.nameOf(t.acc.dir, t.threadId) : undefined) ?? s.title;
     if (title) summary.title = title;
@@ -761,6 +762,7 @@ export class CodexSource implements AgentSource, CodexLive {
         if (this.threads.get(t.key) !== t || t.state !== state) return;
         state.stats.toolCalls += prefix.state.stats.toolCalls;
         state.stats.subagents += prefix.state.stats.subagents;
+        state.context ??= prefix.state.context;
         state.title ??= prefix.state.title;
         state.model ??= prefix.state.model;
         if (!state.tasks.length && prefix.state.tasks.length) state.tasks = prefix.state.tasks;

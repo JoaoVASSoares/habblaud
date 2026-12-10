@@ -2541,6 +2541,13 @@ export const FR: Readonly<Record<string, string>> = {
   "Confirmar?": "Confirmer ?",
   "Assumir daqui": "Prendre le contrôle ici",
   "Encerrar": "Fermer",
+  "Encerrar e arquivar": "Fermer et archiver",
+  "Encerrar e arquivar?": "Fermer et archiver ?",
+  "Encerra a sessão do Codex e guarda a conversa nos arquivados": "Ferme la session Codex et déplace la conversation dans les archives",
+  "Sessão do Codex encerrada e arquivada.": "Session Codex fermée et archivée.",
+  "encerrar e arquivar pelo Codex está indisponível": "La fermeture et l’archivage des sessions Codex sont indisponibles",
+  "esta sessão não está aberta no servidor local do Codex": "Cette session n’est pas ouverte sur le serveur Codex local",
+  "o Codex não confirmou o arquivamento da sessão": "Codex n’a pas confirmé l’archivage de la session",
   "Encerrando…": "Fermeture…",
   "Assumindo…": "Prise de contrôle…",
 

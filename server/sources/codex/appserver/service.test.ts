@@ -226,6 +226,27 @@ describe('CodexAppServerService: daemon e conexão', () => {
     expect(s.logs.some((l) => l.includes(ACCOUNT))).toBe(true);
   });
 
+  it('arquiva só a thread carregada escolhida e recusa uma thread que já saiu do daemon', async () => {
+    const loaded = [THREAD, OTHER];
+    const s = setup({ threads: loaded });
+    const fake = await connected(s);
+    fake.handlers.set('thread/archive', ({ threadId }) => {
+      loaded.splice(loaded.indexOf(String(threadId)), 1);
+      return {};
+    });
+
+    expect(await s.svc.archive('outra-conta', THREAD)).toBe(false);
+    expect(await s.svc.archive(ACCOUNT, THREAD)).toBe(true);
+    expect(fake.calls('thread/archive').map((m) => m.params)).toEqual([{ threadId: THREAD }]);
+    expect(s.svc.canArchive(ACCOUNT, THREAD)).toBe(false);
+    expect(s.svc.canArchive(ACCOUNT, OTHER)).toBe(true);
+
+    loaded.pop();
+    expect(await s.svc.archive(ACCOUNT, OTHER)).toBe(false);
+    expect(fake.calls('thread/archive')).toHaveLength(1);
+    expect(s.svc.canArchive(ACCOUNT, OTHER)).toBe(false);
+  });
+
   it('sem codexBin: start não confere o daemon nem abre processo (só avisa)', async () => {
     // Arrange
     const s = setup({ codexBin: null });

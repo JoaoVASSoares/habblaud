@@ -279,7 +279,15 @@ class RolloutLineParser {
   }
 
   private tokens(p: Rec): void {
-    const total = rec(rec(p.info)?.total_token_usage);
+    const info = rec(p.info);
+    const tokens = num(rec(info?.last_token_usage)?.total_tokens);
+    const window = num(info?.model_context_window);
+    if (tokens !== undefined && tokens >= 0 && window !== undefined && window > 0 &&
+        (tokens !== this.s.context?.tokens || window !== this.s.context?.window)) {
+      this.s.context = { percent: Math.min(100, Math.round((tokens / window) * 100)), tokens, window, source: 'exact' };
+      this.changed();
+    }
+    const total = rec(info?.total_token_usage);
     if (total) {
       // Cumulativo: atribui (o input já inclui o cache; o output já inclui o raciocínio).
       const tin = num(total.input_tokens) ?? 0;

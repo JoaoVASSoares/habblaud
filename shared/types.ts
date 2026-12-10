@@ -160,7 +160,7 @@ export interface ContextInfo {
   percent: number;
   tokens?: number;
   window?: number;
-  /** 'exact': registro da status line ou do mod; 'estimated': calculado pelo transcript. */
+  /** 'exact': janela e uso informados pelo provedor; 'estimated': estimativa do Habblaud. */
   source: 'exact' | 'estimated';
 }
 
@@ -221,7 +221,7 @@ export interface AgentInfo {
   /** Quando o status mudou pela última vez (epoch ms). */
   statusSince: number;
   stats: AgentStats;
-  /** Uso da janela de contexto da sessão (só agente principal do Claude Code). */
+  /** Uso da janela de contexto da sessão do agente principal. */
   context?: ContextInfo;
   /** Semente 32-bit para a aparência determinística do personagem. */
   seed: number;
@@ -241,6 +241,8 @@ export interface AgentInfo {
    * e perguntou pela caixa de entrada há pouco. Ver POST /api/messages.
    */
   canMessage?: boolean;
+  /** Está carregado no servidor local do Codex e pode ser encerrado por arquivamento. */
+  canArchiveCodex?: true;
   /** Pergunta de fim de turno esperando resposta (ver PendingReply). Responder = mandar uma mensagem. */
   reply?: PendingReply;
 }

@@ -101,6 +101,19 @@ export function isJsonContentType(value: string | undefined): boolean {
   return !!value && /^application\/json\s*(;|$)/i.test(value.trim());
 }
 
+/** Ações no terminal exigem loopback e, quando há Origin, exatamente a origem da página. */
+export function ptyRequestProblem(req: IncomingMessage): string | null {
+  const addr = req.socket.remoteAddress?.replace(/^::ffff:/, '');
+  if (addr !== '::1' && !addr?.startsWith('127.')) return tr('o terminal interativo só pode ser usado no próprio computador');
+  const host = req.headers.host;
+  if (!isLoopbackHost(host)) return tr('abra o Habblaud por http://localhost para usar o terminal interativo');
+  const site = req.headers['sec-fetch-site'];
+  if (site === 'cross-site' || site === 'same-site' || !originAllowed(req.headers.origin, host, new Set())) {
+    return tr('origem não permitida para o terminal interativo');
+  }
+  return null;
+}
+
 function reject(res: ServerResponse, status: number, message: string): void {
   const body = `${message}\n`;
   res.writeHead(status, {

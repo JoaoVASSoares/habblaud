@@ -166,6 +166,10 @@ export class CodexAppServerClient extends EventEmitter {
     return ids;
   }
 
+  async archiveThread(threadId: string): Promise<void> {
+    await this.request('thread/archive', { threadId });
+  }
+
   /**
    * Batimento: um pedido barato e sem efeito (thread/loaded/list de 1). Qualquer resposta vale, até um erro do daemon
    * (ele respondeu). Rejeita sem conexão, com a conexão encerrada ou sem resposta no prazo do RpcPeer.
@@ -269,6 +273,7 @@ export class CodexAppServerClient extends EventEmitter {
         if (id && !isGuardianThread(thread)) this.emit('threadStarted', id);
         return;
       }
+      case 'thread/archived':
       case 'thread/closed': {
         const id = str(p.threadId);
         if (!id) return;

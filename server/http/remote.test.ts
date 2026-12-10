@@ -454,6 +454,7 @@ describe('porta remota', () => {
       ['POST', '/api/pty/x/input'],
       ['POST', '/api/agents/a1/stop'],
       ['POST', '/api/agents/a1/takeover'],
+      ['POST', '/api/agents/a1/archive'],
       ['POST', '/api/permissions'],
       ['GET', '/api/permissions/p1/wait'],
       ['POST', '/api/mod/inbox'],

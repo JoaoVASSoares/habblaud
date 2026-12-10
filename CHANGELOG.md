@@ -12,6 +12,14 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Encerrar e arquivar sessões do Codex pelo escritório.** O terminal do Habblaud pode encerrar uma conversa do
+  Codex carregada no servidor compartilhado (`app-server daemon`), após confirmação. O Codex guarda a conversa nos
+  arquivados, e ela continua disponível no histórico do Habblaud. Funciona com o Habblaud em modo Node e acesso pelo
+  próprio computador. Sessões no servidor privado da extensão do VS Code são arquivadas na própria extensão.
+
+- **Barra de contexto para o Codex.** A linha acima da caixa de mensagem também mostra quanto da janela da sessão
+  do Codex está ocupado, usando o último tamanho de contexto e a janela registrados pelo próprio Codex.
+
 - **Recolher salas e filtrar por sala na barra lateral.** Cada sala da lista ganha uma seta para recolher e expandir
   (com um botão para recolher ou expandir todas) e um olho para ocultá-la da lista. Os filtros de conta e de sala ficam
   num painel aberto pelo botão de funil ao lado da busca, com o número de itens ocultos; sala nova ganha o filtro

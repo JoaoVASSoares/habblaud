@@ -42,6 +42,10 @@ export async function stopAgent(agentId: string): Promise<void> {
   await postPty(`/api/agents/${encodeURIComponent(agentId)}/stop`, {});
 }
 
+export async function archiveCodexAgent(agentId: string): Promise<void> {
+  await postPty(`/api/agents/${encodeURIComponent(agentId)}/archive`, {});
+}
+
 export async function closePty(id: string): Promise<void> {
   await postPty(`/api/pty/${encodeURIComponent(id)}/close`, {});
 }

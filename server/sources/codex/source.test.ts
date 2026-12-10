@@ -168,6 +168,43 @@ describe('fonte do Codex: presença pelos locks', () => {
     expect(ctx.notices.some((n) => n.text.includes('encerrou'))).toBe(true);
   });
 
+  it('usa o contexto recente no snapshot e atualiza a barra quando ele diminui sem mudar o total acumulado', () => {
+    const ctx = setup();
+    const at = ctx.now() - LOCK_SETTLE_MS - 1_000;
+    const tokenCount = (tokens: number, window: number | null) => JSON.stringify({
+      timestamp: new Date(ctx.now()).toISOString(),
+      type: 'event_msg',
+      payload: {
+        type: 'token_count',
+        info: {
+          total_token_usage: { input_tokens: 750_000, output_tokens: 25_000 },
+          last_token_usage: { total_tokens: tokens },
+          model_context_window: window,
+        },
+      },
+    });
+    const path = ctx.home.rollout(T, [
+      R.meta(T, { at }),
+      R.taskStarted('t1', at + 1),
+      R.user(T, 't1', 'u1', 'Rode os testes', at + 2),
+      tokenCount(237_500, null),
+    ]);
+    ctx.home.lock(T, at);
+    ctx.source.boot();
+    expect(ctx.agent()?.stats.tokensIn).toBe(750_000);
+    expect(ctx.agent()?.context).toBeUndefined();
+
+    ctx.advance(1_000);
+    ctx.home.append(path, [tokenCount(237_500, 475_000)]);
+    ctx.poll();
+    expect(ctx.agent()?.context).toEqual({ percent: 50, tokens: 237_500, window: 475_000, source: 'exact' });
+
+    ctx.advance(1_000);
+    ctx.home.append(path, [tokenCount(47_500, 475_000), tokenCount(0, null)]);
+    ctx.poll();
+    expect(ctx.agent()?.context).toEqual({ percent: 10, tokens: 47_500, window: 475_000, source: 'exact' });
+  });
+
   it('hook de thread revertido troca o rollout aberto e o caminho do terminal na hora', () => {
     const ctx = setup();
     const at = ctx.now() - 10_000;

@@ -3,7 +3,7 @@
 // verdade, saída de ferramenta e 1ª linha de erro. Só os que cortam (askSummary, titleText, firstLine) mascaram ANTES do
 // corte (ver `maskedCut`); contentText, promptText e outputOf entregam o texto cru a quem mascara adiante.
 import type { GitHubEvent } from '../../../shared/github';
-import type { AccountUsage, Activity, AgentStats, TaskItem } from '../../../shared/types';
+import type { AccountUsage, Activity, AgentStats, ContextInfo, TaskItem } from '../../../shared/types';
 import type { ParsedActivity } from '../transcript';
 import { maskedCut, plainText } from './rollout-mask';
 import type { HistoryMode, RolloutMeta } from './rollout-meta';
@@ -22,6 +22,7 @@ export interface CodexState {
   title?: string;
   tasks: TaskItem[];
   stats: AgentStats;
+  context?: ContextInfo;
   /** Turno aberto (task_started sem task_complete/turn_aborted); undefined = nenhum evento de turno visto. */
   turnOpen?: boolean;
   firstAt?: number;

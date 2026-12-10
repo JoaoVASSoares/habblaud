@@ -12,7 +12,7 @@ import type { Office } from '../model/office';
 import type { CodexLive } from '../sources/codex/live';
 import type { ExternalLive } from '../sources/external/source';
 import type { SessionLookup } from '../sources/source';
-import { isJsonContentType, isLoopbackHost } from './guard';
+import { isJsonContentType, isLoopbackHost, ptyRequestProblem } from './guard';
 import type { RemoteFeature } from './remote';
 import { handleSessionsRoute } from './sessions';
 import type { Hub } from './sse';
@@ -66,6 +66,8 @@ export interface ApiDeps {
    * Ausente = desligado (sem HABBLAUD_PTY=1, Docker, sem node-pty ou sem bind local).
    */
   pty?: (req: IncomingMessage, res: ServerResponse, path: string) => void;
+  /** Encerra e arquiva uma conversa carregada no daemon local do Codex. */
+  archiveCodex?: (account: string, threadId: string) => Promise<boolean>;
   /**
    * Fonte do Codex ao vivo: recebe os eventos dos hooks do Codex (POST /api/codex/events, server/codex/http.ts). Sem
    * ela a rota responde {ok: false}. Só com Host local e a guarda do hook (verifyHookCall: pelo loopback ou, no Docker,
@@ -128,6 +130,7 @@ export interface ApiDeps {
 const TERMINAL_ROUTE = /^\/api\/agents\/([^/]+)\/terminal$/;
 /** POST /api/agents/:id/stop|takeover (terminal interativo). */
 const AGENT_ACTION_ROUTE = /^\/api\/agents\/[^/]+\/(stop|takeover)$/;
+const CODEX_ARCHIVE_ROUTE = /^\/api\/agents\/([^/]+)\/archive$/;
 
 /** PUT|DELETE /api/agents/:id/character: personagem do projeto (ver Office.setCharacter). */
 const CHARACTER_ROUTE = /^\/api\/agents\/([^/]+)\/character$/;
@@ -489,6 +492,37 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         sendJson(res, 403, { error: denied(req, tr('pedidos de permissão só são respondidos pelo próprio computador (http://localhost ou http://127.0.0.1)')) });
       } else {
         deps.permissions(req, res, path, codexHook);
+      }
+      return true;
+    }
+    const archiveMatch = CODEX_ARCHIVE_ROUTE.exec(path);
+    if (archiveMatch) {
+      const archive = deps.archiveCodex;
+      const problem = isRemote(req) ? tr('o terminal interativo só pode ser usado no próprio computador') : ptyRequestProblem(req);
+      if (problem) sendJson(res, 403, { error: problem });
+      else if (method !== 'POST') methodNotAllowed(res, 'POST');
+      else if (!archive) sendJson(res, 403, { error: tr('encerrar e arquivar pelo Codex está indisponível') });
+      else {
+        let id: string;
+        try {
+          id = decodeURIComponent(archiveMatch[1]);
+        } catch {
+          sendJson(res, 400, { error: tr('id inválido') });
+          return true;
+        }
+        readJson(req)
+          .then(async () => {
+            const agent = office.get(id);
+            if (agent?.provider !== 'codex' || agent.kind !== 'main' || agent.status === 'offline' || agent.status === 'done') {
+              return sendJson(res, 404, { error: tr('agente não encontrado') });
+            }
+            const ok = await archive(agent.account, agent.sessionId).catch(() => {
+              throw new HttpError(502, tr('o Codex não confirmou o arquivamento da sessão'));
+            });
+            if (ok) sendJson(res, 200, { ok: true });
+            else sendJson(res, 409, { error: tr('esta sessão não está aberta no servidor local do Codex') });
+          })
+          .catch((err) => fail(res, err));
       }
       return true;
     }

@@ -92,6 +92,29 @@ function raw(base: string, path: string, opts: { method?: string; headers?: Reco
   });
 }
 
+describe('encerrar e arquivar no Codex', () => {
+  it('só aceita a sessão principal do Codex pela origem local e usa a conta do agente', async () => {
+    const archiveCodex = vi.fn(async () => true);
+    const env = await start({ archiveCodex });
+    try {
+      const sessionId = '00000000-0000-7000-8000-0000000000a1';
+      const id = `.codex:${sessionId}`;
+      env.office.addMain({ id, provider: 'codex', account: '.codex', sessionId, cwd: '/p/loja', role: 'Agente principal', startedAt: Date.now(), status: 'idle' });
+      const route = `/api/agents/${encodeURIComponent(id)}/archive`;
+      const post = { method: 'POST', headers: JSON_HEADERS, body: '{}' };
+      expect((await raw(env.base, route)).status).toBe(405);
+      expect((await raw(env.base, route, { ...post, headers: { ...JSON_HEADERS, 'sec-fetch-site': 'same-site' } })).status).toBe(403);
+      expect((await raw(env.base, '/api/agents/.claude:1/archive', post)).status).toBe(404);
+      expect(archiveCodex).not.toHaveBeenCalled();
+      expect((await raw(env.base, route, post)).status).toBe(200);
+      expect(archiveCodex).toHaveBeenCalledExactlyOnceWith('.codex', sessionId);
+    } finally {
+      await env.close();
+      env.cleanup();
+    }
+  });
+});
+
 describe('API HTTP', () => {
   let env: Awaited<ReturnType<typeof start>>;
   beforeEach(async () => {
