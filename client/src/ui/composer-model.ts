@@ -303,3 +303,25 @@ export function contextToShow(agent: AgentInfo | undefined): ContextInfo | undef
 export function modelToShow(agent: AgentInfo | undefined): string | undefined {
   return isLiveMain(agent) && agent.model ? prettyModel(agent.model) : undefined;
 }
+
+export const SUBAGENT_TITLE_MAX = 80;
+
+export interface SubagentLine {
+  label: string;
+  model?: string;
+  full: string;
+}
+
+function agentCall(type: string | undefined, title: string): string {
+  const inner = type && title ? `${type}: ${title}` : type || title;
+  return inner ? `Agent(${inner})` : 'Agent';
+}
+
+export function subagentLine(agent: AgentInfo | undefined): SubagentLine | undefined {
+  if (agent?.kind !== 'sub') return undefined;
+  const title = (agent.title ?? '').replace(/\s+/g, ' ').trim();
+  const shortTitle = title.length > SUBAGENT_TITLE_MAX ? `${title.slice(0, SUBAGENT_TITLE_MAX - 1)}…` : title;
+  const model = agent.model ? prettyModel(agent.model) : undefined;
+  const full = [agentCall(agent.subagentType, title), model].filter(Boolean).join(' ');
+  return { label: agentCall(agent.subagentType, shortTitle), ...(model ? { model } : {}), full };
+}

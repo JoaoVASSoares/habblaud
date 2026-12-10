@@ -200,6 +200,8 @@ export interface AgentInfo {
   role: string;
   /** Título da sessão (principal) ou descrição da tarefa (sub). */
   title?: string;
+  /** Subagente: tipo cru informado na chamada ("general-purpose", "Explore"); ausente quando a chamada não indicou. */
+  subagentType?: string;
   sessionId: string;
   /** Conta de origem = AccountInfo.id (basename do config dir, ex.: ".claude", ".claude-conta2"). */
   account: string;
