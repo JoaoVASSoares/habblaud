@@ -37,6 +37,19 @@ describe('preferências', () => {
     expect(p.hiddenAccounts).toEqual(['.claude']);
     expect(p.dismissedAgents).toEqual([]);
   });
+  it('valida as listas de salas ocultas e recolhidas', () => {
+    const p = sanitizePrefs({ hiddenRooms: ['a', 3, 'a', ''], collapsedRooms: ['b'] });
+    expect(p.hiddenRooms).toEqual(['a']);
+    expect(p.collapsedRooms).toEqual(['b']);
+    expect(sanitizePrefs({}).hiddenRooms).toEqual([]);
+    expect(sanitizePrefs({}).collapsedRooms).toEqual([]);
+  });
+  it('guarda no máximo as 200 últimas salas', () => {
+    const ids = Array.from({ length: 300 }, (_, i) => `r${i}`);
+    const p = sanitizePrefs({ hiddenRooms: ids });
+    expect(p.hiddenRooms).toHaveLength(200);
+    expect(p.hiddenRooms[199]).toBe('r299');
+  });
   it('salva e carrega de volta', () => {
     const st = memoryStorage();
     savePrefs(st, { ...DEFAULT_PREFS, bubbles: 'none', feedOpen: false });

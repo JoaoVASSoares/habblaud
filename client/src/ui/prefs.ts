@@ -2,6 +2,7 @@
 // Puro: o armazenamento é injetado (testável em node).
 import { DEFAULT_SOUND_SETTINGS, sanitizeSoundSettings, type SoundSettings } from '../audio/scheduler';
 import type { Dismissal } from './dismiss';
+import { MAX_ROOM_IDS } from './roomfold';
 import type { CoreLayout, DaylightMode, WorldOptions } from '../world/api';
 import { DEFAULT_WORLD_OPTIONS } from '../world/api';
 
@@ -32,6 +33,10 @@ export interface UiPrefs {
   termTasksOpen: boolean;
   /** Contas ocultas na barra lateral (AccountInfo.id). */
   hiddenAccounts: string[];
+  /** Salas ocultas na lista da barra lateral (RoomInfo.id). */
+  hiddenRooms: string[];
+  /** Salas recolhidas na lista da barra lateral (RoomInfo.id). */
+  collapsedRooms: string[];
   /** Agentes dispensados: saem do escritório desta página até a sessão fazer algo novo (ver ui/dismiss.ts). */
   dismissedAgents: Dismissal[];
   /** Habblaud World: aviso quando o primeiro visitante entra no seu prédio (a cada conexão). Ligado por padrão. */
@@ -54,6 +59,8 @@ export const DEFAULT_PREFS: UiPrefs = {
   feedOpen: true,
   termTasksOpen: true,
   hiddenAccounts: [],
+  hiddenRooms: [],
+  collapsedRooms: [],
   dismissedAgents: [],
   worldVisitNotify: true,
 };
@@ -85,9 +92,17 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     feedOpen: bool(o.feedOpen, d.feedOpen),
     termTasksOpen: bool(o.termTasksOpen, d.termTasksOpen),
     hiddenAccounts: Array.isArray(o.hiddenAccounts) ? o.hiddenAccounts.filter((x): x is string => typeof x === 'string').slice(0, 20) : [],
+    hiddenRooms: idList(o.hiddenRooms),
+    collapsedRooms: idList(o.collapsedRooms),
     dismissedAgents: dismissals(o.dismissedAgents),
     worldVisitNotify: bool(o.worldVisitNotify, d.worldVisitNotify),
   };
+}
+
+function idList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const ids = raw.filter((x): x is string => typeof x === 'string' && x.length > 0);
+  return [...new Set(ids)].slice(-MAX_ROOM_IDS);
 }
 
 /** Dispensas guardadas: só as entradas com id e hora válidos (máx. 50, as mais recentes). */
