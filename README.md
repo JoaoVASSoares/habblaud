@@ -904,7 +904,7 @@ since the numbers were collected shows up as **—** until new numbers arrive.
 
 ## Configuration
 
-Everything works without configuring anything. If you need to adjust something, use environment variables:
+Everything works without configuring anything. The documented [`.env.example`](.env.example) lists all settings, including ones only used by scripts or hooks. The most common ones are below:
 
 | Variable | Default | What for |
 | --- | --- | --- |

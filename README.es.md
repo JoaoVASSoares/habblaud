@@ -924,7 +924,7 @@ se reinició desde la recolección aparece como **—** hasta que lleguen númer
 
 ## Configuración
 
-Todo funciona sin configurar nada. Si necesitas ajustar algo, usa variables de entorno:
+Todo funciona sin configurar nada. El archivo [`.env.example`](.env.example) enumera todas las opciones, incluidas las que solo usan los scripts o hooks. Estas son las más comunes:
 
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |

@@ -934,7 +934,7 @@ nouveaux chiffres.
 
 ## Configuration
 
-Tout fonctionne sans rien configurer. Si vous avez besoin d'ajuster quelque chose, utilisez des variables d'environnement :
+Tout fonctionne sans configuration. Le fichier [`.env.example`](.env.example) répertorie toutes les options, y compris celles utilisées uniquement par les scripts ou les hooks. Voici les plus courantes :
 
 | Variable | Par défaut | À quoi ça sert |
 | --- | --- | --- |

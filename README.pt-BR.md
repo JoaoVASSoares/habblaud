@@ -921,7 +921,7 @@ desde a coleta aparece como **—** até chegarem números novos.
 
 ## Configuração
 
-Tudo funciona sem configurar nada. Se precisar ajustar, use variáveis de ambiente:
+Tudo funciona sem configurar nada. O [`.env.example`](.env.example) lista todas as opções, inclusive as usadas só por scripts ou hooks. As mais comuns estão abaixo:
 
 | Variável | Padrão | Para quê |
 | --- | --- | --- |
