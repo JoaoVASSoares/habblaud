@@ -103,6 +103,13 @@ describe('groupRooms', () => {
     expect(g[0].nodes[0].subs.map((s) => s.id)).toEqual(['sub1']);
     expect(g[0].matches).toBe(1);
   });
+  it('esconde as salas desligadas no filtro de sala', () => {
+    const all = groupRooms(snap).map((r) => r.room.id);
+    expect(all).toContain('api');
+    const g = groupRooms(snap, { query: '', hiddenAccounts: new Set(), hiddenRooms: new Set(['api']) });
+    expect(g.map((r) => r.room.id)).toEqual(all.filter((id) => id !== 'api'));
+    expect(groupRooms(snap, { query: '', hiddenAccounts: new Set(), hiddenRooms: new Set() }).map((r) => r.room.id)).toEqual(all);
+  });
   it('se o principal bate, mostra todos os subagentes', () => {
     const g = groupRooms(snap, { query: 'joao', hiddenAccounts: new Set() });
     expect(g[0].nodes[0].subs).toHaveLength(2);
