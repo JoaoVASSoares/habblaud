@@ -10,6 +10,11 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Perguntas do agente não saem mais cortadas.** O texto da pergunta e a descrição das opções aparecem inteiros
+  (antes cortavam em 300 e 200 caracteres), sem precisar voltar ao terminal para ler.
+
 ### Adicionado
 
 - **Effort, branch e worktree acima da caixa de mensagem.** A linha do agente principal mostra o effort da sessão

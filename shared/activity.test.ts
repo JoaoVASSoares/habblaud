@@ -317,6 +317,14 @@ describe('AskUserQuestion no escritório', () => {
     ]);
   });
 
+  it('não corta pergunta e descrição longas de uma decisão detalhada', () => {
+    const question = `${'Como seguimos com a correção? '.repeat(25)}fim`;
+    const description = `${'Detalhe da opção. '.repeat(30)}fim`;
+    const d = describeTool('AskUserQuestion', { questions: [{ question, options: [{ label: 'Agente separado', description }] }] });
+    expect(d.questions![0]!.question.endsWith('fim')).toBe(true);
+    expect(d.questions![0]!.options[0]!.description!.endsWith('fim')).toBe(true);
+  });
+
   it('mascara segredos e ignora entradas inválidas', () => {
     const d = describeTool('AskUserQuestion', {
       questions: [null, { question: '' }, { question: 'Usar a chave sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789?', options: [{ label: '' }, { label: 'Sim' }] }],

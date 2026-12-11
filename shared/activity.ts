@@ -19,6 +19,9 @@ export interface ActivityDescription {
  */
 export const MAX_QUESTIONS = 4;
 const MAX_OPTIONS = 6;
+const ASK_QUESTION_MAX = 3_000;
+const ASK_LABEL_MAX = 200;
+const ASK_DESCRIPTION_MAX = 1_200;
 
 /**
  * Quantas perguntas de verdade (com texto) o original traz. É a contagem que o registry compara com o que o
@@ -61,14 +64,14 @@ function askQuestions(raw: unknown): AskQuestion[] {
   const qs = Array.isArray(raw) ? raw.slice(0, MAX_QUESTIONS) : [];
   return qs.flatMap((q, index) => {
     if (!obj(q)) return [];
-    const question = clean(q.question, 300);
+    const question = clean(q.question, ASK_QUESTION_MAX);
     if (!question) return [];
     const opts = Array.isArray(q.options) ? q.options.slice(0, MAX_OPTIONS) : [];
     const options = opts.flatMap((o, index) => {
       if (!obj(o)) return [];
-      const label = clean(o.label, 80);
+      const label = clean(o.label, ASK_LABEL_MAX);
       if (!label) return [];
-      const description = clean(o.description, 200);
+      const description = clean(o.description, ASK_DESCRIPTION_MAX);
       return [{ index, label, ...(description ? { description } : {}) }];
     });
     const header = clean(q.header, 30);
