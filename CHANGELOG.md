@@ -17,6 +17,9 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Artefatos publicados no painel do agente.** A seção "Artefatos" lista as páginas que o agente publicou no
+  claude.ai nessa sessão (título, privado ou compartilhado, há quanto tempo), com link para abrir e botão de copiar.
+
 - **Effort, branch e worktree acima da caixa de mensagem.** A linha do agente principal mostra o effort da sessão
   (com o tap de statusline instalado), a branch e se ele trabalha num worktree ou no repositório principal.
 

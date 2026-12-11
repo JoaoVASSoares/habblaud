@@ -3970,6 +3970,75 @@
 }
 
 /* Seção "Shells rodando". */
+.ui-arts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-art {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--ui-bg-soft);
+  border: 1px solid var(--ui-line);
+}
+
+.ui-art:hover {
+  border-color: var(--ui-accent, var(--ui-line));
+}
+
+.ui-art__link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ui-art__icon {
+  font-size: 15px;
+}
+
+.ui-art__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.ui-art__title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-art__meta {
+  opacity: 0.65;
+  font-size: 11px;
+}
+
+.ui-art__badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  background: rgba(255, 181, 71, 0.16);
+  color: var(--st-waiting);
+}
+
+.ui-art__badge--shared {
+  background: rgba(110, 220, 150, 0.16);
+  color: #6edc96;
+}
+
 .ui-shells {
   display: flex;
   flex-direction: column;

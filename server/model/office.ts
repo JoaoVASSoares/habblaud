@@ -8,6 +8,7 @@ import type {
   AgentInfo,
   AgentStats,
   AgentStatus,
+  ArtifactItem,
   ContextInfo,
   FeedItem,
   Notice,
@@ -99,6 +100,7 @@ export interface TranscriptSummary {
   title?: string;
   subagentRole?: string;
   tasks: TaskItem[];
+  artifacts?: ArtifactItem[];
   /** Pergunta de fim de turno esperando resposta (AgentInfo.reply). */
   reply?: PendingReply;
   stats: AgentStats;
@@ -197,6 +199,7 @@ function cloneAgent(a: AgentInfo): AgentInfo {
   const c: AgentInfo = { ...a, recent: a.recent.slice(), tasks: a.tasks.map((t) => ({ ...t })), stats: { ...a.stats } };
   if (a.shells) c.shells = a.shells.map((j) => ({ ...j }));
   if (a.parts) c.parts = { ...a.parts };
+  if (a.artifacts) c.artifacts = a.artifacts.map((x) => ({ ...x }));
   return c;
 }
 
@@ -437,6 +440,7 @@ export class Office {
     }
     info.sessionId = sessionId;
     info.tasks = [];
+    delete info.artifacts;
     info.stats = zeroStats();
     delete rec.transcriptContext;
     delete info.title;
@@ -745,6 +749,7 @@ export class Office {
       set('role', t.subagentRole);
     }
     set('tasks', t.tasks.map((x) => ({ ...x })));
+    set('artifacts', t.artifacts?.length ? t.artifacts.map((x) => ({ ...x })) : undefined);
     set('reply', t.reply ? { ...t.reply, options: t.reply.options.map((o) => ({ ...o })) } : undefined);
     set('stats', { ...t.stats });
     if (JSON.stringify(rec.transcriptContext) !== JSON.stringify(t.context)) {

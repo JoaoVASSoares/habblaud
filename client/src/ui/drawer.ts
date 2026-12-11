@@ -1,7 +1,7 @@
 // Gaveta de detalhes (direita): agente ou sala selecionados. "Dispensar" tira o personagem do escritório desta
 // página até a sessão fazer algo novo (ui/dismiss.ts). Agente do Codex: selo "Codex", textos dele (onde
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
-import type { Activity, AgentInfo, FeedItem, RecentSession, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
+import type { Activity, AgentInfo, ArtifactItem, FeedItem, RecentSession, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
 import { roomTheme } from '../art';
 import { createAvatarPlaceholder, updateAvatar } from './avatar';
 import { CharacterEditor } from './character-editor';
@@ -174,6 +174,47 @@ function updateShellItem(li: HTMLElement, j: ShellJob, now: number): void {
 }
 
 
+// ---------------------------------------------------------------- artefatos publicados
+
+interface ArtifactRefs {
+  link: HTMLAnchorElement;
+  title: HTMLElement;
+  meta: HTMLElement;
+  badge: HTMLElement;
+  copy: HTMLButtonElement;
+}
+
+const artifactRefs = new WeakMap<HTMLElement, ArtifactRefs>();
+
+function createArtifactItem(): HTMLElement {
+  const title = h('strong', { class: 'ui-art__title' });
+  const meta = h('small', { class: 'ui-art__meta' });
+  const badge = h('span', { class: 'ui-art__badge' });
+  const link = h(
+    'a',
+    { class: 'ui-art__link', attrs: { target: '_blank', rel: 'noopener noreferrer' } },
+    h('span', { class: 'ui-art__icon', text: '🖼️', attrs: { 'aria-hidden': 'true' } }),
+    h('span', { class: 'ui-art__text' }, title, meta),
+    badge,
+  ) as HTMLAnchorElement;
+  const copy = copyButton(() => link.href, tr('Copiar link'));
+  const li = h('li', { class: 'ui-art' }, link, copy);
+  artifactRefs.set(li, { link, title, meta, badge, copy });
+  return li;
+}
+
+function updateArtifactItem(li: HTMLElement, a: ArtifactItem, now: number): void {
+  const r = artifactRefs.get(li)!;
+  const name = a.title || tr('Página sem título');
+  setText(r.title, name);
+  setTitle(r.title, name);
+  setAttr(r.link, 'href', a.url);
+  setText(r.meta, a.version ? tr('{0} · versão {1}', [relativeTime(a.at, now), a.version]) : relativeTime(a.at, now));
+  setText(r.badge, a.shared ? tr('compartilhado') : tr('privado'));
+  setVariant(r.badge, 'ui-art__badge--', a.shared ? 'shared' : 'private');
+  setTitle(r.link, tr('Abrir no claude.ai: {0}', [name]));
+}
+
 // ---------------------------------------------------------------- visão do agente
 
 class AgentView {
@@ -229,6 +270,8 @@ class AgentView {
   private shellText: HTMLElement;
   private shellMood: HTMLElement;
   private shellNext: HTMLElement;
+  private artifactsSec: ReturnType<typeof section>;
+  private artifacts: KeyedList<ArtifactItem>;
   private shellsSec: ReturnType<typeof section>;
   private shells: KeyedList<ShellJob>;
   private actIcon: HTMLElement;
@@ -355,6 +398,9 @@ class AgentView {
       shellIcon,
       h('div', {}, h('strong', { class: 'ui-alert__title', text: tr('Esperando o shell') }), this.shellText, h('p', { class: 'ui-shell-mood' }, this.shellMood, this.shellNext)),
     );
+    const artifactList = h('ul', { class: 'ui-arts' });
+    this.artifactsSec = section(tr('Artefatos'), artifactList);
+    this.artifacts = new KeyedList<ArtifactItem>(artifactList, { key: (x) => x.id, create: createArtifactItem, update: (li, x) => updateArtifactItem(li, x, ctx.now()) });
     const shellList = h('ul', { class: 'ui-shells' });
     this.shellsSec = section(tr('Shells rodando'), shellList);
     this.shells = new KeyedList<ShellJob>(shellList, { key: (j) => j.id, create: createShellItem, update: (li, j) => updateShellItem(li, j, ctx.now()) });
@@ -440,6 +486,7 @@ class AgentView {
       this.msgSec.el,
       this.social.el,
       this.tasksSec.el,
+      this.artifactsSec.el,
       this.teamSec.el,
       this.childSec.el,
       this.timelineSec.el,
@@ -463,6 +510,7 @@ class AgentView {
     this.tasks.clear();
     this.team.clear();
     this.shells.clear();
+    this.artifacts.clear();
     this.actDetails.open = false;
     this.loadHistory();
   }
@@ -631,6 +679,11 @@ class AgentView {
       setHidden(this.shellNext, stage.nextIn === null);
       setTitle(this.shellNext, tr('Quanto falta para o personagem mudar o que faz enquanto espera (veja a Ajuda)'));
     }
+    const published = a.artifacts ?? [];
+    setHidden(this.artifactsSec.el, published.length === 0);
+    setText(this.artifactsSec.extra, published.length > 1 ? String(published.length) : '');
+    this.artifacts.sync(published);
+
     // Sem shells próprios, mostra os que ele espera de um subagente.
     const own = live ? visibleShells(a, now) : [];
     const jobs = own.length || !wait ? own : wait.jobs;

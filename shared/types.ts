@@ -182,6 +182,20 @@ export interface AgentStats {
   compactions?: number;
 }
 
+/** Página publicada pelo agente (artefato do claude.ai), vista no resultado da ferramenta de publicação. */
+export interface ArtifactItem {
+  /** Slug do artefato: o mesmo artefato publicado de novo é um item só. */
+  id: string;
+  title: string;
+  /** https://claude.ai/artifact/... */
+  url: string;
+  /** Compartilhado com mais alguém (false = só do dono). */
+  shared: boolean;
+  /** Última publicação (epoch ms). */
+  at: number;
+  version?: string;
+}
+
 export interface AgentInfo {
   /**
    * Estável enquanto o agente existir. Claude Code: principal "<conta>:<pid>", sub "<sessionId>:<agentId>".
@@ -213,6 +227,8 @@ export interface AgentInfo {
   /** Últimas atividades, da mais antiga para a mais recente (máx. ~30). */
   recent: Activity[];
   tasks: TaskItem[];
+  /** Artefatos publicados na sessão, do mais recente para o mais antigo (só agente principal). */
+  artifacts?: ArtifactItem[];
   /** Shells rodando que o agente espera: em segundo plano e o comando em primeiro plano ainda sem resultado. */
   shells?: ShellJob[];
   model?: string;

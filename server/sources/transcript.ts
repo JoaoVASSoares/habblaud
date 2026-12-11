@@ -3,9 +3,10 @@
 // atividades (o que o personagem está fazendo) e sinais (ciclo de vida de subagentes).
 // Tipos de linha desconhecidos são ignorados; uma linha inválida nunca derruba a leitura.
 import { createReadStream } from 'node:fs';
-import type { Activity, AgentStats, PendingReply, TaskItem, TaskStatus } from '../../shared/types';
+import type { Activity, AgentStats, ArtifactItem, PendingReply, TaskItem, TaskStatus } from '../../shared/types';
 import { APP_PLAN_TOOL, APP_WRAP_UP_TOOL, describePrompt, describeShellJob, describeTool, maskSecrets, maskedCut, SPECIAL, truncate, wrapUpReply, type ActivityDescription } from '../../shared/activity';
 import type { GitHubEvent } from '../../shared/github';
+import { artifactFromResult, mergeArtifact } from './artifacts';
 import { detectGitHubNotification, detectGitHubResult, githubCallOf, type GitHubCall } from './github';
 import type { ShellStart } from './shells';
 import { LineBuffer, warnOversizedLine } from './tail';
@@ -164,6 +165,7 @@ export interface TranscriptState {
   aiTitle?: string;
   lastPrompt?: string;
   tasks: TaskItem[];
+  artifacts: ArtifactItem[];
   /** TaskCreate aguardando o id real (tool_use id -> id provisório). */
   pendingTaskCreates: Map<string, string>;
   /** Operações de tarefas feitas desde o início da janela lida (até o prefixo do arquivo ser mesclado). */
@@ -229,6 +231,7 @@ function approvesShutdown(message: unknown): boolean {
 export function createTranscriptState(opts: { trackPrefix?: boolean } = {}): TranscriptState {
   return {
     tasks: [],
+    artifacts: [],
     pendingTaskCreates: new Map(),
     taskOpsLog: opts.trackPrefix ? [] : null,
     sawTaskReplace: false,
@@ -755,6 +758,12 @@ class LineParser {
         if (runId) sig.runId = runId;
         this.out.signals.push(sig);
       }
+    }
+
+    const artifact = isError ? undefined : artifactFromResult(name, b.content, this.at);
+    if (artifact) {
+      s.artifacts = mergeArtifact(s.artifacts, artifact);
+      this.changed();
     }
 
     const provisional = s.pendingTaskCreates.get(id);
