@@ -38,6 +38,9 @@ do meio (0.**3**.0).
   Caveira Vermelha, Doutor Octopus, Rei do Crime, Mística, Sandman e Abutre (grupo Vilões), com grade de boca, presas,
   asas, tentáculos que acompanham o balanço do corpo e manopla com as joias do infinito.
 
+- **Edgerunners como personagens prontos.** Dezesseis personagens cyberpunk (grupo Edgerunners) com olhos, braços e
+  rostos cibernéticos, visores, grade de boca e ombreiras. Os quatro da segunda temporada são palpites a conferir.
+
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.

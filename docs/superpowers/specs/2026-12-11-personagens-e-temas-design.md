@@ -79,6 +79,8 @@ Aprovado em conversa com mockups (12 personagens e 5 temas desenhados sobre o sp
 **Vilões Marvel e outros (13):** Ultron, Thanos, Magneto, Loki, Venom, Duende Verde, Doutor Destino, Caveira Vermelha, Doutor Octopus, Rei do Crime, Mística, Sandman, Abutre.
 **Cyberpunk: Edgerunners (16):** 1ª temporada: David Martinez, Lucy, Maine, Rebecca, Pilar, Kiwi, Dorio, Falco, Faraday, Adam Smasher, Gloria, Meredith Stout. 2ª temporada (elenco novo, não continua David e Lucy): Weak Kingsley, D, Roman Carax, Talia Yang.
 
+A conferir: os visuais dos 4 da 2ª temporada (Weak Kingsley, D, Roman Carax, Talia Yang) são palpites e devem ser verificados quando a série sair.
+
 Notas: os 4 da 2ª temporada são desenhados a partir da descrição pública (veterano caído, netrunner do clã Snake, etc.); o usuário confere e ajusta depois, pois não há referência visual fechada. Hulk entra no corpo normal (verde, ombros largos). Doutor Octopus: tentáculos como peça nas costas.
 
 ## Riscos

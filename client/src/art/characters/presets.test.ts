@@ -89,6 +89,18 @@ describe('personagens prontos', () => {
     );
   });
 
+  it('PRESET-09: Edgerunners (16) com os ids esperados', () => {
+    const list = presetsOf('edgerunners');
+    expect(list).toHaveLength(16);
+    expect(list.every((p) => p.group === 'edgerunner' && p.universe === 'Cyberpunk: Edgerunners')).toBe(true);
+    expect(list.map((p) => p.id).sort()).toEqual(
+      [
+        'david-martinez', 'lucy', 'maine', 'rebecca', 'pilar', 'kiwi', 'dorio', 'falco', 'faraday', 'adam-smasher', 'gloria', 'meredith-stout',
+        'weak-kingsley', 'd', 'roman-carax', 'talia-yang',
+      ].sort(),
+    );
+  });
+
   it('PRESET-05: cada personagem pronto tem aparência própria', () => {
     const keys = ALL_PRESETS.map((p) => JSON.stringify([p.base, p.gear]));
     expect(new Set(keys).size).toBe(keys.length);
