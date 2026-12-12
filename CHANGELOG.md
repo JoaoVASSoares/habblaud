@@ -58,7 +58,7 @@ do meio (0.**3**.0).
   rostos cibernéticos, visores, grade de boca e ombreiras. Os quatro da segunda temporada são palpites a conferir.
 
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
-  (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
+  (Heróis, Vilões e Edgerunners, em qualquer combinação). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.
 
 - **Imagens do terminal abrem em carrossel.** Tocar numa imagem no terminal bonito abre um visualizador em um

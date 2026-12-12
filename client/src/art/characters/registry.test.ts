@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MODE_GROUPS, modeOfGroups, toggleGroup } from './types';
 import { registry, setCatalog, STORAGE_KEY } from './registry';
 import type { CharacterGroup, CharacterPreset } from './types';
 
@@ -179,5 +180,23 @@ describe('registry de personagens', () => {
     expect(registry.resolvePreset(7)?.id).toBe(original);
     registry.reload();
     expect(registry.resolvePreset(7)?.id).toBe(original);
+  });
+});
+
+describe('combinação de grupos', () => {
+  it('CHAR-12: cada combinação de grupos tem um modo, e o modo devolve os mesmos grupos', () => {
+    const groups = ['hero', 'villain', 'edgerunner'] as const;
+    for (let mask = 0; mask < 8; mask++) {
+      const wanted = groups.filter((_, i) => mask & (1 << i));
+      expect(MODE_GROUPS[modeOfGroups(wanted)]).toEqual(wanted);
+    }
+  });
+
+  it('CHAR-13: ligar e desligar um grupo, e a ordem não importa', () => {
+    expect(toggleGroup('normal', 'edgerunner')).toBe('edgerunners');
+    expect(toggleGroup('edgerunners', 'hero')).toBe('heroes-edgerunners');
+    expect(toggleGroup('heroes-edgerunners', 'villain')).toBe('all');
+    expect(toggleGroup('all', 'hero')).toBe('villains-edgerunners');
+    expect(toggleGroup('heroes', 'hero')).toBe('normal');
   });
 });

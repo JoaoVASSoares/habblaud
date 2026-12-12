@@ -12,6 +12,7 @@ import type { SoundControl } from './sound';
 import { AboutGroup } from './version';
 import type { WorldThemeLink } from './world/world-dialog';
 import { worldThemeChoiceOf } from '../world/api';
+import { MODE_GROUPS, toggleGroup, type CharacterGroup } from '../art/characters/types';
 import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '../../../shared/i18n';
 
 type LanguageChoice = 'auto' | Locale;
@@ -84,6 +85,34 @@ export function segmented<T extends string>(label: string, options: readonly [T,
   };
 }
 
+function characterToggles(label: string, onPick: (v: UiPrefs['characters']) => void): { row: HTMLElement; set(v: UiPrefs['characters']): void } {
+  const options: readonly [CharacterGroup | null, string][] = [
+    [null, tr('Normal')],
+    ['hero', tr('Heróis')],
+    ['villain', tr('Vilões')],
+    ['edgerunner', tr('Edgerunners')],
+  ];
+  let current: UiPrefs['characters'] = 'normal';
+  const group = h('div', { class: 'ui-seg ui-seg--grid2', role: 'group', attrs: { 'aria-label': label } });
+  const buttons = options.map(([value, text]) => {
+    const b = h('button', { class: 'ui-seg__opt', type: 'button', role: 'checkbox', text, attrs: { 'aria-checked': 'false' } });
+    b.addEventListener('click', () => onPick(value ? toggleGroup(current, value) : 'normal'));
+    group.append(b);
+    return b;
+  });
+  const row = h('div', { class: 'ui-set ui-set--stack' }, h('span', { class: 'ui-set__label', text: label }), group);
+  return {
+    row,
+    set(v) {
+      current = v;
+      options.forEach(([value], i) => {
+        const on = value ? MODE_GROUPS[v].includes(value) : v === 'normal';
+        setAttr(buttons[i], 'aria-checked', String(on));
+      });
+    },
+  };
+}
+
 export class SettingsPopover implements UiComponent {
   readonly el: HTMLElement;
   private switches = new Map<BoolPref | 'demo', SwitchRefs>();
@@ -91,7 +120,7 @@ export class SettingsPopover implements UiComponent {
   private liveliness: ReturnType<typeof segmented<UiPrefs['liveliness']>>;
   private daylight: ReturnType<typeof segmented<UiPrefs['daylight']>>;
   private theme: ReturnType<typeof segmented<UiPrefs['theme']>>;
-  private characters: ReturnType<typeof segmented<UiPrefs['characters']>>;
+  private characters: ReturnType<typeof characterToggles>;
   private coreLayout: ReturnType<typeof segmented<UiPrefs['coreLayout']>>;
   private language: ReturnType<typeof segmented<LanguageChoice>>;
   private soundGroup: SoundSettingsGroup;
@@ -167,23 +196,11 @@ export class SettingsPopover implements UiComponent {
       'ui-seg--grid3',
     );
     this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
-    this.characters = segmented<UiPrefs['characters']>(
-      tr('Personagens'),
-      [
-        ['normal', tr('Normal')],
-        ['heroes', tr('Heróis')],
-        ['villains', tr('Vilões')],
-        ['both', tr('Heróis e vilões')],
-        ['edgerunners', tr('Edgerunners')],
-        ['all', tr('Todos')],
-      ],
-      (v) => ctx.updatePrefs({ characters: v }),
-      'ui-seg--grid3',
-    );
+    this.characters = characterToggles(tr('Personagens'), (v) => ctx.updatePrefs({ characters: v }));
     this.characters.row.append(
       h('span', {
         class: 'ui-set__hint',
-        text: tr('Normal: visual sorteado como sempre. Os outros modos transformam cada agente num personagem pronto, sem repetir enquanto houver personagem livre. No editor do personagem dá para escolher à mão.'),
+        text: tr('Normal: visual sorteado como sempre. Marque um ou mais grupos para transformar cada agente num personagem pronto, sem repetir enquanto houver personagem livre. No editor do personagem dá para escolher à mão.'),
       }),
     );
     this.coreLayout = segmented<UiPrefs['coreLayout']>(

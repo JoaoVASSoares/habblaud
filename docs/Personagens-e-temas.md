@@ -14,7 +14,7 @@ Registro do que foi feito, das decisões que não são óbvias no código e do q
 
 ### Modos
 
-Preferência `characters` (`client/src/ui/prefs.ts`, padrão `normal`), em Configurações › Aparência › Personagens. Grupos de cada modo (`MODE_GROUPS` em `client/src/art/characters/types.ts`):
+Preferência `characters` (`client/src/ui/prefs.ts`, padrão `normal`), em Configurações › Aparência › Personagens. A tela mostra uma caixa por grupo, que se liga e desliga ("Normal" desmarca todas); cada combinação é um modo, e `toggleGroup`/`modeOfGroups` fazem a conversão. Grupos de cada modo (`MODE_GROUPS` em `client/src/art/characters/types.ts`):
 
 | Modo | Grupos |
 |---|---|
@@ -23,6 +23,8 @@ Preferência `characters` (`client/src/ui/prefs.ts`, padrão `normal`), em Confi
 | `villains` | `villain` |
 | `both` | `hero`, `villain` |
 | `edgerunners` | `edgerunner` |
+| `heroes-edgerunners` | `hero`, `edgerunner` |
+| `villains-edgerunners` | `villain`, `edgerunner` |
 | `all` | `hero`, `villain`, `edgerunner` |
 
 ### Sorteio sem repetição

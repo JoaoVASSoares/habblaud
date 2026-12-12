@@ -45,9 +45,9 @@ export interface CharacterPreset {
   gear: readonly Gear[];
 }
 
-export type CharacterMode = 'normal' | 'heroes' | 'villains' | 'both' | 'edgerunners' | 'all';
+export type CharacterMode = 'normal' | 'heroes' | 'villains' | 'both' | 'edgerunners' | 'heroes-edgerunners' | 'villains-edgerunners' | 'all';
 
-export const CHARACTER_MODES: readonly CharacterMode[] = ['normal', 'heroes', 'villains', 'both', 'edgerunners', 'all'];
+export const CHARACTER_MODES: readonly CharacterMode[] = ['normal', 'heroes', 'villains', 'both', 'edgerunners', 'heroes-edgerunners', 'villains-edgerunners', 'all'];
 
 export const MODE_GROUPS: Readonly<Record<CharacterMode, readonly CharacterGroup[]>> = {
   normal: [],
@@ -55,5 +55,16 @@ export const MODE_GROUPS: Readonly<Record<CharacterMode, readonly CharacterGroup
   villains: ['villain'],
   both: ['hero', 'villain'],
   edgerunners: ['edgerunner'],
+  'heroes-edgerunners': ['hero', 'edgerunner'],
+  'villains-edgerunners': ['villain', 'edgerunner'],
   all: ['hero', 'villain', 'edgerunner'],
 };
+
+export function modeOfGroups(groups: readonly CharacterGroup[]): CharacterMode {
+  return CHARACTER_MODES.find((m) => MODE_GROUPS[m].length === groups.length && MODE_GROUPS[m].every((g) => groups.includes(g))) ?? 'normal';
+}
+
+export function toggleGroup(mode: CharacterMode, group: CharacterGroup): CharacterMode {
+  const current = MODE_GROUPS[mode];
+  return modeOfGroups(current.includes(group) ? current.filter((g) => g !== group) : [...current, group]);
+}
