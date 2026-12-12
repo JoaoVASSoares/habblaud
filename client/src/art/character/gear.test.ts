@@ -48,6 +48,8 @@ const ALL_KINDS: readonly Gear[] = [
   { kind: 'helmet', c1: '#e8c04a', variant: 'wings' },
   { kind: 'gauntlet', c1: '#9aa4b2' },
   { kind: 'gauntlet', c1: '#9aa4b2', variant: 'bracer' },
+  { kind: 'gauntlet', c1: '#e8eef5', variant: 'claws' },
+  { kind: 'antenna', c1: '#cfd6e0', c2: '#ff4040' },
   { kind: 'cyberarm', c1: '#9aa4b2', variant: 'r' },
   { kind: 'cybereye', c1: '#ff3b30' },
   { kind: 'cybereye', c1: '#ff3b30', variant: 'half' },

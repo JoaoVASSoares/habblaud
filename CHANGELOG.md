@@ -25,6 +25,10 @@ do meio (0.**3**.0).
 - **Heróis da DC como personagens prontos.** Super-Homem, Batman, Mulher-Maravilha, Flash, Aquaman, Lanterna Verde,
   Robin, Batgirl, Supergirl, Shazam e Ciborgue entram na lista de personagens prontos (grupo Heróis), com capa, máscara,
   emblema e demais peças que acompanham a animação em todas as poses e vistas.
+- **Heróis da Marvel como personagens prontos.** Homem-Aranha, Homem de Ferro, Capitão América, Hulk, Visão, Thor,
+  Viúva Negra, Gavião Arqueiro, Pantera Negra, Doutor Estranho, Wolverine, Ciclope, Tempestade, Capitã Marvel,
+  Homem-Formiga, Feiticeira Escarlate, Demolidor, Deadpool e Senhor das Estrelas, com antenas, garras e novos
+  emblemas.
 
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver

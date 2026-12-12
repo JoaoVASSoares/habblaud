@@ -62,6 +62,17 @@ describe('personagens prontos', () => {
     );
   });
 
+  it('PRESET-06: heróis da Marvel (19) com os ids esperados', () => {
+    const marvel = presetsOf('heroes').filter((p) => p.universe === 'Marvel');
+    expect(marvel).toHaveLength(19);
+    expect(marvel.map((p) => p.id).sort()).toEqual(
+      [
+        'spider-man', 'iron-man', 'captain-america', 'hulk', 'vision', 'thor', 'black-widow', 'hawkeye', 'black-panther', 'doctor-strange',
+        'wolverine', 'cyclops', 'storm', 'captain-marvel', 'ant-man', 'scarlet-witch', 'daredevil', 'deadpool', 'star-lord',
+      ].sort(),
+    );
+  });
+
   it('PRESET-05: cada personagem pronto tem aparência própria', () => {
     const keys = ALL_PRESETS.map((p) => JSON.stringify([p.base, p.gear]));
     expect(new Set(keys).size).toBe(keys.length);

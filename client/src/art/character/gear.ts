@@ -193,7 +193,7 @@ function drawGem(dc: Dc, g: Gear): void {
   put(cx + 1, 7, t.dk);
 }
 
-export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull'] as const;
+export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull', 'chevron', 'hourglass'] as const;
 export type EmblemVariant = (typeof EMBLEM_VARIANTS)[number];
 
 const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
@@ -204,6 +204,8 @@ const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
   bolt: ['...oo.', '..oo..', '.oooo.', '..oo..'],
   spider: ['o.oo.o', '.oooo.', 'o.oo.o', '.o..o.'],
   skull: ['.oooo.', 'o.oo.o', '.oooo.', '.o..o.'],
+  chevron: ['oo..oo', '.o..o.', '.oooo.', '..oo..'],
+  hourglass: ['oooooo', '.oooo.', '..oo..', '.oooo.'],
 };
 
 function isEmblemVariant(v: string | undefined): v is EmblemVariant {
@@ -307,11 +309,18 @@ function drawGauntlet(dc: Dc, g: Gear): void {
   const cuff = g.c2 ?? t.hi;
   const put = body(dc);
   const bracer = g.variant === 'bracer';
+  const claws = g.variant === 'claws';
   for (const { arm } of visibleArms(dc, g.variant === 'l' || g.variant === 'r' ? g.variant : undefined)) {
     const path = armPath(arm);
     const n = path.length;
     if (n < 3) continue;
     if (dc.r.view === 'up' && path[n - 1][1] < 18) continue;
+    if (claws) {
+      const [hx, hy] = path[n - 1];
+      brush(put, path[n - 2], t.base, t.dk);
+      for (const [dx, dy] of [[0, 2], [0, 3], [1, 2], [1, 3]] as const) put(hx + dx, hy + dy, dx === 0 ? t.hi : t.lt);
+      continue;
+    }
     if (bracer) {
       brush(put, path[n - 3], t.base, t.dk);
       brush(put, path[n - 2], cuff, t.base);
@@ -512,6 +521,19 @@ function drawHelmet(dc: Dc, g: Gear): void {
   }
 }
 
+function drawAntenna(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = tones(g, '#cfd6e0');
+  const tip = g.c2 ?? t.hi;
+  const put = head(dc);
+  const stalks: readonly Pt[] = r.view === 'side' ? [[6, 3]] : [[4, 3], [9, 3]];
+  for (const [cx, cy] of stalks) {
+    put(cx, cy, t.base);
+    put(cx, cy - 1, t.base);
+    put(cx + (cx < 6 ? -1 : 1), cy - 2, tip);
+  }
+}
+
 const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   cape: { layer: (view) => (view === 'up' ? 'body' : 'back'), draw: drawCape },
   cowl: { layer: onFace, draw: drawCowl },
@@ -530,6 +552,7 @@ const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   headband: { layer: onFace, draw: drawHeadband },
   lowermask: { layer: onFace, draw: drawLowermask },
   helmet: { layer: onFace, draw: drawHelmet },
+  antenna: { layer: onFace, draw: drawAntenna },
 };
 
 export function drawGear(dc: Dc, layer: GearLayer): void {
