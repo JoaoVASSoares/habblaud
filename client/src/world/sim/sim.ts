@@ -3,6 +3,7 @@
 import { partsKey } from '../../../../shared/appearance';
 import type { AgentInfo, AgentStatus, OfficeSnapshot, Provider, RoomInfo } from '../../../../shared/types';
 import type { ArtModule, Dir, RoomTheme } from '../../art/api';
+import { registry } from '../../art/characters/registry';
 import type { WorldOptions } from '../api';
 import { COL_W, COMPACT_DELAY_MS, DISMANTLE_DELAY_MS, FOOT_DX, FOOT_DY, MISSING_DEBOUNCE_MS, RUN_SPEED, TILE, WALK_SPEED } from '../constants';
 import { assembleBuilding, type BuildingLayout } from '../layout/building';
@@ -96,7 +97,7 @@ function between(rng: () => number, a: number, b: number): number {
 }
 
 /** O que define a aparência de um personagem (muda quando o personagem é editado). */
-const lookSig = (a: AgentInfo): string => `${a.seed}|${a.look}|${partsKey(a.parts)}`;
+const lookSig = (a: AgentInfo): string => `${a.seed}|${a.look}|${partsKey(a.parts)}|${registry.presetSignature(a.seed)}`;
 
 export class Sim {
   readonly chars = new Map<string, Character>();

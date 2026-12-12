@@ -2,6 +2,7 @@
 import { partsKey } from '../../../shared/appearance';
 import type { AgentInfo } from '../../../shared/types';
 import { avatarCanvas } from '../art';
+import { registry } from '../art/characters/registry';
 import { h } from './dom';
 
 const cache = new Map<string, { url: string; w: number; h: number }>();
@@ -9,7 +10,7 @@ const cache = new Map<string, { url: string; w: number; h: number }>();
 type AvatarSource = Pick<AgentInfo, 'seed' | 'look' | 'kind' | 'parts'>;
 
 function avatarData(agent: AvatarSource, scale: number): { url: string; w: number; h: number } {
-  const key = `${agent.seed}|${agent.look}|${agent.kind}|${scale}|${partsKey(agent.parts)}`;
+  const key = `${agent.seed}|${agent.look}|${agent.kind}|${scale}|${partsKey(agent.parts)}|${registry.presetSignature(agent.seed)}`;
   let entry = cache.get(key);
   if (!entry) {
     const c = avatarCanvas(agent.seed, { look: agent.look, sub: agent.kind === 'sub', scale, parts: agent.parts });
@@ -38,7 +39,7 @@ export function createAvatarPlaceholder(size: AvatarSize): HTMLElement {
 
 /** Atualiza o avatar só se a aparência (semente, look, peças) mudou. */
 export function updateAvatar(box: HTMLElement, agent: AvatarSource, size: AvatarSize): void {
-  const sig = `${agent.seed}|${agent.look}|${agent.kind}|${partsKey(agent.parts)}`;
+  const sig = `${agent.seed}|${agent.look}|${agent.kind}|${partsKey(agent.parts)}|${registry.presetSignature(agent.seed)}`;
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   let img = box.querySelector('img');

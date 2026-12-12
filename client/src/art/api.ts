@@ -23,6 +23,7 @@
 //   escuro (não preto); 3–4 tons por material; brilhos especulares; sombras de contato; muitos detalhes pequenos.
 
 import type { AppearanceParts } from '../../../shared/appearance';
+import type { Gear } from './characters/types';
 
 export const TILE = 16;
 
@@ -93,6 +94,8 @@ export interface Appearance {
   facialHair?: 'none' | 'stubble' | 'beard' | 'mustache' | 'goatee';
   /** (Opcional, aditivo) Parte de baixo da roupa. Ausente = calça. */
   bottomStyle?: 'pants' | 'shorts' | 'skirt';
+  /** (Opcional, aditivo, só do cliente) Peças de personagem pronto: capa, máscara, emblema... */
+  gear?: readonly Gear[];
 }
 
 export interface Rect {

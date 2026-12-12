@@ -5,6 +5,7 @@ import type { Appearance, CharacterFrameRequest, HeldItem, Pose } from '../api';
 import { luminance, mix, ramp, shade, type Ramp } from '../core/color';
 import { PixelBuf, type Palette } from '../core/pixbuf';
 import type { BufSprite } from '../core/sprite';
+import { drawGear } from './gear';
 import { HAIR, HEAD_BASE, TEXTURED, type HeadView, type Tpl } from './hair';
 
 export const CHAR_W = 24;
@@ -12,8 +13,8 @@ export const CHAR_H = 34;
 export const CHAR_AX = 12;
 export const CHAR_AY = 31;
 /** Origem da grade da cabeça (coluna 0, linha 0) em pé. */
-const HX = 5;
-const HY = 3;
+export const HX = 5;
+export const HY = 3;
 /** Quanto o corpo desce quando sentado. */
 export const SEAT_DROP = 4;
 
@@ -40,7 +41,7 @@ export function isSeated(pose: Pose, seated?: boolean): boolean {
 
 // ---------------------------------------------------------------- paleta
 
-interface CharPal {
+export interface CharPal {
   skin: Ramp;
   hair: Ramp;
   top: Ramp;
@@ -87,14 +88,14 @@ function paletteOf(a: Appearance): CharPal {
 
 // ---------------------------------------------------------------- rig (pose -> posições)
 
-type Pt = readonly [number, number];
+export type Pt = readonly [number, number];
 
-interface Arm {
+export interface Arm {
   /** Caminho do pincel 2x2: ombro -> ... -> mão (coordenadas em pé, sem deslocamento). */
   pts: readonly Pt[];
 }
 
-interface Rig {
+export interface Rig {
   view: HeadView;
   seated: boolean;
   /** Deslocamento vertical do tronco/braços/cabeça (sentado, respiração, quique). */
@@ -587,7 +588,7 @@ function drawCrossedArms(dc: Dc, sleeveCol: Ramp, sleeve: number, fingersUp: boo
 // ---------------------------------------------------------------- desenho
 
 /** Contexto de desenho: buffer + paleta + rig. */
-interface Dc {
+export interface Dc {
   b: PixelBuf;
   a: Appearance;
   p: CharPal;
@@ -1537,13 +1538,16 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     b.rect(6 + r.lean, 19 + r.ub, 12, 6, '#702743');
   }
   drawHair(dc, 'back');
+  drawGear(dc, 'back');
   if (ip && r.itemBehind) drawItem(dc, ip[0], ip[1]);
 
   const headStack = () => {
+    drawGear(dc, 'body');
     drawHead(dc);
     drawFacialHair(dc);
     drawHair(dc, 'front');
     drawAccessory(dc);
+    drawGear(dc, 'front');
     drawCostume(dc, req.costume);
   };
 
@@ -1571,6 +1575,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawFacialHair(dc);
     drawHair(dc, 'front');
     drawAccessory(dc);
+    drawGear(dc, 'front');
     drawCostume(dc, req.costume);
     if (ip && !r.itemBehind) drawItem(dc, ip[0], ip[1]);
     drawArm(dc, r.armB, sr, sleeve, 0, true);
@@ -1587,10 +1592,12 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
       if (!raisedHigh(r.armA)) drawArm(dc, r.armA, sr, sleeve);
       if (!raisedHigh(r.armB) && !(ip && !r.itemBehind && r.twoHands)) drawArm(dc, r.armB, sr, sleeve);
     }
+    drawGear(dc, 'body');
     drawHead(dc);
     drawFacialHair(dc);
     drawHair(dc, 'front');
     drawAccessory(dc);
+    drawGear(dc, 'front');
     drawCostume(dc, req.costume);
     // Braços cruzados por cima do cabelo comprido que cai no peito (a mão que bate fica visível).
     if (r.crossFront !== null) drawCrossedArms(dc, sr, sleeve, r.crossFront === 1);
@@ -1617,6 +1624,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     b.set(kx + r.lean, ky + r.ub, POPCORN_PAL.p);
     b.set(kx + 1 + r.lean, ky + r.ub, POPCORN_PAL.y);
   }
+  drawGear(dc, 'top');
 
   b.outline();
   if (!r.seated) b.shadow(CHAR_AX, CHAR_AY - 0.5, 6, 2, '#1c2034', 0.2);

@@ -20,7 +20,8 @@ import {
   type Sprite,
   type WallStyle,
 } from './api';
-import { appearanceFromSeed as appearanceFromSeedPure, appearanceKey } from './character/appearance';
+import { appearanceFromSeed as appearanceFromSeedPure, appearanceKey, withParts } from './character/appearance';
+import { registry } from './characters/registry';
 import { CHAR_H, CHAR_W, POSE_DURATION, POSE_FRAMES, isSeated, renderCharacter } from './character/render';
 import { Cache } from './core/cache';
 import { shade } from './core/color';
@@ -75,7 +76,10 @@ function keyOf(a: Appearance): string {
 // ------------------------------------------------------------------ personagens
 
 export function appearanceFromSeed(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; parts?: AppearanceParts } = {}): Appearance {
-  return appearanceFromSeedPure(seed, opts);
+  const preset = registry.resolvePreset(seed);
+  if (!preset) return appearanceFromSeedPure(seed, opts);
+  const drawn = appearanceFromSeedPure(seed, { look: preset.look, sub: opts.sub });
+  return withParts({ ...preset.base, lanyard: opts.sub ? drawn.lanyard : null, gear: preset.gear, look: preset.look }, opts.parts);
 }
 
 export function poseFrameCount(pose: Pose): number {
@@ -96,9 +100,9 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
 
 export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
   const scale = Math.max(1, Math.round(opts.scale ?? 3));
-  const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}`;
+  const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}|${registry.presetSignature(seed)}`;
   return avatarCache.get(key, () => {
-    const s = renderCharacter({ appearance: appearanceFromSeedPure(seed, opts), dir: 'down', pose: 'stand', frame: 0 });
+    const s = renderCharacter({ appearance: appearanceFromSeed(seed, opts), dir: 'down', pose: 'stand', frame: 0 });
     // Busto: cabeça + ombros (20x20 a partir do topo do cabelo).
     const crop = s.buf.crop(2, 2, CHAR_W - 4, 20);
     const out = new PixelBuf(crop.w * scale, crop.h * scale);

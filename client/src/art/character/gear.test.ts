@@ -1,0 +1,151 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { Appearance, Dir, Pose } from '../api';
+import { ALL_PRESETS } from '../characters';
+import { registry, setCatalog } from '../characters/registry';
+import type { CharacterPreset, Gear } from '../characters/types';
+import { appearanceFromSeed } from '../index';
+import { appearanceKey } from './appearance';
+import { EMBLEM_VARIANTS } from './gear';
+import { CHAR_H, CHAR_W, POSE_FRAMES, renderCharacter } from './render';
+
+const BASE: Appearance = {
+  skin: '#e8b48c',
+  hair: '#2a2230',
+  hairStyle: 'bald',
+  eyes: '#3b6ea5',
+  top: '#2f6f8f',
+  topAccent: '#f0d060',
+  topStyle: 'tshirt',
+  bottom: '#24344a',
+  shoes: '#1a1a22',
+  accessory: 'none',
+  accessoryColor: '#888888',
+  lanyard: null,
+  look: 'm',
+};
+
+const KIT: readonly Gear[] = [
+  { kind: 'cape', c1: '#a03a5a' },
+  { kind: 'emblem', c1: '#f0d060', variant: 'star' },
+  { kind: 'gem', c1: '#5ad0a0' },
+  { kind: 'visor', c1: '#30303a', c2: '#7fe0ff' },
+];
+
+const ALL_KINDS: readonly Gear[] = [
+  ...KIT,
+  { kind: 'cowl', c1: '#3a3f55', variant: 'ears' },
+  { kind: 'eyemask', c1: '#202028' },
+  { kind: 'eyeglow', c1: '#ff4040' },
+  { kind: 'belt', c1: '#c8a040', c2: '#ffe080' },
+  { kind: 'shoulders', c1: '#9aa4b2' },
+];
+
+const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right'];
+
+function poses(): Pose[] {
+  return Object.keys(POSE_FRAMES).filter((k): k is Pose => k in POSE_FRAMES);
+}
+
+function pixels(a: Appearance, dir: Dir, pose: Pose = 'stand', frame = 0): Uint8ClampedArray {
+  return renderCharacter({ appearance: a, dir, pose, frame }).buf.data;
+}
+
+function diffCount(x: Uint8ClampedArray, y: Uint8ClampedArray): number {
+  let n = 0;
+  for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2] || x[i + 3] !== y[i + 3]) n++;
+  return n;
+}
+
+function testPreset(id: string, gear: readonly Gear[]): CharacterPreset {
+  const { lanyard: _l, look: _k, ...base } = BASE;
+  return { id, name: id, group: 'hero', universe: 'Teste', look: 'f', base: { ...base, top: '#6a3a8a' }, gear };
+}
+
+afterEach(() => {
+  registry.setOverride(901, null);
+  setCatalog(ALL_PRESETS);
+});
+
+describe('peças de personagem (gear)', () => {
+  it('GEAR-01: preset com capa, emblema, joia e visor desenha em toda pose, vista e quadro dentro da folha', () => {
+    const a: Appearance = { ...BASE, gear: KIT };
+    for (const dir of DIRS) {
+      for (const pose of poses()) {
+        for (let frame = 0; frame < POSE_FRAMES[pose]; frame++) {
+          const s = renderCharacter({ appearance: a, dir, pose, frame });
+          expect(s.buf.w).toBe(CHAR_W);
+          expect(s.buf.h).toBe(CHAR_H);
+          const box = s.buf.bounds();
+          expect(box).not.toBeNull();
+          if (!box) continue;
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.w).toBeLessThanOrEqual(CHAR_W);
+          expect(box.y + box.h).toBeLessThanOrEqual(CHAR_H);
+        }
+      }
+    }
+  });
+
+  it('GEAR-02: todas as peças juntas não lançam em nenhuma combinação', () => {
+    const a: Appearance = { ...BASE, gear: ALL_KINDS };
+    for (const dir of DIRS) for (const pose of poses()) for (let f = 0; f < POSE_FRAMES[pose]; f++) expect(() => renderCharacter({ appearance: a, dir, pose, frame: f, seated: true })).not.toThrow();
+  });
+
+  it('GEAR-03: cada peça muda o desenho de frente; peças de rosto não aparecem de costas', () => {
+    for (const g of ALL_KINDS) {
+      expect(diffCount(pixels(BASE, 'down'), pixels({ ...BASE, gear: [g] }, 'down')), g.kind).toBeGreaterThan(0);
+    }
+    for (const kind of ['visor', 'gem', 'eyeglow', 'eyemask', 'emblem'] as const) {
+      const g = ALL_KINDS.find((x) => x.kind === kind);
+      expect(g).toBeDefined();
+      if (g) expect(diffCount(pixels(BASE, 'up'), pixels({ ...BASE, gear: [g] }, 'up')), kind).toBe(0);
+    }
+    expect(diffCount(pixels(BASE, 'up'), pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#a03a5a' }] }, 'up'))).toBeGreaterThan(20);
+    expect(diffCount(pixels(BASE, 'left'), pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#a03a5a' }] }, 'left'))).toBeGreaterThan(5);
+  });
+
+  it('GEAR-04: cada variante de emblema desenha algo diferente', () => {
+    const seen = new Set<string>();
+    for (const variant of EMBLEM_VARIANTS) {
+      const data = pixels({ ...BASE, gear: [{ kind: 'emblem', c1: '#f0d060', variant }] }, 'down');
+      seen.add(Array.from(data).join(','));
+    }
+    expect(seen.size).toBe(EMBLEM_VARIANTS.length);
+  });
+
+  it('GEAR-05: a capa acompanha o corpo sentado', () => {
+    const cape: Appearance = { ...BASE, gear: [{ kind: 'cape', c1: '#a03a5a' }] };
+    expect(diffCount(pixels(cape, 'up', 'stand'), pixels(cape, 'up', 'sit'))).toBeGreaterThan(0);
+  });
+
+  it('GEAR-06: aparência com gear gera chave de cache diferente da sem gear', () => {
+    const plain = appearanceKey(BASE);
+    expect(appearanceKey({ ...BASE, gear: KIT })).not.toBe(plain);
+    expect(appearanceKey({ ...BASE, gear: [] })).toBe(plain);
+    expect(appearanceKey({ ...BASE, gear: [{ kind: 'cape', c1: '#111111' }] })).not.toBe(appearanceKey({ ...BASE, gear: [{ kind: 'cape', c1: '#222222' }] }));
+  });
+
+  it('GEAR-07: appearanceFromSeed com preset usa o preset e mantém o crachá de subagente', () => {
+    const preset = testPreset('teste-capa', KIT);
+    setCatalog([preset]);
+    registry.setOverride(901, preset.id);
+    const sub = appearanceFromSeed(901, { sub: true, look: 'm' });
+    expect(sub.lanyard).not.toBeNull();
+    expect(sub.look).toBe('f');
+    expect(sub.top).toBe('#6a3a8a');
+    expect(sub.gear).toEqual(KIT);
+    const main = appearanceFromSeed(901, {});
+    expect(main.lanyard).toBeNull();
+    const edited = appearanceFromSeed(901, { parts: { top: '#112233', shoes: undefined } });
+    expect(edited.top).toBe('#112233');
+    expect(edited.shoes).toBe(preset.base.shoes);
+    expect(edited.gear).toEqual(KIT);
+  });
+
+  it('GEAR-08: sem preset, appearanceFromSeed continua o sorteio de sempre', () => {
+    const a = appearanceFromSeed(902, { sub: true });
+    expect(a.gear).toBeUndefined();
+    expect(a.lanyard).not.toBeNull();
+  });
+});
