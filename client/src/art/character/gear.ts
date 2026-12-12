@@ -270,6 +270,248 @@ function drawShoulders(dc: Dc, g: Gear): void {
   shoulderPad(dc, r.armB, t, highlight, false);
 }
 
+type Pt = readonly [number, number];
+
+function armPath(a: Arm): Pt[] {
+  const pts: Pt[] = [];
+  for (let i = 0; i < a.pts.length - 1; i++) {
+    const [x0, y0] = a.pts[i];
+    const [x1, y1] = a.pts[i + 1];
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let s = i === 0 ? 0 : 1; s <= steps; s++) pts.push([Math.round(x0 + ((x1 - x0) * s) / Math.max(1, steps)), Math.round(y0 + ((y1 - y0) * s) / Math.max(1, steps))]);
+  }
+  if (a.pts.length === 1) pts.push([a.pts[0][0], a.pts[0][1]]);
+  return pts;
+}
+
+function brush(put: (x: number, y: number, c: string) => void, [x, y]: Pt, left: string, right: string): void {
+  put(x, y, left);
+  put(x + 1, y, right);
+  put(x, y + 1, left);
+  put(x + 1, y + 1, right);
+}
+
+function visibleArms(dc: Dc, side: string | undefined): readonly { arm: Arm; far: boolean }[] {
+  const { r } = dc;
+  const wantA = side !== 'r';
+  const wantB = side !== 'l';
+  if (r.view === 'side') return wantB ? [{ arm: r.armB, far: false }] : [{ arm: r.armA, far: true }];
+  const out: { arm: Arm; far: boolean }[] = [];
+  if (wantA) out.push({ arm: r.armA, far: false });
+  if (wantB) out.push({ arm: r.armB, far: false });
+  return out;
+}
+
+function drawGauntlet(dc: Dc, g: Gear): void {
+  const t = tones(g, '#9aa4b2');
+  const cuff = g.c2 ?? t.hi;
+  const put = body(dc);
+  const bracer = g.variant === 'bracer';
+  for (const { arm } of visibleArms(dc, g.variant === 'l' || g.variant === 'r' ? g.variant : undefined)) {
+    const path = armPath(arm);
+    const n = path.length;
+    if (n < 3) continue;
+    if (dc.r.view === 'up' && path[n - 1][1] < 18) continue;
+    if (bracer) {
+      brush(put, path[n - 3], t.base, t.dk);
+      brush(put, path[n - 2], cuff, t.base);
+    } else {
+      brush(put, path[n - 2], cuff, t.dk);
+      brush(put, path[n - 1], t.lt, t.dk);
+    }
+  }
+}
+
+function drawCyberarm(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const metal = ramp(g.c1 ?? '#9aa4b2', 0.1);
+  const glow = g.c2 ?? '#3aa6ff';
+  const put = body(dc);
+  const side = g.variant === 'l' || g.variant === 'r' ? g.variant : undefined;
+  for (const { arm, far } of visibleArms(dc, side)) {
+    const path = armPath(arm);
+    path.forEach((pt, i) => {
+      if (r.view === 'up' && pt[1] < 18) return;
+      const dim = far ? 0.12 : 0;
+      const left = dim ? shade(metal.base, -dim) : metal.base;
+      const right = dim ? shade(metal.dk, -dim) : metal.dk;
+      brush(put, pt, i === path.length - 1 ? metal.hi : left, right);
+      if (i === 1 && !far) put(pt[0], pt[1], glow);
+      if (i === 3 && !far) put(pt[0] + 1, pt[1] + 1, metal.dd);
+    });
+  }
+}
+
+function drawCybereye(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const glow = ramp(g.c1 ?? '#ff3b30', 0.12);
+  const metal = ramp(g.c2 ?? '#9aa4b2', 0.1);
+  const put = head(dc);
+  const spans = spansOf(r.view);
+  if (g.variant === 'half') {
+    for (let cy = 4; cy <= 14; cy++) {
+      const [, x1] = spans[cy];
+      for (let cx = 6; cx <= x1; cx++) put(cx, cy, cx >= x1 - 1 ? metal.dk : cy <= 5 ? metal.hi : cy >= 13 && cx === 6 ? metal.dk : metal.base);
+    }
+    if (r.view !== 'down') return;
+    for (const cx of [8, 10]) for (const cy of [9, 10, 11]) put(cx, cy, metal.dk);
+    put(9, 9, metal.dk);
+    put(9, 10, glow.hi);
+    put(9, 11, glow.base);
+    return;
+  }
+  if (r.view === 'up') return;
+  if (r.view === 'side') {
+    for (const cy of [9, 10, 11]) put(2, cy, metal.dk);
+    put(3, 10, glow.hi);
+    put(3, 11, glow.base);
+    return;
+  }
+  for (const cy of [9, 10, 11]) for (const cx of [8, 10]) put(cx, cy, metal.dk);
+  put(9, 9, metal.hi);
+  put(9, 10, glow.hi);
+  put(9, 11, glow.base);
+}
+
+const EAR_TIPS: Readonly<Record<string, readonly Pt[]>> = {
+  cat: [[3, 2], [3, 3], [4, 3], [10, 2], [10, 3], [9, 3]],
+  bat: [[3, 1], [3, 2], [3, 3], [4, 3], [10, 1], [10, 2], [10, 3], [9, 3]],
+  bunny: [[3, 0], [3, 1], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [9, 0], [9, 1], [9, 2], [9, 3], [10, 0], [10, 1], [10, 2], [10, 3]],
+};
+const EAR_TIPS_SIDE: Readonly<Record<string, readonly Pt[]>> = {
+  cat: [[6, 2], [6, 3], [7, 3]],
+  bat: [[6, 1], [6, 2], [6, 3], [7, 3]],
+  bunny: [[6, 0], [6, 1], [6, 2], [6, 3], [7, 0], [7, 1], [7, 2], [7, 3]],
+};
+
+function drawEars(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = tones(g, '#2b2d3a');
+  const kind = g.variant === 'cat' || g.variant === 'bunny' ? g.variant : 'bat';
+  const put = head(dc);
+  const tips = (r.view === 'side' ? EAR_TIPS_SIDE : EAR_TIPS)[kind];
+  for (const [cx, cy] of tips) {
+    const inner = kind === 'bunny' && g.c2 !== undefined && r.view !== 'up' && (r.view === 'side' ? cx === 6 : cx === 4 || cx === 9) && cy >= 1;
+    put(cx, cy, inner ? (g.c2 ?? t.base) : cy === tips[0][1] ? t.lt : t.base);
+  }
+}
+
+function drawTiara(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = ramp(g.c1 ?? '#e8c04a', 0.12);
+  const jewel = g.c2 ?? '#c0272d';
+  const put = head(dc);
+  if (r.view === 'side') {
+    for (let cx = 1; cx <= 11; cx++) put(cx, 5, cx === 1 ? t.hi : t.base);
+    put(1, 4, t.base);
+    put(2, 4, jewel);
+    return;
+  }
+  if (r.view === 'up') {
+    for (let cx = 2; cx <= 11; cx++) put(cx, 5, cx >= 10 ? t.dk : t.base);
+    return;
+  }
+  for (let cx = 2; cx <= 11; cx++) put(cx, 5, cx === 2 ? t.hi : cx >= 10 ? t.dk : t.base);
+  put(5, 4, t.base);
+  put(6, 4, t.hi);
+  put(7, 4, t.hi);
+  put(8, 4, t.base);
+  put(6, 3, t.hi);
+  put(7, 3, t.base);
+  put(6, 5, jewel);
+  put(7, 5, jewel);
+}
+
+function drawHeadband(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = tones(g, '#d1242a');
+  const put = head(dc);
+  const [x0, x1] = spansOf(r.view)[6];
+  for (let cx = x0; cx <= x1; cx++) put(cx, 6, cx >= x1 - 1 ? t.dk : t.base);
+  if (r.view === 'up') {
+    put(x1 + 1, 7, t.base);
+    put(x1 + 1, 8, t.dk);
+    put(x1, 8, t.base);
+  }
+  if (r.view === 'side') {
+    put(x1 + 1, 7, t.base);
+    put(x1 + 2, 8, t.dk);
+  }
+}
+
+function drawLowermask(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  if (r.view === 'up') return;
+  const t = tones(g, '#2b2d3a');
+  const put = head(dc);
+  const spans = spansOf(r.view);
+  const slit = g.variant !== 'plain';
+  for (let cy = 12; cy <= 14; cy++) {
+    const [x0, x1] = spans[cy];
+    for (let cx = x0; cx <= x1; cx++) put(cx, cy, cx >= x1 - 1 ? t.dk : cy === 12 ? t.lt : t.base);
+  }
+  if (!slit) return;
+  if (r.view === 'side') {
+    put(2, 13, t.dd);
+    put(3, 13, t.dd);
+    return;
+  }
+  put(5, 13, t.dd);
+  put(6, 13, t.dd);
+  put(7, 13, t.dd);
+  put(8, 13, t.dd);
+}
+
+type HelmetPart = readonly [number, number, 'lt' | 'base' | 'dk'];
+
+function drawHelmet(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = ramp(g.c1 ?? '#d8d8e0', 0.1);
+  const accent = g.c2 ?? t.hi;
+  const put = head(dc);
+  const spans = spansOf(r.view);
+  const variant = g.variant ?? 'dome';
+  if (variant === 'wings') {
+    const wing = ramp(g.c1 ?? '#e8c04a', 0.12);
+    if (r.view === 'side') {
+      for (const cy of [5, 6, 8, 9]) {
+        put(10, cy, wing.base);
+        put(11, cy, wing.dk);
+      }
+      put(12, 4, wing.hi);
+      return;
+    }
+    for (const cy of [5, 6, 8, 9]) {
+      put(-1, cy, wing.hi);
+      put(0, cy, wing.base);
+      put(13, cy, wing.base);
+      put(14, cy, wing.dk);
+    }
+    put(-2, 4, wing.hi);
+    put(15, 4, wing.dk);
+    return;
+  }
+  const rows: readonly number[] = [4, 5, 6];
+  for (const cy of rows) {
+    const [x0, x1] = spans[cy];
+    for (let cx = x0; cx <= x1; cx++) put(cx, cy, cx >= x1 - 1 ? t.dk : cy === 4 ? t.lt : t.base);
+  }
+  const [t0, t1] = [3, 10];
+  for (let cx = t0; cx <= t1; cx++) put(cx, 3, cx >= t1 - 1 ? t.dk : t.lt);
+  if (r.view !== 'up') put(r.view === 'side' ? 3 : 4, 4, accent);
+  const crown: readonly HelmetPart[] =
+    variant === 'horns'
+      ? [[1, 2, 'base'], [1, 1, 'base'], [0, 0, 'lt'], [12, 2, 'dk'], [12, 1, 'dk'], [13, 0, 'base']]
+      : variant === 'crest'
+        ? [[6, 2, 'lt'], [7, 2, 'base'], [6, 1, 'lt'], [7, 1, 'base'], [6, 0, 'lt']]
+        : [];
+  const side = r.view === 'side';
+  for (const [cx, cy, tone] of crown) {
+    if (side && cx > 7) continue;
+    put(side ? cx - 1 : cx, cy, t[tone]);
+  }
+}
+
 const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   cape: { layer: (view) => (view === 'up' ? 'body' : 'back'), draw: drawCape },
   cowl: { layer: onFace, draw: drawCowl },
@@ -280,6 +522,14 @@ const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   emblem: { layer: onTorso, draw: drawEmblem },
   belt: { layer: onTorso, draw: drawBelt },
   shoulders: { layer: onTop, draw: drawShoulders },
+  gauntlet: { layer: onTop, draw: drawGauntlet },
+  cyberarm: { layer: onTop, draw: drawCyberarm },
+  cybereye: { layer: onFace, draw: drawCybereye },
+  ears: { layer: onFace, draw: drawEars },
+  tiara: { layer: onFace, draw: drawTiara },
+  headband: { layer: onFace, draw: drawHeadband },
+  lowermask: { layer: onFace, draw: drawLowermask },
+  helmet: { layer: onFace, draw: drawHelmet },
 };
 
 export function drawGear(dc: Dc, layer: GearLayer): void {

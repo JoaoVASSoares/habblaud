@@ -40,6 +40,17 @@ const ALL_KINDS: readonly Gear[] = [
   { kind: 'eyeglow', c1: '#ff4040' },
   { kind: 'belt', c1: '#c8a040', c2: '#ffe080' },
   { kind: 'shoulders', c1: '#9aa4b2' },
+  { kind: 'ears', c1: '#2b2d3a', variant: 'cat' },
+  { kind: 'tiara', c1: '#e8c04a' },
+  { kind: 'headband', c1: '#d1242a' },
+  { kind: 'lowermask', c1: '#2b2d3a' },
+  { kind: 'helmet', c1: '#d8d8e0', variant: 'horns' },
+  { kind: 'helmet', c1: '#e8c04a', variant: 'wings' },
+  { kind: 'gauntlet', c1: '#9aa4b2' },
+  { kind: 'gauntlet', c1: '#9aa4b2', variant: 'bracer' },
+  { kind: 'cyberarm', c1: '#9aa4b2', variant: 'r' },
+  { kind: 'cybereye', c1: '#ff3b30' },
+  { kind: 'cybereye', c1: '#ff3b30', variant: 'half' },
 ];
 
 const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right'];

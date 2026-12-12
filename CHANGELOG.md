@@ -22,6 +22,10 @@ do meio (0.**3**.0).
   personagem daquele agente, e as peças editadas à mão continuam valendo por cima. "Voltar ao sorteado" desfaz a
   escolha. O botão só aparece quando há personagens prontos disponíveis.
 
+- **Heróis da DC como personagens prontos.** Super-Homem, Batman, Mulher-Maravilha, Flash, Aquaman, Lanterna Verde,
+  Robin, Batgirl, Supergirl, Shazam e Ciborgue entram na lista de personagens prontos (grupo Heróis), com capa, máscara,
+  emblema e demais peças que acompanham a animação em todas as poses e vistas.
+
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.
