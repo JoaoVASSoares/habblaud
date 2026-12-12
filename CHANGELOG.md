@@ -30,6 +30,10 @@ do meio (0.**3**.0).
   Homem-Formiga, Feiticeira Escarlate, Demolidor, Deadpool e Senhor das Estrelas, com antenas, garras e novos
   emblemas.
 
+- **Vilões da DC como personagens prontos.** Coringa, Arlequina, Mulher-Gato, Pinguim, Bane, Duas-Caras, Charada, Lex
+  Luthor, Darkseid, Sinestro e Exterminador (grupo Vilões), com sorriso largo, rosto pela metade, cartola e o ponto de
+  interrogação como novo emblema.
+
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.

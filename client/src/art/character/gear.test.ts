@@ -53,6 +53,9 @@ const ALL_KINDS: readonly Gear[] = [
   { kind: 'cyberarm', c1: '#9aa4b2', variant: 'r' },
   { kind: 'cybereye', c1: '#ff3b30' },
   { kind: 'cybereye', c1: '#ff3b30', variant: 'half' },
+  { kind: 'helmet', c1: '#14141c', c2: '#6a6f7c', variant: 'tophat' },
+  { kind: 'scar', c1: '#c0272d', c2: '#f4f4f4', variant: 'smile' },
+  { kind: 'scar', c1: '#8a5a8a', variant: 'half' },
 ];
 
 const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right'];

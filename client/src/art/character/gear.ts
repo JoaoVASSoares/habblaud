@@ -193,7 +193,7 @@ function drawGem(dc: Dc, g: Gear): void {
   put(cx + 1, 7, t.dk);
 }
 
-export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull', 'chevron', 'hourglass'] as const;
+export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull', 'chevron', 'hourglass', 'question'] as const;
 export type EmblemVariant = (typeof EMBLEM_VARIANTS)[number];
 
 const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
@@ -206,6 +206,7 @@ const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
   skull: ['.oooo.', 'o.oo.o', '.oooo.', '.o..o.'],
   chevron: ['oo..oo', '.o..o.', '.oooo.', '..oo..'],
   hourglass: ['oooooo', '.oooo.', '..oo..', '.oooo.'],
+  question: ['.ooo..', 'o...o.', '..oo..', '..o...'],
 };
 
 function isEmblemVariant(v: string | undefined): v is EmblemVariant {
@@ -500,6 +501,16 @@ function drawHelmet(dc: Dc, g: Gear): void {
     put(15, 4, wing.dk);
     return;
   }
+  if (variant === 'tophat') {
+    const side = r.view === 'side';
+    const [b0, b1] = side ? [1, 10] : [2, 11];
+    const [c0, c1] = side ? [3, 8] : [4, 9];
+    for (let cx = b0; cx <= b1; cx++) put(cx, 3, cx >= b1 - 1 ? t.dk : t.lt);
+    for (const cy of [0, 1, 2]) {
+      for (let cx = c0; cx <= c1; cx++) put(cx, cy, cy === 2 ? accent : cx >= c1 - 1 ? t.dk : cy === 0 ? t.lt : t.base);
+    }
+    return;
+  }
   const rows: readonly number[] = [4, 5, 6];
   for (const cy of rows) {
     const [x0, x1] = spans[cy];
@@ -518,6 +529,42 @@ function drawHelmet(dc: Dc, g: Gear): void {
   for (const [cx, cy, tone] of crown) {
     if (side && cx > 7) continue;
     put(side ? cx - 1 : cx, cy, t[tone]);
+  }
+}
+
+function drawScar(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  if (r.view === 'up') return;
+  const t = ramp(g.c1 ?? '#c0272d', 0.1);
+  const put = head(dc);
+  const side = r.view === 'side';
+  if (g.variant === 'smile') {
+    const teeth = g.c2 ?? '#f4f4f4';
+    if (side) {
+      for (let cx = 1; cx <= 4; cx++) put(cx, 13, cx === 1 || cx === 4 ? t.base : teeth);
+      put(1, 12, t.base);
+      put(4, 12, t.dk);
+      return;
+    }
+    for (let cx = 3; cx <= 10; cx++) put(cx, 13, cx <= 4 || cx >= 9 ? t.base : teeth);
+    for (const cx of [2, 3, 10, 11]) put(cx, 12, cx > 6 ? t.dk : t.base);
+    for (let cx = 5; cx <= 8; cx++) put(cx, 14, t.dk);
+    return;
+  }
+  const pit = g.c2 ?? t.dd;
+  const spans = spansOf(r.view);
+  const eyes = side ? SIDE_EYES : DOWN_EYES;
+  const [from, to] = side ? [0, 5] : [7, 13];
+  for (let cy = 6; cy <= 14; cy++) {
+    const [x0, x1] = spans[cy];
+    for (let cx = Math.max(from, x0); cx <= Math.min(to, x1); cx++) {
+      if (eyes.some(([ex, ey]) => ex === cx && ey === cy)) continue;
+      put(cx, cy, (cx + cy) % 4 === 0 ? pit : cx >= x1 - 1 ? t.dk : t.base);
+    }
+  }
+  if (!side) {
+    put(9, 9, pit);
+    put(10, 9, pit);
   }
 }
 
@@ -553,6 +600,7 @@ const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   lowermask: { layer: onFace, draw: drawLowermask },
   helmet: { layer: onFace, draw: drawHelmet },
   antenna: { layer: onFace, draw: drawAntenna },
+  scar: { layer: onFace, draw: drawScar },
 };
 
 export function drawGear(dc: Dc, layer: GearLayer): void {

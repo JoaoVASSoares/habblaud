@@ -73,6 +73,14 @@ describe('personagens prontos', () => {
     );
   });
 
+  it('PRESET-07: vilões da DC (11) com os ids esperados', () => {
+    const dc = presetsOf('villains').filter((p) => p.universe === 'DC');
+    expect(dc).toHaveLength(11);
+    expect(dc.map((p) => p.id).sort()).toEqual(
+      ['joker', 'harley-quinn', 'catwoman', 'penguin', 'bane', 'two-face', 'riddler', 'lex-luthor', 'darkseid', 'sinestro', 'deathstroke'].sort(),
+    );
+  });
+
   it('PRESET-05: cada personagem pronto tem aparência própria', () => {
     const keys = ALL_PRESETS.map((p) => JSON.stringify([p.base, p.gear]));
     expect(new Set(keys).size).toBe(keys.length);
