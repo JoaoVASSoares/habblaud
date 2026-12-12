@@ -56,6 +56,12 @@ const ALL_KINDS: readonly Gear[] = [
   { kind: 'helmet', c1: '#14141c', c2: '#6a6f7c', variant: 'tophat' },
   { kind: 'scar', c1: '#c0272d', c2: '#f4f4f4', variant: 'smile' },
   { kind: 'scar', c1: '#8a5a8a', variant: 'half' },
+  { kind: 'mouthgrid', c1: '#4a505c', c2: '#14141c' },
+  { kind: 'eyeglow', c1: '#f4f4f4', variant: 'wide' },
+  { kind: 'mouthgrid', c1: '#2a0a10', c2: '#f4f4f4', variant: 'fangs' },
+  { kind: 'gauntlet', c1: '#d9b13a', variant: 'stones' },
+  { kind: 'cape', c1: '#2f8f4e', c2: '#1b5a30', variant: 'wings' },
+  { kind: 'tail', c1: '#8a8f9c', c2: '#ff3b30' },
 ];
 
 const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right'];
@@ -130,6 +136,33 @@ describe('peças de personagem (gear)', () => {
       seen.add(Array.from(data).join(','));
     }
     expect(seen.size).toBe(EMBLEM_VARIANTS.length);
+  });
+
+  it('GEAR-11: as variantes de boca desenham diferente e somem de costas', () => {
+    const grid = pixels({ ...BASE, gear: [{ kind: 'mouthgrid', c1: '#4a505c', c2: '#14141c' }] }, 'down');
+    const fangs = pixels({ ...BASE, gear: [{ kind: 'mouthgrid', c1: '#4a505c', c2: '#14141c', variant: 'fangs' }] }, 'down');
+    expect(diffCount(grid, fangs)).toBeGreaterThan(0);
+    expect(diffCount(pixels(BASE, 'up'), pixels({ ...BASE, gear: [{ kind: 'mouthgrid', c1: '#4a505c' }] }, 'up'))).toBe(0);
+  });
+
+  it('GEAR-12: a cauda aparece de frente e de costas e acompanha o balanço da caminhada', () => {
+    const tail: Appearance = { ...BASE, gear: [{ kind: 'tail', c1: '#8a8f9c', c2: '#ff3b30' }] };
+    for (const dir of ['down', 'up', 'left'] as const) expect(diffCount(pixels(BASE, dir), pixels(tail, dir)), dir).toBeGreaterThan(0);
+    const frames = POSE_FRAMES.walk;
+    let moved = 0;
+    for (let f = 1; f < frames; f++) {
+      moved += diffCount(pixels(tail, 'down', 'walk', 0), pixels(tail, 'down', 'walk', f)) - diffCount(pixels(BASE, 'down', 'walk', 0), pixels(BASE, 'down', 'walk', f));
+    }
+    expect(moved).not.toBe(0);
+  });
+
+  it('GEAR-13: asas e manoplas de joias mudam o desenho em relação às versões comuns', () => {
+    const plainCape = pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#2f8f4e', c2: '#1b5a30' }] }, 'down');
+    const wings = pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#2f8f4e', c2: '#1b5a30', variant: 'wings' }] }, 'down');
+    expect(diffCount(plainCape, wings)).toBeGreaterThan(0);
+    const plainGlove = pixels({ ...BASE, gear: [{ kind: 'gauntlet', c1: '#d9b13a' }] }, 'down');
+    const stones = pixels({ ...BASE, gear: [{ kind: 'gauntlet', c1: '#d9b13a', variant: 'stones' }] }, 'down');
+    expect(diffCount(plainGlove, stones)).toBeGreaterThan(0);
   });
 
   it('GEAR-05: a capa acompanha o corpo sentado', () => {

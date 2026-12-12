@@ -34,6 +34,10 @@ do meio (0.**3**.0).
   Luthor, Darkseid, Sinestro e Exterminador (grupo Vilões), com sorriso largo, rosto pela metade, cartola e o ponto de
   interrogação como novo emblema.
 
+- **Vilões da Marvel como personagens prontos.** Ultron, Thanos, Magneto, Loki, Venom, Duende Verde, Doutor Destino,
+  Caveira Vermelha, Doutor Octopus, Rei do Crime, Mística, Sandman e Abutre (grupo Vilões), com grade de boca, presas,
+  asas, tentáculos que acompanham o balanço do corpo e manopla com as joias do infinito.
+
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.

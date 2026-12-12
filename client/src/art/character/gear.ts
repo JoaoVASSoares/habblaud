@@ -44,7 +44,37 @@ const onTop = (): GearLayer => 'top';
 const DOWN_EYES: readonly (readonly [number, number])[] = [[4, 10], [4, 11], [9, 10], [9, 11]];
 const SIDE_EYES: readonly (readonly [number, number])[] = [[3, 10], [3, 11]];
 
+const WING_TOPS: readonly number[] = [15, 16, 17, 17, 18];
+const WING_BOTTOMS: readonly number[] = [23, 26, 25, 28, 26];
+
+function drawWings(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = tones(g, '#2f8f4e');
+  const lining = g.c2 ?? t.dd;
+  const put = body(dc);
+  if (r.view === 'side') {
+    for (let y = 16; y <= 26; y++) for (let x = 13; x <= 17; x++) put(x, y, x === 17 || y === 26 ? t.dk : (x + y) % 3 === 0 ? t.lt : t.base);
+    return;
+  }
+  if (r.view === 'up') {
+    for (let y = 18 + r.hd; y <= 27; y++) for (let x = 6; x <= 17; x++) put(x, y, y === 27 ? lining : (x + y) % 3 === 0 ? t.dk : t.base);
+  }
+  WING_TOPS.forEach((top, i) => {
+    const left = 1 + i;
+    const right = 22 - i;
+    for (let y = top; y <= WING_BOTTOMS[i]; y++) {
+      const tone = y === WING_BOTTOMS[i] ? lining : i === 0 ? t.dk : (i + y) % 3 === 0 ? t.lt : r.view === 'down' && i > 2 ? lining : t.base;
+      put(left, y, tone);
+      put(right, y, i === 0 ? t.dk : tone);
+    }
+  });
+}
+
 function drawCape(dc: Dc, g: Gear): void {
+  if (g.variant === 'wings') {
+    drawWings(dc, g);
+    return;
+  }
   const { r } = dc;
   const t = tones(g, '#a8323a');
   const lining = g.c2 ?? t.dd;
@@ -168,6 +198,16 @@ function drawEyeglow(dc: Dc, g: Gear): void {
   const socket = g.c2 ?? mix(glow.dd, '#000000', 0.5);
   const put = head(dc);
   const centers = r.view === 'side' ? [3] : [4, 9];
+  if (g.variant === 'wide') {
+    const rows: readonly (readonly [number, number])[] = [[-2, 0], [-2, 1], [-1, 1]];
+    for (const cx of centers) {
+      const outward = r.view === 'side' ? -1 : cx < 6 ? -1 : 1;
+      rows.forEach(([from, to], i) => {
+        for (let dx = from; dx <= to; dx++) put(cx + dx * -outward, 9 + i, i === 0 && dx === from ? glow.lt : glow.hi);
+      });
+    }
+    return;
+  }
   for (const cx of centers) {
     for (let dx = -1; dx <= 1; dx++) {
       put(cx + dx, 10, dx === 0 ? glow.hi : glow.base);
@@ -305,17 +345,34 @@ function visibleArms(dc: Dc, side: string | undefined): readonly { arm: Arm; far
   return out;
 }
 
+const STONES: readonly (readonly [string, string, string, string])[] = [
+  ['#ff3b30', '#3aa6ff', '#9b59ff', '#2ecc71'],
+  ['#ffd23f', '#ff8a3d', '#3aa6ff', '#ff3b30'],
+];
+
 function drawGauntlet(dc: Dc, g: Gear): void {
   const t = tones(g, '#9aa4b2');
   const cuff = g.c2 ?? t.hi;
   const put = body(dc);
   const bracer = g.variant === 'bracer';
   const claws = g.variant === 'claws';
+  const stones = g.variant === 'stones';
   for (const { arm } of visibleArms(dc, g.variant === 'l' || g.variant === 'r' ? g.variant : undefined)) {
     const path = armPath(arm);
     const n = path.length;
     if (n < 3) continue;
     if (dc.r.view === 'up' && path[n - 1][1] < 18) continue;
+    if (stones) {
+      brush(put, path[n - 3], t.base, t.dk);
+      path.slice(n - 2).forEach(([x, y], i) => {
+        const set = STONES[i];
+        put(x, y, set[0]);
+        put(x + 1, y, set[1]);
+        put(x, y + 1, set[2]);
+        put(x + 1, y + 1, set[3]);
+      });
+      continue;
+    }
     if (claws) {
       const [hx, hy] = path[n - 1];
       brush(put, path[n - 2], t.base, t.dk);
@@ -568,6 +625,71 @@ function drawScar(dc: Dc, g: Gear): void {
   }
 }
 
+function drawMouthgrid(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  if (r.view === 'up') return;
+  const t = tones(g, '#4a505c');
+  const put = head(dc);
+  const side = r.view === 'side';
+  const [from, to] = side ? [1, 4] : [3, 10];
+  if (g.variant === 'fangs') {
+    const teeth = g.c2 ?? '#f4f4f4';
+    for (let cx = from - 1; cx <= to + 1; cx++) {
+      put(cx, 12, cx % 2 === 0 ? teeth : t.base);
+      put(cx, 13, cx % 2 === 0 ? t.base : teeth);
+    }
+    for (let cx = from; cx <= to; cx++) put(cx, 14, t.dk);
+    return;
+  }
+  const bar = g.c2 ?? t.dd;
+  for (let cx = from; cx <= to; cx++) {
+    put(cx, 12, cx % 2 === 0 ? bar : t.lt);
+    put(cx, 13, cx % 2 === 0 ? bar : t.base);
+  }
+}
+
+type Tentacle = { x: number; top: number; bottom: number; amp: number; phase: number };
+
+const TENTACLES_FRONT: readonly Tentacle[] = [
+  { x: 2, top: 19, bottom: 30, amp: 1.5, phase: 0 },
+  { x: 4, top: 20, bottom: 28, amp: 1, phase: 2 },
+];
+const TENTACLES_SIDE: readonly Tentacle[] = [
+  { x: 15, top: 19, bottom: 29, amp: 1.5, phase: 0 },
+  { x: 17, top: 21, bottom: 27, amp: 1, phase: 2 },
+];
+
+function drawTail(dc: Dc, g: Gear): void {
+  const { r } = dc;
+  const t = ramp(g.c1 ?? '#8a8f9c', 0.1);
+  const tip = g.c2 ?? '#ff3b30';
+  const put = body(dc);
+  const handY = (a: Arm) => a.pts[a.pts.length - 1][1];
+  const sway = Math.max(-1, Math.min(1, Math.round((handY(r.armB) - handY(r.armA)) / 2)));
+  const stroke = (tt: Tentacle, mirror: boolean): void => {
+    for (let y = tt.top; y <= tt.bottom; y++) {
+      const wave = Math.round(Math.sin((y + tt.phase) / 2.2) * tt.amp) + (mirror ? -sway : sway);
+      const x = Math.max(0, Math.min(22, tt.x + wave));
+      const [a, b] = mirror ? [x + 1, x] : [x, x + 1];
+      const end = y >= tt.bottom - 1;
+      put(mirror ? 23 - a : a, y, end ? tip : y % 3 === 0 ? t.lt : t.base);
+      put(mirror ? 23 - b : b, y, end ? tip : t.dk);
+    }
+  };
+  if (r.view === 'side') {
+    for (const tt of TENTACLES_SIDE) stroke(tt, false);
+    return;
+  }
+  for (const tt of TENTACLES_FRONT) {
+    stroke(tt, false);
+    stroke(tt, true);
+  }
+  if (r.view === 'up') {
+    for (let x = 5; x <= 18; x++) put(x, 19, x === 5 || x === 18 ? t.dk : t.base);
+    for (const x of [8, 15]) put(x, 20, t.dk);
+  }
+}
+
 function drawAntenna(dc: Dc, g: Gear): void {
   const { r } = dc;
   const t = tones(g, '#cfd6e0');
@@ -601,6 +723,8 @@ const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   helmet: { layer: onFace, draw: drawHelmet },
   antenna: { layer: onFace, draw: drawAntenna },
   scar: { layer: onFace, draw: drawScar },
+  mouthgrid: { layer: onFace, draw: drawMouthgrid },
+  tail: { layer: (view) => (view === 'up' ? 'body' : 'back'), draw: drawTail },
 };
 
 export function drawGear(dc: Dc, layer: GearLayer): void {

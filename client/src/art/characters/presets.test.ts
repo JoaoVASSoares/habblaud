@@ -81,6 +81,14 @@ describe('personagens prontos', () => {
     );
   });
 
+  it('PRESET-08: vilões da Marvel (13) com os ids esperados', () => {
+    const marvel = presetsOf('villains').filter((p) => p.universe === 'Marvel');
+    expect(marvel).toHaveLength(13);
+    expect(marvel.map((p) => p.id).sort()).toEqual(
+      ['ultron', 'thanos', 'magneto', 'loki', 'venom', 'green-goblin', 'doctor-doom', 'red-skull', 'doctor-octopus', 'kingpin', 'mystique', 'sandman', 'vulture'].sort(),
+    );
+  });
+
   it('PRESET-05: cada personagem pronto tem aparência própria', () => {
     const keys = ALL_PRESETS.map((p) => JSON.stringify([p.base, p.gear]));
     expect(new Set(keys).size).toBe(keys.length);
