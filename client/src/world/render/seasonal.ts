@@ -19,7 +19,7 @@ interface ExtraStyle {
 
 const EXTRA: Record<ExtraTheme, ExtraStyle> = {
   heroes: { rug: '#27407a', accent: '#f6d23c', wall: '#c9d6f2', wallMix: 0.28, trim: '#b32a34', tall: 'statue', small: 'shield' },
-  cyber: { rug: '#2f2160', accent: '#ff4fd8', wall: '#4a3f86', wallMix: 0.55, trim: '#17c6d9', tall: 'neontree', small: 'hologram' },
+  cyber: { rug: '#2f2160', accent: '#ff4fd8', wall: '#1f1846', wallMix: 0.78, trim: '#17c6d9', tall: 'neontree', small: 'hologram' },
   retro: { rug: '#2e4aa8', accent: '#fbf236', wall: '#8fb4ff', wallMix: 0.4, trim: '#5a2d8a', tall: 'arcade', small: 'heart8' },
   beach: { rug: '#2fa3b8', accent: '#f6e3b4', wall: '#f6e3b4', wallMix: 0.5, trim: '#2fa3b8', tall: 'parasol', small: 'beachball' },
   junina: { rug: '#b8412d', accent: '#f2c94c', wall: '#ffe2a0', wallMix: 0.4, trim: '#8a4a24', tall: 'bonfire', small: 'corn' },
@@ -120,6 +120,29 @@ export function decorateSeasonalRug(ctx: CanvasRenderingContext2D, theme: Season
   ctx.restore();
 }
 
+/** Tom do piso inteiro da área (cacheado com o piso, antes dos tapetes). */
+export function decorateSeasonalFloor(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, area: { x: number; y: number; w: number; h: number }): void {
+  if (theme !== 'cyber' && theme !== 'retro') return;
+  ctx.save();
+  if (theme === 'cyber') {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = '#3c3478';
+    ctx.fillRect(area.x, area.y, area.w, area.h);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(23,198,217,0.16)';
+    for (let x = area.x; x < area.x + area.w; x += 16) ctx.fillRect(x, area.y, 1, area.h);
+    for (let y = area.y; y < area.y + area.h; y += 16) ctx.fillRect(area.x, y, area.w, 1);
+  } else {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = '#6f7fe0';
+    for (let y = area.y; y < area.y + area.h; y += 16) {
+      for (let x = area.x + (((y - area.y) / 16) % 2) * 16; x < area.x + area.w; x += 32) ctx.fillRect(x, y, 16, 16);
+    }
+  }
+  ctx.restore();
+}
+
 function decorateExtraRug(ctx: CanvasRenderingContext2D, extra: ExtraStyle, x: number, y: number, w: number, h: number): void {
   if (w < 8 || h < 6) return;
   const inset = w >= 25 && h >= 16 ? 4 : 2;
@@ -180,11 +203,13 @@ export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: Seaso
 }
 
 const RETRO_ICONS: readonly (readonly string[])[] = [
-  ['..Y..', '.YYY.', 'YYYYY', '.YYY.', '.Y.Y.'],
-  ['RR.RR', 'RRRRR', 'RRRRR', '.RRR.', '..R..'],
-  ['.G.G.', 'GGGGG', 'G.G.G', 'GGGGG', 'G...G'],
+  ['...Y...', '..YYY..', 'YYYYYYY', '.YYYYY.', '..YYY..', '.YY.YY.', 'Y.....Y'],
+  ['.RR.RR.', 'RRRRRRR', 'RWRRRRR', 'RRRRRRR', '.RRRRR.', '..RRR..', '...R...'],
+  ['.G...G.', '..GGG..', '.GGGGG.', 'GG.G.GG', 'GGGGGGG', 'G.G.G.G', '.G...G.'],
+  ['..PPP..', '.PPPPP.', 'PWPPWPP', 'PKPPKPP', 'PPPPPPP', 'PPPPPPP', 'P.P.P.P'],
+  ['.....S.', '....SS.', '...SS..', '.BSS...', '..BB...', '.B.B...', 'B......'],
 ];
-const RETRO_COLORS: Record<string, string> = { Y: '#fbf236', R: '#e8344a', G: '#4cff7a' };
+const RETRO_COLORS: Record<string, string> = { Y: '#fbf236', R: '#e8344a', G: '#4cff7a', P: '#ff7ad9', W: '#ffffff', K: '#2a2a6a', S: '#d9e4ff', B: '#c27a2c' };
 const JUNINA_FLAGS = ['#e04a4a', '#f2c94c', '#4caf50', '#3a86e0', '#ff8a3d'];
 
 function stampIcon(ctx: CanvasRenderingContext2D, rows: readonly string[], x: number, y: number): void {
@@ -233,8 +258,8 @@ export function decorateExtraWall(ctx: CanvasRenderingContext2D, theme: ExtraThe
     for (let x = x0 + 8; x < end; x += 16) if (free(x, 3)) ctx.fillRect(x, y + 7, 1, 8);
   } else if (theme === 'retro') {
     let i = 0;
-    for (let x = x0 + 2; x + 5 < end; x += 14) {
-      if (free(x, 2) && free(x + 5, 2)) stampIcon(ctx, RETRO_ICONS[i % RETRO_ICONS.length], x, y);
+    for (let x = x0 + 2; x + 7 < end; x += 12) {
+      if (free(x, 2) && free(x + 7, 2)) stampIcon(ctx, RETRO_ICONS[i % RETRO_ICONS.length], x, y - 1);
       i++;
     }
   } else if (theme === 'beach') {
@@ -258,17 +283,21 @@ export function decorateExtraWall(ctx: CanvasRenderingContext2D, theme: ExtraThe
     }
   } else {
     let flag = 0;
+    const sagAt = (x: number) => Math.round(Math.sin(((x - x0) % 60) / 60 * Math.PI) * 5);
     for (let x = x0; x < end; x++) {
       if (!free(x)) continue;
-      const sag = Math.round(Math.sin(((x - x0) % 48) / 48 * Math.PI) * 4);
-      ctx.fillStyle = '#8a6a44';
-      ctx.fillRect(x, y + sag, 1, 1);
-      if ((x - x0) % 6 === 1 && x + 3 < end && free(x + 3)) {
-        ctx.fillStyle = JUNINA_FLAGS[flag++ % JUNINA_FLAGS.length];
-        ctx.fillRect(x, y + sag + 1, 4, 4);
-        ctx.fillRect(x, y + sag + 5, 1, 1);
-        ctx.fillRect(x + 3, y + sag + 5, 1, 1);
-      }
+      ctx.fillStyle = '#7a5a36';
+      ctx.fillRect(x, y - 1 + sagAt(x), 1, 1);
+    }
+    for (let x = x0 + 2; x + 6 < end; x += 9) {
+      if (!free(x) || !free(x + 6)) continue;
+      const top = y + sagAt(x + 3);
+      ctx.fillStyle = JUNINA_FLAGS[flag++ % JUNINA_FLAGS.length];
+      ctx.fillRect(x, top, 7, 6);
+      ctx.fillRect(x, top + 6, 2, 2);
+      ctx.fillRect(x + 5, top + 6, 2, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(x, top, 7, 1);
     }
   }
   ctx.restore();
@@ -310,9 +339,39 @@ function glowSprite(theme: SeasonalTheme): HTMLCanvasElement {
   return canvas;
 }
 
+function freeSpans(wall: Extract<WallSegment, { kind: 'face' }>, pad: number): [number, number][] {
+  const spans: [number, number][] = [];
+  let start = wall.x + 3;
+  for (const d of [...(wall.doorways ?? [])].sort((a, b) => a.x - b.x)) {
+    if (d.x - pad > start) spans.push([start, d.x - pad]);
+    start = Math.max(start, d.x + d.w + pad);
+  }
+  if (wall.x + wall.w - 3 > start) spans.push([start, wall.x + wall.w - 3]);
+  return spans;
+}
+
+function drawNeonGlow(ctx: CanvasRenderingContext2D, layout: AreaLayout, light: number): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.min(1, light) * 0.55;
+  for (const wall of layout.walls) {
+    if (wall.kind !== 'face') continue;
+    const y = Math.round(wall.y + 5);
+    const band = ctx.createLinearGradient(0, y - 3, 0, y + 10);
+    band.addColorStop(0, 'rgba(255,79,216,0)');
+    band.addColorStop(0.3, 'rgba(255,79,216,0.5)');
+    band.addColorStop(0.62, 'rgba(23,198,217,0.5)');
+    band.addColorStop(1, 'rgba(23,198,217,0)');
+    ctx.fillStyle = band;
+    for (const [a, b] of freeSpans(wall, 1)) ctx.fillRect(a, y - 3, b - a, 13);
+  }
+  ctx.restore();
+}
+
 /** Luz decorativa suave, limitada à face da parede. Não interfere com salas apagadas. */
 export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, layout: AreaLayout, light: number): void {
   if (theme === 'none' || light <= 0.01) return;
+  if (theme === 'cyber') drawNeonGlow(ctx, layout, light);
   ctx.save();
   for (const wall of layout.walls) {
     if (wall.kind !== 'face') continue;

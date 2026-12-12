@@ -6,7 +6,7 @@ import type { AreaLayout, WallItemPlacement, WallSegment } from '../layout/types
 import type { RoomState } from '../sim/room-state';
 import type { WallArtAsset, WorldAssets } from '../assets';
 import type { SeasonalTheme } from '../api';
-import { decorateSeasonalRug, decorateSeasonalWall, seasonalRugColor, seasonalWallStyle } from './seasonal';
+import { decorateSeasonalFloor, decorateSeasonalRug, decorateSeasonalWall, seasonalRugColor, seasonalWallStyle } from './seasonal';
 
 /** Margem acima da área no cache de paredes (itens que passam do topo da face). */
 export const WALL_MARGIN = 16;
@@ -225,6 +225,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     }
   }
   if (layout.floorTint) tintFloor(fctx, px, layout.floorTint);
+  decorateSeasonalFloor(fctx, theme, px);
   for (const rug of layout.rugs) {
     const color = seasonalRugColor(theme, rug.color);
     try {

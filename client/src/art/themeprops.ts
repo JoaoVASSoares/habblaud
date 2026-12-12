@@ -69,18 +69,25 @@ const neontree: Painter = (b) => {
 
 const hologram: Painter = (b) => {
   b.shadow(20, 59, 10, 2, '#120b26', 0.3);
-  b.rect(12, 54, 16, 6, '#3b3552');
-  b.rect(12, 54, 16, 1, '#6d6390');
-  b.rect(14, 56, 12, 1, '#17c6d9');
-  b.rect(11, 36, 18, 16, '#17c6d9');
-  b.rect(12, 37, 16, 14, '#6fe6f2');
-  b.rect(14, 39, 6, 5, '#ff4fd8');
-  b.rect(21, 39, 5, 2, '#2f2160');
-  b.rect(21, 42, 5, 2, '#2f2160');
-  b.rect(14, 46, 12, 2, '#2f2160');
-  b.rect(19, 52, 2, 2, '#8ff4ff');
+  b.ellipse(20, 56, 8, 3, '#2b2445');
+  b.rect(13, 54, 14, 3, '#3b3552');
+  b.rect(13, 54, 14, 1, '#6d6390');
+  b.rect(15, 55, 10, 1, '#17c6d9');
+  b.rect(18, 52, 4, 2, '#8ff4ff');
+  b.rect(16, 26, 8, 2, '#ff4fd8');
+  b.rect(15, 28, 10, 2, '#ff4fd8');
+  b.rect(16, 30, 8, 1, '#ffa6ee');
 };
 
+const hologramGlow: Painter = (b) => {
+  for (let y = 18; y < 52; y++) {
+    const half = Math.round(3 + (52 - y) * 0.28);
+    const scan = y % 3 === 0 ? 0.5 : 0.22;
+    for (let x = 20 - half; x < 20 + half; x++) b.set(x, y, `rgba(111,230,242,${scan})`);
+  }
+  b.ellipse(20, 23, 6, 6, 'rgba(255,79,216,0.35)');
+  b.ellipse(20, 23, 3, 3, 'rgba(255,200,245,0.6)');
+};
 const arcade: Painter = (b) => {
   b.shadow(20, 59, 12, 2, '#252c39', 0.25);
   b.rect(11, 14, 18, 46, '#5a2d8a');
@@ -117,7 +124,7 @@ const heart8: Painter = (b) => {
       '....XXX....',
       '.....X.....',
     ],
-    9,
+    15,
     41,
     { X: '#e8344a', W: '#ffc2c8' },
   );
@@ -137,46 +144,58 @@ const parasol: Painter = (b) => {
 
 const beachball: Painter = (b) => {
   b.shadow(20, 59, 9, 2, '#252c39', 0.22);
-  b.ellipse(20, 51, 8, 8, '#fbf7ef');
-  for (let y = 43; y <= 59; y++) {
-    for (let x = 12; x <= 28; x++) {
-      if (b.alpha(x, y) === 0) continue;
-      const a = Math.atan2(y - 51, x - 20);
-      const s = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 6) % 6;
-      b.set(x, y, ['#e8463c', '#fbf7ef', '#3a86e0', '#fbf7ef', '#f2c94c', '#fbf7ef'][s]);
+  const gores = ['#e8463c', '#fbf7ef', '#3a86e0', '#fbf7ef', '#f2c94c', '#fbf7ef'];
+  for (let y = 42; y <= 59; y++) {
+    for (let x = 11; x <= 29; x++) {
+      const nx = (x + 0.5 - 20) / 8.5, ny = (y + 0.5 - 50.5) / 8.5;
+      if (nx * nx + ny * ny > 1) continue;
+      const lon = Math.asin(Math.max(-1, Math.min(1, nx / Math.sqrt(Math.max(0.0001, 1 - ny * ny)))));
+      b.set(x, y, gores[Math.min(5, Math.floor(((lon + Math.PI / 2) / Math.PI) * 6))]);
     }
   }
-  b.ellipse(20, 51, 2, 2, '#fbf7ef');
-  b.set(16, 47, '#ffffff');
+  b.ellipse(20, 42.6, 2, 1.2, '#fbf7ef');
+  b.rect(15, 45, 2, 2, 'rgba(255,255,255,0.8)');
 };
 
 const bonfire: Painter = (b) => {
-  b.shadow(20, 59, 13, 3, '#252c39', 0.25);
-  b.ellipse(20, 57, 12, 3, '#6d6a66');
-  b.line(9, 58, 31, 52, '#7a4a28', 3);
-  b.line(9, 52, 31, 58, '#5e3820', 3);
+  b.shadow(20, 59, 16, 3, '#252c39', 0.25);
+  for (const [x, y] of [[5, 56], [9, 58], [14, 59], [21, 59], [27, 58], [32, 56], [35, 54], [4, 53]]) b.ellipse(x, y, 2.5, 2, '#7d7873');
+  b.line(5, 58, 35, 49, '#7a4a28', 4);
+  b.line(5, 49, 35, 58, '#5e3820', 4);
+  b.line(12, 59, 28, 46, '#8a5530', 3);
   b.stamp(
     [
-      '.....R.....',
-      '....RR.....',
-      '....RRR..R.',
-      '...RROR.RR.',
-      '..RROORRRR.',
-      '..ROOYORRR.',
-      '.RROYYYOOR.',
-      '.ROOYYYYOR.',
-      'RROYYWYYORR',
-      'ROOYWWWYYOR',
-      'ROYYWWWYYOR',
-      'ROOYYYYYOOR',
-      '.RROOOOORR.',
+      '........R........',
+      '.......RR........',
+      '.......RRR....R..',
+      '......RROR...RR..',
+      '..R...ROOR..RRR..',
+      '..RR.RROOR..ROR..',
+      '..RRRROOYOR.ROR..',
+      '...ROOOYYORRROR..',
+      '..RROOYYYOOROOR..',
+      '.RROOYYYYYOOORR..',
+      '.ROOYYYWYYYOOOR..',
+      'RROOYYWWWYYYOORR.',
+      'ROOYYWWWWWYYYOOR.',
+      'ROOYYWWWWWWYYOORR',
+      'ROYYWWWWWWWYYYOOR',
+      'ROOYYWWWWWYYYYOOR',
+      'RROOYYYYYYYYYOORR',
+      '.RROOOYYYYYOOORR.',
+      '..RRROOOOOOORRR..',
     ],
-    15,
-    38,
+    12,
+    32,
     { R: '#d8432a', O: '#f28a2e', Y: '#f9d04a', W: '#fff2b0' },
   );
+  for (const [x, y] of [[13, 27], [26, 24], [19, 22], [29, 30]]) b.set(x, y, '#ffd36a');
 };
 
+const bonfireGlow: Painter = (b) => {
+  b.ellipse(20, 44, 17, 15, 'rgba(255,170,60,0.16)');
+  b.ellipse(20, 46, 11, 10, 'rgba(255,210,110,0.18)');
+};
 const corn: Painter = (b) => {
   b.shadow(20, 59, 8, 2, '#252c39', 0.22);
   b.rect(15, 38, 10, 20, '#f2c94c');
@@ -190,6 +209,7 @@ const corn: Painter = (b) => {
 };
 
 const PAINTERS: Record<ThemeProp, Painter> = { statue, shield, neontree, hologram, arcade, heart8, parasol, beachball, bonfire, corn };
+const GLOWS: Partial<Record<ThemeProp, Painter>> = { hologram: hologramGlow, bonfire: bonfireGlow };
 
 export function renderThemeProp(kind: ThemeProp): BufSprite | null {
   const paint = Object.hasOwn(PAINTERS, kind) ? PAINTERS[kind] : undefined;
@@ -197,5 +217,6 @@ export function renderThemeProp(kind: ThemeProp): BufSprite | null {
   const b = new PixelBuf(40, 64);
   paint(b);
   b.outline();
+  GLOWS[kind]?.(b);
   return { buf: b, ax: 20, ay: 60 };
 }

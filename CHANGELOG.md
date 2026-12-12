@@ -20,8 +20,10 @@ do meio (0.**3**.0).
 - **Cinco temas novos para o escritório.** Em Configurações › Aparência › Tema do escritório entram Super-heróis,
   Ciberpunk, Retrô 8-bit, Praia e Festa Junina, cada um com tapetes, paredes, enfeites no alto da parede, luzes e
   objetos próprios no lugar das plantas (estátua e escudo, cacto neon e holograma, fliperama e coração 8-bit,
-  guarda-sol e bola de praia, fogueira e milho). O automático continua só com Halloween e Natal, e o prédio no
-  Habblaud World recebe o visual original quando um tema novo está escolhido.
+  guarda-sol e bola de praia, fogueira e milho). No Ciberpunk o piso e as paredes ficam escuros, com grade e neon
+  que brilham; no Retrô o piso vira xadrez e a parede ganha estrela, coração, alienígena, fantasma e espada de 8-bit;
+  na Festa Junina a fogueira é grande e as bandeirinhas cobrem a parede. O automático continua só com Halloween e
+  Natal, e o prédio no Habblaud World recebe o visual original quando um tema novo está escolhido.
 
 - **Personagens prontos no editor do personagem.** O botão "Personagens prontos" abre uma janela com miniaturas de
   Heróis, Vilões e Edgerunners (separados por universo), com busca pelo nome e filtro por grupo. Escolher um troca o

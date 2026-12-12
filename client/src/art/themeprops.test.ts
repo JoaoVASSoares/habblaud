@@ -16,4 +16,13 @@ describe('objetos dos temas extras', () => {
   it('objeto desconhecido não desenha nada', () => {
     expect(renderThemeProp('unicorn' as ThemeProp)).toBeNull();
   });
+  it('holograma tem projeção translúcida, coração centrado no pedestal e fogueira alta', () => {
+    const holo = renderThemeProp('hologram')!.buf;
+    let translucent = 0;
+    for (let i = 3; i < holo.data.length; i += 4) if (holo.data[i] > 0 && holo.data[i] < 255) translucent++;
+    expect(translucent).toBeGreaterThanOrEqual(60);
+    const heart = renderThemeProp('heart8')!.buf.bounds()!;
+    expect(heart.x + heart.w / 2).toBeCloseTo(20, 0);
+    expect(renderThemeProp('bonfire')!.buf.bounds()!.h).toBeGreaterThanOrEqual(30);
+  });
 });
