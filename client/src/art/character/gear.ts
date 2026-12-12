@@ -3,7 +3,7 @@ import { mix, ramp, shade, type Ramp } from '../core/color';
 import type { HeadView } from './hair';
 import { HX, HY, type Arm, type Dc } from './render';
 
-export type GearLayer = 'back' | 'body' | 'front' | 'top';
+export type GearLayer = 'back' | 'torso' | 'body' | 'front' | 'top';
 
 interface GearPainter {
   layer(view: HeadView): GearLayer;
@@ -38,6 +38,7 @@ function tones(g: Gear, fallback: string): Ramp {
 }
 
 const onFace = (): GearLayer => 'front';
+const onTorso = (): GearLayer => 'torso';
 const onTop = (): GearLayer => 'top';
 
 const DOWN_EYES: readonly (readonly [number, number])[] = [[4, 10], [4, 11], [9, 10], [9, 11]];
@@ -240,7 +241,6 @@ function drawBelt(dc: Dc, g: Gear): void {
     put(8, y, buckle);
     return;
   }
-  if (r.view === 'up' && dc.a.gear?.some((other) => other.kind === 'cape')) return;
   for (let x = 8; x <= 15; x++) put(x, y, x === 15 ? t.dk : t.base);
   if (r.view === 'down') {
     put(11, y, buckle);
@@ -277,8 +277,8 @@ const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
   visor: { layer: onFace, draw: drawVisor },
   eyeglow: { layer: onFace, draw: drawEyeglow },
   gem: { layer: onFace, draw: drawGem },
-  emblem: { layer: onFace, draw: drawEmblem },
-  belt: { layer: onFace, draw: drawBelt },
+  emblem: { layer: onTorso, draw: drawEmblem },
+  belt: { layer: onTorso, draw: drawBelt },
   shoulders: { layer: onTop, draw: drawShoulders },
 };
 

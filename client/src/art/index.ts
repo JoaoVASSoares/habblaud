@@ -82,6 +82,10 @@ export function appearanceFromSeed(seed: number, opts: { look?: 'f' | 'm'; sub?:
   return withParts({ ...preset.base, lanyard: opts.sub ? drawn.lanyard : null, gear: preset.gear, look: preset.look }, opts.parts);
 }
 
+export function appearanceFromSeedPlain(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; parts?: AppearanceParts } = {}): Appearance {
+  return appearanceFromSeedPure(seed, opts);
+}
+
 export function poseFrameCount(pose: Pose): number {
   return POSE_FRAMES[pose] ?? 1;
 }
@@ -302,6 +306,7 @@ export const CHARACTER_SHEET = { w: CHAR_W, h: CHAR_H } as const;
 // Garantia em tempo de compilação de que este módulo cumpre o contrato ArtModule.
 const _contract: ArtModule = {
   appearanceFromSeed,
+  appearanceFromSeedPlain,
   characterSprite,
   poseFrameCount,
   poseFrameDuration,

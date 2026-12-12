@@ -3,7 +3,9 @@ import type { Appearance, Dir, Pose } from '../api';
 import { ALL_PRESETS } from '../characters';
 import { registry, setCatalog } from '../characters/registry';
 import type { CharacterPreset, Gear } from '../characters/types';
-import { appearanceFromSeed } from '../index';
+import { appearanceFromSeed, appearanceFromSeedPlain } from '../index';
+import { ramp } from '../core/color';
+import { vi } from 'vitest';
 import { appearanceKey } from './appearance';
 import { EMBLEM_VARIANTS } from './gear';
 import { CHAR_H, CHAR_W, POSE_FRAMES, renderCharacter } from './render';
@@ -147,5 +149,52 @@ describe('peças de personagem (gear)', () => {
     const a = appearanceFromSeed(902, { sub: true });
     expect(a.gear).toBeUndefined();
     expect(a.lanyard).not.toBeNull();
+  });
+
+  it('GEAR-09: cinto e emblema não cobrem as mãos de frente (type, sleep)', () => {
+    const sk = ramp(BASE.skin, 0.07);
+    const skin = new Set([sk.base, sk.lt, sk.dk, sk.hi, sk.dd].map((c) => c.toLowerCase()));
+    const hex = (d: Uint8ClampedArray, i: number) => `#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    const chest: Appearance = { ...BASE, gear: [{ kind: 'belt', c1: '#c8a040' }, { kind: 'emblem', c1: '#f0d060', variant: 'circle' }] };
+    for (const pose of ['type', 'sleep'] as const) {
+      for (let frame = 0; frame < POSE_FRAMES[pose]; frame++) {
+        const plain = pixels(BASE, 'down', pose, frame);
+        const geared = pixels(chest, 'down', pose, frame);
+        let hands = 0;
+        for (let y = 18; y < 28; y++) {
+          for (let x = 0; x < CHAR_W; x++) {
+            const i = (y * CHAR_W + x) * 4;
+            if (plain[i + 3] === 0 || !skin.has(hex(plain, i))) continue;
+            hands++;
+            expect(hex(geared, i), `${pose}/${frame} (${x},${y})`).toBe(hex(plain, i));
+          }
+        }
+        expect(hands).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('GEAR-10: sorteio puro não consulta nem grava o registro de personagens', () => {
+    const preset = testPreset('teste-puro', KIT);
+    setCatalog([preset]);
+    registry.setOverride(901, preset.id);
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem });
+    const resolve = vi.spyOn(registry, 'resolvePreset');
+    try {
+      const a = appearanceFromSeedPlain(901, { look: 'm' });
+      expect(a.gear).toBeUndefined();
+      expect(a.look).toBe('m');
+      registry.setMode('heroes');
+      setItem.mockClear();
+      appearanceFromSeedPlain(77001);
+      appearanceFromSeedPlain(77002, { sub: true });
+      expect(resolve).not.toHaveBeenCalled();
+      expect(setItem).not.toHaveBeenCalled();
+    } finally {
+      resolve.mockRestore();
+      registry.setMode('normal');
+      vi.unstubAllGlobals();
+    }
   });
 });

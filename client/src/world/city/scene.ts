@@ -273,7 +273,7 @@ export class CityRenderer {
     let e = this.appearances.get(id);
     if (!e || e.key !== key) {
       if (this.appearances.size > 500) this.appearances.clear();
-      e = { key, a: this.art.appearanceFromSeed(hash32(id), { look, parts }) };
+      e = { key, a: this.art.appearanceFromSeedPlain(hash32(id), { look, parts }) };
       this.appearances.set(id, e);
     }
     return e.a;

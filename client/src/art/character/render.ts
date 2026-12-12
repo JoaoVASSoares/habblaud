@@ -1556,6 +1556,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     // que vai à boca some atrás dela). De frente: cabeça, balde, braço que abraça e a mão por cima.
     drawLegs(dc);
     drawTorso(dc);
+    drawGear(dc, 'torso');
     if (view === 'up') {
       if (ip) drawItem(dc, ip[0], ip[1]);
       drawArm(dc, r.armA, sr, sleeve);
@@ -1571,6 +1572,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawArm(dc, r.armA, sr, sleeve, 0.08);
     drawLegs(dc);
     drawTorso(dc);
+    drawGear(dc, 'torso');
     drawHead(dc);
     drawFacialHair(dc);
     drawHair(dc, 'front');
@@ -1583,6 +1585,7 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
     drawLegs(dc);
     const armsBehindHead = r.view === 'up' && (req.pose === 'type' || req.pose === 'use' || req.pose === 'drink');
     drawTorso(dc);
+    drawGear(dc, 'torso');
     if (armsBehindHead) {
       drawArm(dc, r.armA, sr, sleeve);
       drawArm(dc, r.armB, sr, sleeve);
