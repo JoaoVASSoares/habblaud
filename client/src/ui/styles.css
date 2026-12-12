@@ -9070,7 +9070,10 @@ html.is-replay #world {
 
 .ui-charpick__thumb {
   image-rendering: pixelated;
-  min-height: 96px;
+  width: 68px;
+  height: 96px;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .ui-charpick__empty {
