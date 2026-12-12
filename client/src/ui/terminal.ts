@@ -53,6 +53,7 @@ import {
   updateTaskItem,
 } from './widgets';
 import { intlLocale, tr } from '../../../shared/i18n';
+import { openImageViewer } from './image-viewer';
 
 /** Máximo de itens no DOM: os mais antigos saem primeiro. */
 export const TERMINAL_DOM_LIMIT = 1500;
@@ -528,6 +529,15 @@ function mediaItem(path: string, strip: HTMLElement): HTMLElement {
   }
   const img = h('img', { attrs: { src: url, alt: name } });
   const link = h('a', { class: 'ui-term__image', title: name, attrs: { href: url, target: '_blank', rel: 'noopener' } }, img);
+  link.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const links = [...strip.querySelectorAll<HTMLAnchorElement>('a.ui-term__image')];
+    openImageViewer(
+      links.map((a) => ({ url: a.href, name: a.title })),
+      links.indexOf(link as HTMLAnchorElement),
+    );
+  });
   img.addEventListener('error', () => {
     link.remove();
     if (!strip.childElementCount) strip.remove();

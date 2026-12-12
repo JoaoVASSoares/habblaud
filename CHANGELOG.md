@@ -17,6 +17,10 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Imagens do terminal abrem em carrossel.** Tocar numa imagem no terminal bonito abre um visualizador em tela
+  cheia, como na galeria do celular, em vez de uma nova aba. As imagens da mesma mensagem passam em sequência por
+  botões, setas do teclado ou deslizando o dedo. Ctrl+clique ainda abre em outra aba.
+
 - **Artefatos publicados no painel do agente.** A seção "Artefatos" lista as páginas que o agente publicou no
   claude.ai nessa sessão (título, privado ou compartilhado, há quanto tempo), com link para abrir e botão de copiar.
 

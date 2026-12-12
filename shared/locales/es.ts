@@ -2647,6 +2647,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Abrir": "Abrir",
   "Anterior": "Anterior",
   "Próximo": "Siguiente",
+  "Imagem": "Imagen",
   "Anexo": "Adjunto",
   "não deu para carregar": "no se pudo cargar",
   "Entregas: {0} novas": "Entregas: {0} nuevas",
