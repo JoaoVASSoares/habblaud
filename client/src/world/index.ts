@@ -16,6 +16,7 @@ import { rebaseSnapshot } from './playback';
 import { onlyProject } from '../../../shared/projects';
 import { Overlay } from './render/overlay';
 import { Renderer } from './render/renderer';
+import { registry } from '../art/characters/registry';
 import { Sim, type VisitLight } from './sim/sim';
 import { NO_INTENT, VISITOR_ID, visitorInfo, type VisitorIntent } from './sim/visitor';
 import { SoundCues } from './sound-cues';
@@ -290,6 +291,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const full = store.snapshot;
     if (!full) return;
     const snap = project ? onlyProject(full, project) : full;
+    registry.setActiveSeeds(full.agents.map((a) => a.seed));
     try {
       // No timelapse, os horários do snapshot vão para o relógio do mundo (world/playback.ts).
       if (playback) sim.applySnapshot(rebaseSnapshot(snap, worldNow - snap.serverTime), worldNow);
@@ -520,6 +522,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     },
     social: (id) => sim.social.info(id),
     setDismissed: (ids) => sim.setDismissed(ids),
+    refreshLooks: () => {
+      sim.refreshAppearances();
+      wake();
+    },
     onRoomContextMenu: (cb) => {
       roomMenuCbs.add(cb);
       return () => void roomMenuCbs.delete(cb);

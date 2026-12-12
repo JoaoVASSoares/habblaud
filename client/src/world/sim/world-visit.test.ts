@@ -39,7 +39,7 @@ const appearance: Appearance = {
   look: 'm',
 };
 
-const art = { appearanceFromSeed: () => appearance, roomTheme: () => theme } as unknown as ArtModule;
+const art = { appearanceFromSeed: () => appearance, appearanceFromSeedPlain: () => appearance, roomTheme: () => theme } as unknown as ArtModule;
 
 const T0 = 1_790_000_000_000;
 const OPTS = { version: 't' };

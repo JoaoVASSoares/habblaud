@@ -4002,4 +4002,10 @@ export const ES: Readonly<Record<string, string>> = {
   "Chave do hook do Codex com modo 0640: o usuário do container (uid {0}) é outro e a lê pelo grupo {1}.": "Clave del hook de Codex con modo 0640: el usuario del contenedor (uid {0}) es otro y la lee por el grupo {1}.",
   "  Codex {0} ({1}): {2}{3}": "  Codex {0} ({1}): {2}{3}",
 
+  "Personagens": "Personajes",
+  "Heróis": "Héroes",
+  "Vilões": "Villanos",
+  "Heróis e vilões": "Héroes y villanos",
+  "Edgerunners": "Edgerunners",
+  "Normal: visual sorteado como sempre. Os outros modos transformam cada agente num personagem pronto, sem repetir enquanto houver personagem livre. No editor do personagem dá para escolher à mão.": "Normal: aspecto sorteado como siempre. Los otros modos convierten a cada agente en un personaje ya hecho, sin repetir mientras haya personaje libre. En el editor del personaje se puede elegir a mano.",
 };

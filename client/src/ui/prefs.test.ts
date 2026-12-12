@@ -85,6 +85,13 @@ describe('preferências', () => {
     expect(sanitizePrefs({ dayNight: true }).daylight).toBe('auto');
     expect(sanitizePrefs({ dayNight: false, daylight: 'night' }).daylight).toBe('night');
   });
+  it('personagens: valida o modo e cai em normal', () => {
+    expect(DEFAULT_PREFS.characters).toBe('normal');
+    expect(sanitizePrefs({ characters: 'heroes' }).characters).toBe('heroes');
+    expect(sanitizePrefs({ characters: 'xyz' }).characters).toBe('normal');
+    expect(sanitizePrefs({ characters: 42 }).characters).toBe('normal');
+    expect(sanitizePrefs({}).characters).toBe('normal');
+  });
   it('temas: preserva preferências antigas e recupera valores inválidos', () => {
     expect(sanitizePrefs({ daylight: 'night' })).toMatchObject({ theme: 'auto', daylight: 'night' });
     expect(sanitizePrefs({ theme: 'invalid' }).theme).toBe('auto');

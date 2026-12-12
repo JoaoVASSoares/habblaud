@@ -16,6 +16,7 @@ let mode: CharacterMode = 'normal';
 const overrides = new Map<number, string>();
 const assigned = new Map<number, string>();
 const listeners = new Set<() => void>();
+let activeSeeds: ReadonlySet<number> | null = null;
 
 export function setCatalog(list: readonly CharacterPreset[]): void {
   catalog = list;
@@ -44,6 +45,7 @@ function readEntries(value: unknown, into: Map<number, string>): void {
 }
 
 function load(): void {
+  activeSeeds = null;
   mode = 'normal';
   overrides.clear();
   assigned.clear();
@@ -85,7 +87,10 @@ function notify(): void {
 
 function draw(seed: number, candidates: readonly CharacterPreset[]): CharacterPreset | undefined {
   const usage = new Map<string, number>();
-  for (const id of assigned.values()) usage.set(id, (usage.get(id) ?? 0) + 1);
+  for (const [assignedSeed, id] of assigned) {
+    if (activeSeeds && !activeSeeds.has(assignedSeed)) continue;
+    usage.set(id, (usage.get(id) ?? 0) + 1);
+  }
   const ranked = candidates
     .map((preset, index) => ({ preset, rank: hash32(String((seed ^ index) >>> 0)) }))
     .sort((a, b) => a.rank - b.rank);
@@ -155,6 +160,10 @@ function onChange(listener: () => void): () => void {
   };
 }
 
+function setActiveSeeds(seeds: Iterable<number>): void {
+  activeSeeds = new Set(seeds);
+}
+
 function reload(): void {
   load();
 }
@@ -169,5 +178,6 @@ export const registry = {
   resolvePreset,
   presetSignature,
   onChange,
+  setActiveSeeds,
   reload,
 };

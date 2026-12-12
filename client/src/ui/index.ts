@@ -29,6 +29,7 @@ import { QuotaToaster } from './quota-watch';
 import { ConnectionBanner, EmptyState, Splash } from './overlays';
 import { focusPermission, nextPermissionAgent } from './permission';
 import { activeDismissals, expandDismissed } from './dismiss';
+import { registry } from '../art/characters/registry';
 import { loadPrefs, safeLocalStorage, savePrefs, worldOptionsFrom, type UiPrefs } from './prefs';
 import { SettingsPopover } from './settings';
 import { Sidebar } from './sidebar';
@@ -67,6 +68,7 @@ function isTypingTarget(t: EventTarget | null): boolean {
 export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost): void {
   const storage = safeLocalStorage();
   let prefs: UiPrefs = loadPrefs(storage);
+  registry.setMode(prefs.characters);
   let selection: Selection = world.getSelection();
   let skew = 0;
   const narrowMq = typeof matchMedia === 'function' ? matchMedia(NARROW_QUERY) : null;
@@ -105,6 +107,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     updatePrefs(patch) {
       prefs = { ...prefs, ...patch };
       savePrefs(storage, prefs);
+      registry.setMode(prefs.characters);
       world.setOptions(worldOptionsFrom(prefs));
       invalidate();
     },
@@ -401,6 +404,10 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     invalidate();
   });
   store.on('connection', () => invalidate());
+  registry.onChange(() => {
+    world.refreshLooks?.();
+    invalidate();
+  });
   onAccessChange(() => invalidate());
   world.onSelect((sel) => {
     const prev = selection;

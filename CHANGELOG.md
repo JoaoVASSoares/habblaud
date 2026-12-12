@@ -17,6 +17,10 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
+  (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
+  personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.
+
 - **Imagens do terminal abrem em carrossel.** Tocar numa imagem no terminal bonito abre um visualizador em um
   cartão sobre o chat, como na galeria do celular, em vez de uma nova aba. As imagens da mesma mensagem passam em sequência por
   botões, setas do teclado ou deslizando o dedo. Ctrl+clique ainda abre em outra aba. O visualizador é um cartão

@@ -5,6 +5,7 @@ import type { Dismissal } from './dismiss';
 import { MAX_ROOM_IDS } from './roomfold';
 import type { CoreLayout, DaylightMode, WorldOptions } from '../world/api';
 import { DEFAULT_WORLD_OPTIONS } from '../world/api';
+import { CHARACTER_MODES, type CharacterMode } from '../art/characters/types';
 
 export const PREFS_KEY = 'habblaud:prefs';
 
@@ -15,6 +16,8 @@ export interface UiPrefs {
   /** Ciclo dia/noite: automático (hora local), sempre dia ou sempre noite. */
   daylight: DaylightMode;
   theme: NonNullable<WorldOptions['theme']>;
+  /** Personagens prontos no lugar do visual sorteado (normal = sorteado como sempre). */
+  characters: CharacterMode;
   /** Salas comuns: completas ou compactas (vale ao recarregar a página). */
   coreLayout: CoreLayout;
   /** Economia de energia: escritório desenhado em densidade 1 (desligada por padrão). */
@@ -49,6 +52,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   liveliness: DEFAULT_WORLD_OPTIONS.liveliness,
   daylight: 'auto',
   theme: 'auto',
+  characters: 'normal',
   coreLayout: 'full',
   powerSave: false,
   sound: false,
@@ -82,6 +86,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     // preferências antigas: o interruptor "dia e noite" desligado vira "sempre dia"
     daylight: oneOf(o.daylight, ['auto', 'day', 'night'] as const, o.dayNight === false ? 'day' : d.daylight),
     theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween'] as const, d.theme),
+    characters: oneOf(o.characters, CHARACTER_MODES, d.characters),
     coreLayout: oneOf(o.coreLayout, ['full', 'compact'] as const, d.coreLayout),
     powerSave: bool(o.powerSave, d.powerSave),
     sound: bool(o.sound, d.sound),

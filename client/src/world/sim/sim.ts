@@ -284,6 +284,17 @@ export class Sim {
     if (this.visit) this.applyVisitLight(now, first);
   }
 
+  /** Refaz a aparência de quem já está no escritório (o registro de personagens mudou). */
+  refreshAppearances(): void {
+    for (const ch of this.chars.values()) {
+      try {
+        ch.appearance = this.art.appearanceFromSeed(ch.info.seed, { look: ch.info.look, sub: ch.info.kind === 'sub', parts: ch.info.parts });
+      } catch {
+        continue;
+      }
+    }
+  }
+
   /** Reaplica o último snapshot (depuração). */
   reapply(now: number): void {
     if (this.lastSnapshot) this.applySnapshot(this.lastSnapshot, now);
@@ -1788,7 +1799,7 @@ export class Sim {
     if (!info) return null;
     let appearance;
     try {
-      appearance = { ...this.art.appearanceFromSeed(info.seed, { look: info.look, sub: false, parts: info.parts }), lanyard: VISITOR_LANYARD };
+      appearance = { ...this.art.appearanceFromSeedPlain(info.seed, { look: info.look, sub: false, parts: info.parts }), lanyard: VISITOR_LANYARD };
     } catch {
       return null;
     }

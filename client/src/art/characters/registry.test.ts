@@ -74,6 +74,23 @@ describe('registry de personagens', () => {
     expect(fifth?.id).not.toBe(fourth?.id);
   });
 
+  it('CHAR-03b: só conta como usado quem ainda está ativo', () => {
+    registry.setMode('heroes');
+    for (const seed of [11, 22, 33]) registry.resolvePreset(seed);
+    registry.setActiveSeeds([44, 55, 66]);
+    const picks = [44, 55, 66].map((seed) => registry.resolvePreset(seed)?.id);
+    expect(new Set(picks).size).toBe(3);
+  });
+
+  it('CHAR-03c: setActiveSeeds não mexe nas atribuições nem nas escolhas manuais', () => {
+    registry.setMode('heroes');
+    const first = registry.resolvePreset(11)?.id;
+    registry.setOverride(99, 'delta');
+    registry.setActiveSeeds([]);
+    expect(registry.resolvePreset(11)?.id).toBe(first);
+    expect(registry.resolvePreset(99)?.id).toBe('delta');
+  });
+
   it('CHAR-04: mesmo seed devolve o mesmo preset depois de reload', () => {
     registry.setMode('heroes');
     const before = [11, 22, 33].map((seed) => registry.resolvePreset(seed)?.id);

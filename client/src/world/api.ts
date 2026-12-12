@@ -94,6 +94,8 @@ export interface WorldApi {
    * que esta página desenha: a sessão continua aberta e o servidor continua contando com ela.
    */
   setDismissed?(agentIds: readonly string[]): void;
+  /** (Opcional, aditivo) Refaz a aparência dos personagens em cena (o registro de personagens prontos mudou). */
+  refreshLooks?(): void;
   /** (Opcional, aditivo) Botão direito numa sala do escritório: id da sala e o ponto do clique (px da janela). */
   onRoomContextMenu?(cb: (roomId: string, at: { x: number; y: number }) => void): () => void;
   /** (Opcional, aditivo) Acontecimentos sociais (partidas e apostas) para o feed. */
