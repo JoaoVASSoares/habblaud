@@ -17,6 +17,12 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Cinco temas novos para o escritório.** Em Configurações › Aparência › Tema do escritório entram Super-heróis,
+  Ciberpunk, Retrô 8-bit, Praia e Festa Junina, cada um com tapetes, paredes, enfeites no alto da parede, luzes e
+  objetos próprios no lugar das plantas (estátua e escudo, cacto neon e holograma, fliperama e coração 8-bit,
+  guarda-sol e bola de praia, fogueira e milho). O automático continua só com Halloween e Natal, e o prédio no
+  Habblaud World recebe o visual original quando um tema novo está escolhido.
+
 - **Personagens prontos no editor do personagem.** O botão "Personagens prontos" abre uma janela com miniaturas de
   Heróis, Vilões e Edgerunners (separados por universo), com busca pelo nome e filtro por grupo. Escolher um troca o
   personagem daquele agente, e as peças editadas à mão continuam valendo por cima. "Voltar ao sorteado" desfaz a

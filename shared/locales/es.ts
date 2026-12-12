@@ -4015,4 +4015,9 @@ export const ES: Readonly<Record<string, string>> = {
   "Filtrar por grupo": "Filtrar por grupo",
   "Nenhum personagem com esse nome.": "Ningún personaje con ese nombre.",
   "Ainda não há personagens prontos.": "Aún no hay personajes listos.",
+  "Super-heróis": "Superhéroes",
+  "Ciberpunk": "Ciberpunk",
+  "Retrô 8-bit": "Retro 8 bits",
+  "Praia": "Playa",
+  "Festa Junina": "Fiesta Junina",
 };

@@ -3148,6 +3148,11 @@
   border: 1px solid var(--ui-line);
 }
 
+.ui-seg--grid3 {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .ui-seg__opt {
   height: 26px;
   border-radius: 6px;

@@ -11,6 +11,7 @@ import { SoundSettingsGroup } from './settings-sound';
 import type { SoundControl } from './sound';
 import { AboutGroup } from './version';
 import type { WorldThemeLink } from './world/world-dialog';
+import { worldThemeChoiceOf } from '../world/api';
 import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '../../../shared/i18n';
 
 type LanguageChoice = 'auto' | Locale;
@@ -52,8 +53,8 @@ export function switchRow(label: string, hintText: string, onToggle: () => void)
   return { row, btn, hint };
 }
 
-export function segmented<T extends string>(label: string, options: readonly [T, string][], onPick: (v: T) => void): { row: HTMLElement; set(v: T): void } {
-  const group = h('div', { class: 'ui-seg', role: 'radiogroup', attrs: { 'aria-label': label } });
+export function segmented<T extends string>(label: string, options: readonly [T, string][], onPick: (v: T) => void, variant?: string): { row: HTMLElement; set(v: T): void } {
+  const group = h('div', { class: variant ? `ui-seg ${variant}` : 'ui-seg', role: 'radiogroup', attrs: { 'aria-label': label } });
   const buttons = options.map(([value, text]) => {
     const b = h('button', { class: 'ui-seg__opt', type: 'button', role: 'radio', text, attrs: { 'aria-checked': 'false' } });
     b.addEventListener('click', () => onPick(value));
@@ -147,12 +148,23 @@ export class SettingsPopover implements UiComponent {
     this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
-      [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')]],
+      [
+        ['auto', tr('Automático')],
+        ['none', tr('Nenhum')],
+        ['christmas', tr('Natal')],
+        ['halloween', tr('Halloween')],
+        ['heroes', tr('Super-heróis')],
+        ['cyber', tr('Ciberpunk')],
+        ['retro', tr('Retrô 8-bit')],
+        ['beach', tr('Praia')],
+        ['junina', tr('Festa Junina')],
+      ],
       (v) => {
         ctx.updatePrefs({ theme: v });
         // Com o World ligado e a conta aprovada, o tema também vai para o prédio (clicar de novo reenvia).
-        void this.world.onThemePicked(v);
+        void this.world.onThemePicked(worldThemeChoiceOf(v));
       },
+      'ui-seg--grid3',
     );
     this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
     this.characters = segmented<UiPrefs['characters']>(
@@ -166,6 +178,7 @@ export class SettingsPopover implements UiComponent {
         ['all', tr('Todos')],
       ],
       (v) => ctx.updatePrefs({ characters: v }),
+      'ui-seg--grid3',
     );
     this.characters.row.append(
       h('span', {

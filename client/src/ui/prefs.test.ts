@@ -95,7 +95,9 @@ describe('preferências', () => {
   it('temas: preserva preferências antigas e recupera valores inválidos', () => {
     expect(sanitizePrefs({ daylight: 'night' })).toMatchObject({ theme: 'auto', daylight: 'night' });
     expect(sanitizePrefs({ theme: 'invalid' }).theme).toBe('auto');
-    for (const theme of ['christmas', 'halloween', 'none', 'auto'] as const) {
+    expect(sanitizePrefs({ theme: 'junina' }).theme).toBe('junina');
+    expect(sanitizePrefs({ theme: 'vaporwave' }).theme).toBe('auto');
+    for (const theme of ['christmas', 'halloween', 'none', 'auto', 'heroes', 'cyber', 'retro', 'beach', 'junina'] as const) {
       const st = memoryStorage();
       savePrefs(st, { ...DEFAULT_PREFS, theme });
       expect(loadPrefs(st).theme).toBe(theme);

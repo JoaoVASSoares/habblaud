@@ -17,7 +17,7 @@ export interface WorldOptions {
   dayNight: boolean;
   /** (Opcional, aditivo) Ciclo dia/noite: automático, sempre dia ou sempre noite. Vale sobre `dayNight`. */
   daylight?: DaylightMode;
-  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal ou Halloween. */
+  /** Tema visual: automático (segue o calendário; ver seasonalThemeFor), nenhum, Natal, Halloween ou um dos temas extras. */
   theme?: OfficeTheme;
   /**
    * (Opcional, aditivo) Economia de energia: o cenário é desenhado em densidade 1 e ampliado; nomes e balões continuam
@@ -29,9 +29,23 @@ export interface WorldOptions {
 /** Núcleo do prédio: completo (recepção, banheiros, copa e lounge) ou compacto (recepção e um lounge com copa). */
 export type CoreLayout = 'full' | 'compact';
 
-/** Tema que o renderer desenha: o escritório original ('none') ou um dos sazonais. */
-export type SeasonalTheme = 'none' | 'christmas' | 'halloween';
+/** Tema que o renderer desenha: o escritório original ('none'), um dos sazonais ou um dos extras (só no escritório local). */
+export type SeasonalTheme = 'none' | 'christmas' | 'halloween' | ExtraTheme;
+export type ExtraTheme = 'heroes' | 'cyber' | 'retro' | 'beach' | 'junina';
 export type OfficeTheme = 'auto' | SeasonalTheme;
+export const OFFICE_THEMES: readonly OfficeTheme[] = ['auto', 'none', 'christmas', 'halloween', 'heroes', 'cyber', 'retro', 'beach', 'junina'];
+
+/** Tema que o Habblaud World conhece: os extras viram o escritório original. */
+export type WorldSeasonalTheme = 'none' | 'christmas' | 'halloween';
+
+export function worldThemeOf(theme: SeasonalTheme): WorldSeasonalTheme {
+  return theme === 'christmas' || theme === 'halloween' ? theme : 'none';
+}
+
+/** Escolha de tema como o World a guarda ('auto' continua automático). */
+export function worldThemeChoiceOf(theme: OfficeTheme): 'auto' | WorldSeasonalTheme {
+  return theme === 'auto' ? 'auto' : worldThemeOf(theme);
+}
 
 /**
  * Tema desenhado numa data (hora local). No automático: Halloween de 1º a 31 de outubro, Natal de 1º de novembro a

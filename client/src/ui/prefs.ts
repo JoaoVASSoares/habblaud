@@ -4,7 +4,7 @@ import { DEFAULT_SOUND_SETTINGS, sanitizeSoundSettings, type SoundSettings } fro
 import type { Dismissal } from './dismiss';
 import { MAX_ROOM_IDS } from './roomfold';
 import type { CoreLayout, DaylightMode, WorldOptions } from '../world/api';
-import { DEFAULT_WORLD_OPTIONS } from '../world/api';
+import { DEFAULT_WORLD_OPTIONS, OFFICE_THEMES } from '../world/api';
 import { CHARACTER_MODES, type CharacterMode } from '../art/characters/types';
 
 export const PREFS_KEY = 'habblaud:prefs';
@@ -85,7 +85,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     liveliness: oneOf(o.liveliness, ['calm', 'normal', 'lively'] as const, d.liveliness),
     // preferências antigas: o interruptor "dia e noite" desligado vira "sempre dia"
     daylight: oneOf(o.daylight, ['auto', 'day', 'night'] as const, o.dayNight === false ? 'day' : d.daylight),
-    theme: oneOf(o.theme, ['auto', 'none', 'christmas', 'halloween'] as const, d.theme),
+    theme: oneOf(o.theme, OFFICE_THEMES, d.theme),
     characters: oneOf(o.characters, CHARACTER_MODES, d.characters),
     coreLayout: oneOf(o.coreLayout, ['full', 'compact'] as const, d.coreLayout),
     powerSave: bool(o.powerSave, d.powerSave),

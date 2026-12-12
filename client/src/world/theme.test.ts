@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seasonalThemeFor } from './api';
+import { seasonalThemeFor, worldThemeChoiceOf, worldThemeOf } from './api';
 
 describe('tema do escritório', () => {
   const at = (month: number, day: number, hour = 12) => new Date(2026, month - 1, day, hour);
@@ -23,5 +23,22 @@ describe('tema do escritório', () => {
       expect(seasonalThemeFor('christmas', date)).toBe('christmas');
       expect(seasonalThemeFor('halloween', date)).toBe('halloween');
     }
+  });
+
+  it('temas extras: escolha fixa vale sempre e o automático continua só Natal e Halloween', () => {
+    for (const theme of ['heroes', 'cyber', 'retro', 'beach', 'junina'] as const) expect(seasonalThemeFor(theme, at(10, 13))).toBe(theme);
+    expect(seasonalThemeFor('cyber', new Date())).toBe('cyber');
+    expect(seasonalThemeFor('auto', at(10, 13))).toBe('halloween');
+  });
+
+  it('o World só recebe os temas que conhece', () => {
+    expect(worldThemeOf('beach')).toBe('none');
+    expect(worldThemeOf('heroes')).toBe('none');
+    expect(worldThemeOf('christmas')).toBe('christmas');
+    expect(worldThemeOf('halloween')).toBe('halloween');
+    expect(worldThemeOf('none')).toBe('none');
+    expect(worldThemeChoiceOf('auto')).toBe('auto');
+    expect(worldThemeChoiceOf('junina')).toBe('none');
+    expect(worldThemeChoiceOf('christmas')).toBe('christmas');
   });
 });

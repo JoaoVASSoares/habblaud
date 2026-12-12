@@ -69,6 +69,7 @@ import {
   type WorldUiEvent,
 } from './world-model';
 import { extLink, WORLD_PRIVACY_URL, WORLD_TERMS_URL } from './links';
+import { worldThemeChoiceOf } from '../../world/api';
 
 export { extLink, WORLD_PRIVACY_URL, WORLD_TERMS_URL } from './links';
 
@@ -369,8 +370,9 @@ export class WorldSettingsGroup {
   private syncTheme(st: WorldStatus, askedAt: number): void {
     if (!this.themeLinked || st.state !== 'approved' || this.themeInflight > 0 || askedAt < this.themePickedAt) return;
     const pref = this.ctx.prefs.theme;
-    if (st.theme && st.theme !== pref) this.ctx.updatePrefs({ theme: st.theme });
-    else if (!st.theme && pref !== 'auto') void this.onThemePicked(pref);
+    const sent = worldThemeChoiceOf(pref);
+    if (st.theme && st.theme !== sent) this.ctx.updatePrefs({ theme: st.theme });
+    else if (!st.theme && pref !== 'auto') void this.onThemePicked(sent);
   }
 
   /** Volta ao topo do corpo rolável da janela (a cada tela nova, o começo dela é o que importa). */
