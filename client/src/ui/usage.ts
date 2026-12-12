@@ -330,9 +330,13 @@ export class UsageCards {
       others,
       gap: px(barStyle.columnGap),
       cardGap: px(getComputedStyle(this.el).columnGap),
-      cards: [...this.el.children].map((c) => px(getComputedStyle(c).minWidth)),
+      cards: [...this.el.children]
+        .filter((c) => this.list.get((c as HTMLElement).dataset.key ?? '') === c)
+        .map((c) => px(getComputedStyle(c).minWidth)),
     });
+    const changed = this.ctx.root.classList.contains('has-usage-row') === fits;
     this.ctx.root.classList.toggle('has-usage-row', !fits);
+    if (changed) window.dispatchEvent(new Event('resize'));
   }
 
   private createCard(): HTMLElement {

@@ -12,6 +12,8 @@ do meio (0.**3**.0).
 
 ### Corrigido
 
+- **Cartões de uso voltam para a barra de cima** quando contas saem (ao desligar a demonstração, por exemplo), e o
+  painel de detalhes solto não fica mais com o botão de fechar escondido atrás da barra.
 - **Perguntas do agente não saem mais cortadas.** O texto da pergunta e a descrição das opções aparecem inteiros
   (antes cortavam em 300 e 200 caracteres), sem precisar voltar ao terminal para ler.
 
