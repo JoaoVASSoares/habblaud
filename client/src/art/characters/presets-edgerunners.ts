@@ -26,7 +26,7 @@ export const EDGERUNNERS: readonly CharacterPreset[] = [
     group: 'edgerunner',
     universe: UNIVERSE,
     look: 'f',
-    base: { skin: '#f0d8c8', hair: '#e8ecf5', hairStyle: 'bob', eyes: '#7a8fb0', top: '#1c1c26', topAccent: MAGENTA, topStyle: 'jacket', bottom: '#1c1c26', bottomStyle: 'shorts', shoes: BLACK },
+    base: { skin: '#f0d8c8', hair: '#e8ecf5', hairStyle: 'side_part', eyes: MAGENTA, top: '#1c1c26', topAccent: MAGENTA, topStyle: 'jacket', bottom: '#1c1c26', bottomStyle: 'shorts', shoes: BLACK },
     gear: [{ kind: 'headband', c1: MAGENTA }, { kind: 'belt', c1: MAGENTA, c2: '#1c1c26' }],
   }),
   makePreset({
@@ -52,7 +52,7 @@ export const EDGERUNNERS: readonly CharacterPreset[] = [
     group: 'edgerunner',
     universe: UNIVERSE,
     base: { skin: '#9a6444', hair: BLACK, hairStyle: 'mohawk', eyes: RED, top: '#3a3a48', topAccent: STEEL, bottom: '#2a2f3a', shoes: BLACK },
-    gear: [{ kind: 'cybereye', c1: RED, c2: STEEL, variant: 'half' }, { kind: 'cyberarm', c1: STEEL, c2: RED }],
+    gear: [{ kind: 'cybereye', c1: RED, c2: STEEL, variant: 'l' }, { kind: 'cyberarm', c1: STEEL, c2: RED }],
   }),
   makePreset({
     id: 'kiwi',
@@ -60,7 +60,7 @@ export const EDGERUNNERS: readonly CharacterPreset[] = [
     group: 'edgerunner',
     universe: UNIVERSE,
     look: 'f',
-    base: { skin: '#9a6444', hair: '#e8e8f0', hairStyle: 'short', eyes: AMBER, top: '#2c2c3a', topAccent: AMBER, bottom: '#2c2c3a', shoes: BLACK },
+    base: { skin: '#9a6444', hair: '#e8e8f0', hairStyle: 'spiky', eyes: AMBER, top: '#2c2c3a', topAccent: AMBER, bottom: '#2c2c3a', shoes: BLACK },
     gear: [{ kind: 'visor', c1: '#30303a', c2: AMBER }, { kind: 'emblem', c1: AMBER, variant: 'circle' }],
   }),
   makePreset({
@@ -140,8 +140,8 @@ export const EDGERUNNERS: readonly CharacterPreset[] = [
     name: 'Roman Carax',
     group: 'edgerunner',
     universe: UNIVERSE,
-    base: { skin: '#f0d8c8', hair: BLACK, hairStyle: 'side_part', eyes: '#3b6ea5', top: '#8a1a22', topAccent: '#cfd6e0', topStyle: 'jacket', bottom: '#2a2f3a', shoes: BLACK },
-    gear: [{ kind: 'cape', c1: '#2a2f3a', c2: '#181b22' }, { kind: 'lowermask', c1: '#2b2d3a', variant: 'plain' }],
+    base: { skin: '#f0d8c8', hair: BLACK, hairStyle: 'side_part', eyes: '#3b6ea5', top: '#2a2f3a', topAccent: '#cfd6e0', topStyle: 'jacket', bottom: '#2a2f3a', shoes: BLACK },
+    gear: [],
   }),
   makePreset({
     id: 'talia-yang',

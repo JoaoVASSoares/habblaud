@@ -1,6 +1,6 @@
 import { DC_HEROES } from './presets-dc-heroes';
-import { EDGERUNNERS } from './presets-edgerunners';
 import { DC_VILLAINS } from './presets-dc-villains';
+import { EDGERUNNERS } from './presets-edgerunners';
 import { MARVEL_HEROES } from './presets-marvel-heroes';
 import { MARVEL_VILLAINS } from './presets-marvel-villains';
 import { MODE_GROUPS, type CharacterMode, type CharacterPreset } from './types';

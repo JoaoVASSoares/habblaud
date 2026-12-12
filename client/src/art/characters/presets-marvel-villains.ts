@@ -33,7 +33,7 @@ export const MARVEL_VILLAINS: readonly CharacterPreset[] = [
     universe: 'Marvel',
     base: { skin: '#8a5fb0', hair: '#8a5fb0', hairStyle: 'bald', eyes: '#ffb347', top: '#b8902a', topAccent: '#2c3a7a', bottom: '#2c3a7a', shoes: '#7a5a18' },
     gear: [
-      { kind: 'scar', c1: '#6d4590', c2: '#6d4590' },
+      { kind: 'scar', c1: '#5a3678', variant: 'ridges' },
       { kind: 'shoulders', c1: '#d9b13a', c2: '#f0d060' },
       { kind: 'gauntlet', c1: '#d9b13a', variant: 'stones' },
       { kind: 'belt', c1: '#d9b13a', c2: '#2c3a7a' },
@@ -99,10 +99,11 @@ export const MARVEL_VILLAINS: readonly CharacterPreset[] = [
     name: 'Doutor Destino',
     group: 'villain',
     universe: 'Marvel',
-    base: { skin: STEEL, hair: STEEL, hairStyle: 'bald', eyes: '#2a2f3a', top: GREEN, topAccent: '#9aa4b2', bottom: GREEN, shoes: '#2a2f3a' },
+    base: { skin: STEEL, hair: STEEL, hairStyle: 'bald', eyes: '#ffe36b', top: GREEN, topAccent: '#9aa4b2', bottom: GREEN, shoes: '#2a2f3a' },
     gear: [
       { kind: 'cape', c1: GREEN, c2: '#1b5a30' },
       { kind: 'cowl', c1: STEEL },
+      { kind: 'eyemask', c1: '#2a2f3a' },
       { kind: 'lowermask', c1: STEEL, variant: 'plain' },
       { kind: 'helmet', c1: '#2a7a42', c2: '#9aa4b2', variant: 'dome' },
       { kind: 'shoulders', c1: '#9aa4b2', c2: '#cfd6e0' },

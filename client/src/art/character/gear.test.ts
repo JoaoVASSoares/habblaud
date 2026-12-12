@@ -62,6 +62,9 @@ const ALL_KINDS: readonly Gear[] = [
   { kind: 'gauntlet', c1: '#d9b13a', variant: 'stones' },
   { kind: 'cape', c1: '#2f8f4e', c2: '#1b5a30', variant: 'wings' },
   { kind: 'tail', c1: '#8a8f9c', c2: '#ff3b30' },
+  { kind: 'helmet', c1: '#f4f4f4', variant: 'bigwings' },
+  { kind: 'scar', c1: '#5a3678', variant: 'ridges' },
+  { kind: 'shoulders', c1: '#5ba84a', variant: 'big' },
 ];
 
 const DIRS: readonly Dir[] = ['down', 'up', 'left', 'right'];
@@ -127,6 +130,19 @@ describe('peças de personagem (gear)', () => {
     }
     expect(diffCount(pixels(BASE, 'up'), pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#a03a5a' }] }, 'up'))).toBeGreaterThan(20);
     expect(diffCount(pixels(BASE, 'left'), pixels({ ...BASE, gear: [{ kind: 'cape', c1: '#a03a5a' }] }, 'left'))).toBeGreaterThan(5);
+  });
+
+  it('GEAR-03b: variantes grandes e de detalhe diferem das comuns', () => {
+    const pairs: readonly (readonly [Gear, Gear])[] = [
+      [{ kind: 'helmet', c1: '#f4f4f4', variant: 'wings' }, { kind: 'helmet', c1: '#f4f4f4', variant: 'bigwings' }],
+      [{ kind: 'shoulders', c1: '#5ba84a' }, { kind: 'shoulders', c1: '#5ba84a', variant: 'big' }],
+      [{ kind: 'scar', c1: '#5a3678' }, { kind: 'scar', c1: '#5a3678', variant: 'ridges' }],
+    ];
+    for (const [plain, variant] of pairs) {
+      for (const dir of ['down', 'left'] as const) {
+        expect(diffCount(pixels({ ...BASE, gear: [plain] }, dir), pixels({ ...BASE, gear: [variant] }, dir)), `${variant.kind}/${dir}`).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('GEAR-04: cada variante de emblema desenha algo diferente', () => {

@@ -12,6 +12,11 @@ do meio (0.**3**.0).
 
 ### Corrigido
 
+- **Personagens prontos mais fiéis e legíveis.** Carecas sem faixa cinza na nuca, cabelos claros que não escondem mais o rosto
+  (Aquaman, Supergirl, Tempestade, Lucy, Kiwi), Batman e Batgirl com rosto escuro e queixo à mostra, Demolidor com orelhas
+  em vez de antenas, asas maiores no Capitão América, ombros largos no Hulk, letra R no Robin, olhos do Doutor Destino
+  e sulcos do Thanos visíveis, e Roman Carax de volta ao visual aprovado.
+
 - **Perguntas do agente não saem mais cortadas.** O texto da pergunta e a descrição das opções aparecem inteiros
   (antes cortavam em 300 e 200 caracteres), sem precisar voltar ao terminal para ler.
 
@@ -33,6 +38,7 @@ do meio (0.**3**.0).
 - **Heróis da DC como personagens prontos.** Super-Homem, Batman, Mulher-Maravilha, Flash, Aquaman, Lanterna Verde,
   Robin, Batgirl, Supergirl, Shazam e Ciborgue entram na lista de personagens prontos (grupo Heróis), com capa, máscara,
   emblema e demais peças que acompanham a animação em todas as poses e vistas.
+
 - **Heróis da Marvel como personagens prontos.** Homem-Aranha, Homem de Ferro, Capitão América, Hulk, Visão, Thor,
   Viúva Negra, Gavião Arqueiro, Pantera Negra, Doutor Estranho, Wolverine, Ciclope, Tempestade, Capitã Marvel,
   Homem-Formiga, Feiticeira Escarlate, Demolidor, Deadpool e Senhor das Estrelas, com antenas, garras e novos

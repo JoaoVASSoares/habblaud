@@ -30,7 +30,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     group: 'villain',
     universe: 'DC',
     look: 'f',
-    base: { skin: PALE, hair: '#e8508f', hairStyle: 'buzz', eyes: '#3b6ea5', top: RED, topAccent: '#1a2a5a', bottom: '#1a2a5a', bottomStyle: 'shorts', shoes: BLACK },
+    base: { skin: PALE, hair: '#e8508f', hairStyle: 'pigtails', eyes: '#3b6ea5', top: RED, topAccent: '#1a2a5a', bottom: '#1a2a5a', bottomStyle: 'shorts', shoes: BLACK },
     gear: [
       { kind: 'eyemask', c1: BLACK },
       { kind: 'scar', c1: RED, c2: WHITE, variant: 'smile' },
@@ -58,7 +58,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Pinguim',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#e8d8d0', hairStyle: 'bald', top: BLACK, topAccent: WHITE, topStyle: 'shirt_tie', bottom: BLACK, shoes: BLACK, accessory: 'glasses', accessoryColor: '#cfd6e0' },
+    base: { skin: '#e8d8d0', hair: '#e8d8d0', hairStyle: 'bald', top: BLACK, topAccent: WHITE, topStyle: 'shirt_tie', bottom: BLACK, shoes: BLACK, accessory: 'glasses', accessoryColor: '#cfd6e0' },
     gear: [
       { kind: 'helmet', c1: BLACK, c2: '#6a6f7c', variant: 'tophat' },
       { kind: 'emblem', c1: WHITE, c2: WHITE, variant: 'circle' },
@@ -70,7 +70,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Bane',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#a87a5a', hairStyle: 'bald', eyes: WHITE, top: '#6a4a2a', topAccent: '#2a2f3a', topStyle: 'tshirt', bottom: '#3a3a3a', shoes: '#2a2f3a' },
+    base: { skin: '#a87a5a', hair: '#a87a5a', hairStyle: 'bald', eyes: WHITE, top: '#6a4a2a', topAccent: '#2a2f3a', topStyle: 'tshirt', bottom: '#3a3a3a', shoes: '#2a2f3a' },
     gear: [
       { kind: 'cowl', c1: '#6a4a2a' },
       { kind: 'lowermask', c1: '#5a5a64' },
@@ -110,7 +110,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Lex Luthor',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#f0c8a0', hairStyle: 'bald', top: '#4a2c8a', topAccent: GREEN, bottom: GREEN, shoes: BLACK },
+    base: { skin: '#f0c8a0', hair: '#f0c8a0', hairStyle: 'bald', top: '#4a2c8a', topAccent: GREEN, bottom: GREEN, shoes: BLACK },
     gear: [
       { kind: 'shoulders', c1: GREEN, c2: '#3aa655' },
       { kind: 'emblem', c1: '#3aa655', c2: GREEN, variant: 'hourglass' },
@@ -123,7 +123,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Darkseid',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#8a8f9c', hairStyle: 'bald', eyes: '#ff2d2d', top: '#3a3f55', topAccent: '#cfd6e0', bottom: '#2f4a8a', shoes: '#4a4f5c' },
+    base: { skin: '#8a8f9c', hair: '#8a8f9c', hairStyle: 'bald', eyes: '#ff2d2d', top: '#3a3f55', topAccent: '#cfd6e0', bottom: '#2f4a8a', shoes: '#4a4f5c' },
     gear: [
       { kind: 'cape', c1: '#2f4a8a', c2: '#1b2a52' },
       { kind: 'eyeglow', c1: '#ff2d2d' },
@@ -137,7 +137,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Sinestro',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#c1272d', hair: BLACK, hairStyle: 'bald', eyes: '#ffe36b', top: GOLD, topAccent: BLACK, bottom: GOLD, shoes: BLACK, facialHair: 'mustache' },
+    base: { skin: '#c1272d', hair: '#c1272d', hairStyle: 'bald', eyes: '#ffe36b', top: GOLD, topAccent: BLACK, bottom: GOLD, shoes: BLACK, facialHair: 'mustache' },
     gear: [
       { kind: 'eyeglow', c1: '#ffe36b' },
       { kind: 'emblem', c1: BLACK, c2: GOLD, variant: 'circle' },
@@ -151,7 +151,7 @@ export const DC_VILLAINS: readonly CharacterPreset[] = [
     name: 'Exterminador',
     group: 'villain',
     universe: 'DC',
-    base: { skin: '#e87a1e', hairStyle: 'bald', eyes: WHITE, top: '#e87a1e', topAccent: BLACK, bottom: '#2a2f3a', shoes: BLACK },
+    base: { skin: '#e87a1e', hair: '#e87a1e', hairStyle: 'bald', eyes: WHITE, top: '#e87a1e', topAccent: BLACK, bottom: '#2a2f3a', shoes: BLACK },
     gear: [
       { kind: 'cowl', c1: '#e87a1e' },
       { kind: 'eyemask', c1: BLACK },

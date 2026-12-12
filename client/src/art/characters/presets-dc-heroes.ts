@@ -29,10 +29,11 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     name: 'Batman',
     group: 'hero',
     universe: 'DC',
-    base: { hairStyle: 'bald', eyes: '#ffffff', top: '#3d4352', topAccent: '#2b2d3a', bottom: '#262a36', shoes: '#14141c' },
+    base: { skin: COWL, hair: COWL, hairStyle: 'bald', eyes: '#ffffff', top: '#3d4352', topAccent: '#2b2d3a', bottom: '#262a36', shoes: '#14141c' },
     gear: [
       { kind: 'cape', c1: '#1b1d28', c2: '#0f1018' },
       { kind: 'cowl', c1: COWL, variant: 'ears' },
+      { kind: 'lowermask', c1: '#e8c3a4', variant: 'plain' },
       { kind: 'emblem', c1: GOLD, c2: '#14141c', variant: 'bat' },
       { kind: 'belt', c1: '#d9a82a', c2: GOLD },
       { kind: 'gauntlet', c1: '#14141c', c2: '#2b2d3a' },
@@ -57,7 +58,7 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     name: 'Flash',
     group: 'hero',
     universe: 'DC',
-    base: { hairStyle: 'bald', top: RED, topAccent: GOLD, bottom: RED, shoes: GOLD },
+    base: { hair: '#eab894', hairStyle: 'bald', top: RED, topAccent: GOLD, bottom: RED, shoes: GOLD },
     gear: [
       { kind: 'cowl', c1: RED },
       { kind: 'helmet', c1: GOLD, variant: 'wings' },
@@ -71,7 +72,7 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     name: 'Aquaman',
     group: 'hero',
     universe: 'DC',
-    base: { skin: '#d9a07a', hair: '#e8c170', hairStyle: 'long', eyes: '#3b6ea5', top: '#e08a1e', topAccent: GREEN, bottom: GREEN, shoes: '#c9a227', facialHair: 'beard' },
+    base: { skin: '#d9a07a', hair: '#e8c170', hairStyle: 'side_part', eyes: '#3b6ea5', top: '#e08a1e', topAccent: GREEN, bottom: GREEN, shoes: '#c9a227', facialHair: 'beard' },
     gear: [
       { kind: 'emblem', c1: '#c26a10', c2: '#e08a1e', variant: 'circle' },
       { kind: 'shoulders', c1: GREEN, c2: '#4fb872' },
@@ -100,7 +101,7 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     gear: [
       { kind: 'cape', c1: GOLD, c2: '#a98418' },
       { kind: 'eyemask', c1: '#14141c' },
-      { kind: 'emblem', c1: GOLD, c2: RED, variant: 'circle' },
+      { kind: 'emblem', c1: GOLD, c2: RED, variant: 'letter' },
       { kind: 'belt', c1: GOLD },
       { kind: 'gauntlet', c1: GREEN },
     ],
@@ -111,10 +112,11 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     group: 'hero',
     universe: 'DC',
     look: 'f',
-    base: { hairStyle: 'bald', eyes: '#ffffff', top: '#5a3a86', topAccent: '#2b2d3a', bottom: '#2b2d3a', shoes: '#14141c' },
+    base: { skin: '#3b2358', hair: '#3b2358', hairStyle: 'bald', eyes: '#ffffff', top: '#5a3a86', topAccent: '#2b2d3a', bottom: '#2b2d3a', shoes: '#14141c' },
     gear: [
       { kind: 'cape', c1: '#3b2358', c2: '#241438' },
       { kind: 'cowl', c1: '#3b2358', variant: 'ears' },
+      { kind: 'lowermask', c1: '#e8c3a4', variant: 'plain' },
       { kind: 'emblem', c1: GOLD, c2: '#14141c', variant: 'bat' },
       { kind: 'belt', c1: '#d9a82a', c2: GOLD },
       { kind: 'gauntlet', c1: '#14141c', c2: GOLD },
@@ -126,7 +128,7 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     group: 'hero',
     universe: 'DC',
     look: 'f',
-    base: { skin: SKIN, hair: '#e8c170', hairStyle: 'long', top: BLUE, topAccent: GOLD, bottom: RED, bottomStyle: 'skirt', shoes: RED },
+    base: { skin: SKIN, hair: '#e8c170', hairStyle: 'ponytail', top: BLUE, topAccent: GOLD, bottom: RED, bottomStyle: 'skirt', shoes: RED },
     gear: [
       { kind: 'cape', c1: RED, c2: '#8e1a20' },
       { kind: 'emblem', c1: RED, c2: GOLD, variant: 'diamond' },
@@ -152,7 +154,7 @@ export const DC_HEROES: readonly CharacterPreset[] = [
     name: 'Ciborgue',
     group: 'hero',
     universe: 'DC',
-    base: { skin: '#7a4a31', hairStyle: 'bald', eyes: '#2a2f3a', top: '#5b6270', topAccent: '#c4ccd8', bottom: '#454b58', shoes: '#2b2f38' },
+    base: { skin: '#7a4a31', hair: '#7a4a31', hairStyle: 'bald', eyes: '#2a2f3a', top: '#5b6270', topAccent: '#c4ccd8', bottom: '#454b58', shoes: '#2b2f38' },
     gear: [
       { kind: 'cybereye', c1: '#ff3b30', c2: SILVER, variant: 'half' },
       { kind: 'cyberarm', c1: SILVER, c2: '#3aa6ff', variant: 'r' },

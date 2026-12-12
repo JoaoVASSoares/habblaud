@@ -101,8 +101,14 @@ describe('personagens prontos', () => {
     );
   });
 
+  it('PRESET-10: são 70 personagens prontos', () => {
+    expect(ALL_PRESETS.length).toBe(70);
+  });
+
   it('PRESET-05: cada personagem pronto tem aparência própria', () => {
-    const keys = ALL_PRESETS.map((p) => JSON.stringify([p.base, p.gear]));
+    const sortedBase = (p: CharacterPreset) => Object.entries(p.base).sort(([a], [b]) => a.localeCompare(b));
+    const sortedGear = (p: CharacterPreset) => p.gear.map((g) => Object.entries(g).sort(([a], [b]) => a.localeCompare(b)));
+    const keys = ALL_PRESETS.map((p) => JSON.stringify([sortedBase(p), sortedGear(p)]));
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

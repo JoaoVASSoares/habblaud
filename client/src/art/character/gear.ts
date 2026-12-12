@@ -233,7 +233,7 @@ function drawGem(dc: Dc, g: Gear): void {
   put(cx + 1, 7, t.dk);
 }
 
-export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull', 'chevron', 'hourglass', 'question'] as const;
+export const EMBLEM_VARIANTS = ['diamond', 'bat', 'star', 'circle', 'bolt', 'spider', 'skull', 'chevron', 'hourglass', 'question', 'letter'] as const;
 export type EmblemVariant = (typeof EMBLEM_VARIANTS)[number];
 
 const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
@@ -247,6 +247,7 @@ const EMBLEMS: Readonly<Record<EmblemVariant, readonly string[]>> = {
   chevron: ['oo..oo', '.o..o.', '.oooo.', '..oo..'],
   hourglass: ['oooooo', '.oooo.', '..oo..', '.oooo.'],
   question: ['.ooo..', 'o...o.', '..oo..', '..o...'],
+  letter: ['.ooo..', '.o..o.', '.ooo..', '.o..oo'],
 };
 
 function isEmblemVariant(v: string | undefined): v is EmblemVariant {
@@ -291,13 +292,16 @@ function drawBelt(dc: Dc, g: Gear): void {
   }
 }
 
-function shoulderPad(dc: Dc, a: Arm, t: Ramp, highlight: string, far: boolean): void {
+function shoulderPad(dc: Dc, a: Arm, t: Ramp, highlight: string, far: boolean, big: boolean): void {
   const [sx, sy] = a.pts[0];
   const put = body(dc);
-  const x0 = far ? sx - 1 : sx;
-  for (let dx = 0; dx < 3; dx++) {
-    put(x0 + dx, sy, dx === (far ? 0 : 2) ? t.dk : dx === 1 ? highlight : t.base);
-    put(x0 + dx, sy + 1, t.dk);
+  const width = big ? 4 : 3;
+  const x0 = far ? sx + 1 - width : sx;
+  const edge = far ? 0 : width - 1;
+  for (let dx = 0; dx < width; dx++) {
+    put(x0 + dx, sy, dx === edge ? t.dk : dx === 1 ? highlight : t.base);
+    if (big) put(x0 + dx, sy + 1, dx === edge ? t.dk : t.base);
+    put(x0 + dx, sy + (big ? 2 : 1), t.dk);
   }
 }
 
@@ -305,12 +309,13 @@ function drawShoulders(dc: Dc, g: Gear): void {
   const { r } = dc;
   const t = tones(g, '#9aa4b2');
   const highlight = g.c2 ?? t.hi;
+  const big = g.variant === 'big';
   if (r.view === 'side') {
-    shoulderPad(dc, r.armB, t, highlight, false);
+    shoulderPad(dc, r.armB, t, highlight, false, big);
     return;
   }
-  shoulderPad(dc, r.armA, t, highlight, true);
-  shoulderPad(dc, r.armB, t, highlight, false);
+  shoulderPad(dc, r.armA, t, highlight, true, big);
+  shoulderPad(dc, r.armB, t, highlight, false, big);
 }
 
 type Pt = readonly [number, number];
@@ -538,24 +543,34 @@ function drawHelmet(dc: Dc, g: Gear): void {
   const put = head(dc);
   const spans = spansOf(r.view);
   const variant = g.variant ?? 'dome';
-  if (variant === 'wings') {
+  if (variant === 'wings' || variant === 'bigwings') {
     const wing = ramp(g.c1 ?? '#e8c04a', 0.12);
+    const big = variant === 'bigwings';
     if (r.view === 'side') {
-      for (const cy of [5, 6, 8, 9]) {
+      for (const cy of big ? [4, 5, 6, 7, 8, 9] : [5, 6, 8, 9]) {
         put(10, cy, wing.base);
         put(11, cy, wing.dk);
+        if (big) put(12, cy, wing.dk);
       }
-      put(12, 4, wing.hi);
+      put(big ? 13 : 12, big ? 3 : 4, wing.hi);
       return;
     }
-    for (const cy of [5, 6, 8, 9]) {
+    for (const cy of big ? [4, 5, 6, 7, 8, 9] : [5, 6, 8, 9]) {
       put(-1, cy, wing.hi);
       put(0, cy, wing.base);
       put(13, cy, wing.base);
       put(14, cy, wing.dk);
+      if (big) {
+        put(-2, cy, wing.base);
+        put(15, cy, wing.dk);
+      }
     }
-    put(-2, 4, wing.hi);
-    put(15, 4, wing.dk);
+    put(big ? -3 : -2, big ? 3 : 4, wing.hi);
+    put(big ? 16 : 15, big ? 3 : 4, wing.dk);
+    if (big) {
+      put(-3, 4, wing.hi);
+      put(16, 4, wing.dk);
+    }
     return;
   }
   if (variant === 'tophat') {
@@ -606,6 +621,11 @@ function drawScar(dc: Dc, g: Gear): void {
     for (let cx = 3; cx <= 10; cx++) put(cx, 13, cx <= 4 || cx >= 9 ? t.base : teeth);
     for (const cx of [2, 3, 10, 11]) put(cx, 12, cx > 6 ? t.dk : t.base);
     for (let cx = 5; cx <= 8; cx++) put(cx, 14, t.dk);
+    return;
+  }
+  if (g.variant === 'ridges') {
+    const marks: readonly Pt[] = side ? [[2, 14], [4, 14], [1, 6], [2, 5]] : [[4, 14], [6, 14], [8, 14], [10, 14], [3, 5], [4, 6], [9, 6], [10, 5]];
+    for (const [cx, cy] of marks) put(cx, cy, t.base);
     return;
   }
   const pit = g.c2 ?? t.dd;
