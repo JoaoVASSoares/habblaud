@@ -33,13 +33,17 @@ class ImageViewer {
     this.body = h('div', { class: 'ui-deliv-viewer__body' });
     this.dialog = h(
       'dialog',
-      { class: 'ui-deliv-viewer', attrs: { 'aria-label': tr('Imagem') } },
+      { class: 'ui-deliv-viewer ui-img-viewer', attrs: { 'aria-label': tr('Imagem') } },
       h('div', { class: 'ui-deliv-viewer__bar' }, this.prev, h('div', { class: 'ui-deliv-viewer__label' }, this.title, this.count), this.next, this.open, iconButton(ICONS.close, tr('Fechar'), () => this.dialog.close(), 'ui-icon-btn--sm')),
       this.body,
     ) as HTMLDialogElement;
     this.dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') this.step(-1);
+      if (e.key === 'Escape') e.stopPropagation();
+      else if (e.key === 'ArrowLeft') this.step(-1);
       else if (e.key === 'ArrowRight') this.step(1);
+    });
+    this.dialog.addEventListener('click', (e) => {
+      if (e.target === this.dialog) this.dialog.close();
     });
     this.dialog.addEventListener('close', () => this.body.replaceChildren());
     this.wireSwipe();
