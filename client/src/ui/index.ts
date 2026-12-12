@@ -471,7 +471,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       }
       return;
     }
-    if (isTypingTarget(e.target) || help.isOpen || worldDialog.isOpen) return;
+    if (isTypingTarget(e.target) || help.isOpen || worldDialog.isOpen || document.querySelector('dialog:modal')) return;
     switch (e.key) {
       case '/':
         e.preventDefault();

@@ -3,11 +3,11 @@
 // sala) no servidor; as regras puras (quando aparece, rótulos, o que vai em `parts`) estão em character-model.ts.
 import { NAME_MAX } from '../../../shared/appearance';
 import type { AgentInfo } from '../../../shared/types';
-import { appearanceFromSeed } from '../art';
+import { appearanceFromSeedPlain } from '../art';
 import type { Appearance } from '../art/api';
 import { registry } from '../art/characters/registry';
 import { AppearanceFields } from './appearance-fields';
-import { openCharacterPicker } from './character-picker';
+import { openCharacterPicker, presetAppearance } from './character-picker';
 import { canEditCharacter, changedParts } from './character-model';
 import type { UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText } from './dom';
@@ -32,6 +32,8 @@ export class CharacterEditor {
   private seed = 0;
   private agentSeed = 0;
   private look: 'f' | 'm' = 'f';
+  /** Escolha de personagem pronto ainda não salva: undefined = sem mudança, null = voltar ao sorteado. */
+  private pending: string | null | undefined;
   /** Aparência sorteada pela seed (sem peças): o que não mudar não vai em `parts`. */
   private base: Appearance | null = null;
   private readonly fields = new AppearanceFields();
@@ -107,7 +109,8 @@ export class CharacterEditor {
     this.seed = a.seed;
     this.agentSeed = a.seed;
     this.look = a.look;
-    this.base = appearanceFromSeed(a.seed, { look: a.look });
+    this.pending = undefined;
+    this.base = this.drawBase();
     this.nameInput.value = a.name;
     this.confirmingReset = false;
     setText(this.resetBtn, tr('Voltar ao sorteio'));
@@ -126,6 +129,7 @@ export class CharacterEditor {
   close(): void {
     if (!this.editing) return;
     this.editing = false;
+    this.pending = undefined;
     this.busy = false;
     this.saveBtn.disabled = false;
     setHidden(this.el, true);
@@ -139,35 +143,45 @@ export class CharacterEditor {
 
   private roll(): void {
     this.seed = randomSeed();
-    this.base = appearanceFromSeed(this.seed, { look: this.look });
+    this.pending = undefined;
+    this.base = this.drawBase();
     this.fields.set({ ...this.base });
     this.syncPresetTools();
   }
 
+  private chosenPresetId(): string | undefined {
+    return this.pending === undefined ? registry.getOverride(this.seed) : (this.pending ?? undefined);
+  }
+
+  private drawBase(): Appearance {
+    const preset = registry.resolvePreset(this.seed, this.pending);
+    return preset ? presetAppearance(preset) : appearanceFromSeedPlain(this.seed, { look: this.look });
+  }
+
   private syncPresetTools(): void {
     setHidden(this.presetsBtn, registry.getCatalog().length === 0);
-    setHidden(this.presetOffBtn, registry.getOverride(this.seed) === undefined);
+    setHidden(this.presetOffBtn, this.chosenPresetId() === undefined);
   }
 
   private pickPreset(): void {
     openCharacterPicker({
       list: registry.getCatalog(),
-      selectedId: registry.getOverride(this.seed),
+      selectedId: this.chosenPresetId(),
       onPick: (id) => {
         if (!this.editing) return;
-        registry.setOverride(this.seed, id);
+        this.pending = id;
         this.rebase();
       },
     });
   }
 
   private clearPreset(): void {
-    registry.setOverride(this.seed, null);
+    this.pending = null;
     this.rebase();
   }
 
   private rebase(): void {
-    this.base = appearanceFromSeed(this.seed, { look: this.look });
+    this.base = this.drawBase();
     this.fields.set({ ...this.base });
     this.syncPresetTools();
     this.presetsBtn.focus();
@@ -187,6 +201,7 @@ export class CharacterEditor {
     this.busy = false;
     this.saveBtn.disabled = false;
     if (err) return this.showError(err);
+    if (this.pending !== undefined) registry.setOverride(this.seed, this.pending);
     this.close();
     this.button.focus();
     this.ctx.announce(tr('Personagem salvo: {0}.', [name]));

@@ -12,11 +12,6 @@ do meio (0.**3**.0).
 
 ### Corrigido
 
-- **Personagens prontos mais fiéis e legíveis.** Carecas sem faixa cinza na nuca, cabelos claros que não escondem mais o rosto
-  (Aquaman, Supergirl, Tempestade, Lucy, Kiwi), Batman e Batgirl com rosto escuro e queixo à mostra, Demolidor com orelhas
-  em vez de antenas, asas maiores no Capitão América, ombros largos no Hulk, letra R no Robin, olhos do Doutor Destino
-  e sulcos do Thanos visíveis, e Roman Carax de volta ao visual aprovado.
-
 - **Perguntas do agente não saem mais cortadas.** O texto da pergunta e a descrição das opções aparecem inteiros
   (antes cortavam em 300 e 200 caracteres), sem precisar voltar ao terminal para ler.
 
@@ -32,8 +27,13 @@ do meio (0.**3**.0).
 
 - **Personagens prontos no editor do personagem.** O botão "Personagens prontos" abre uma janela com miniaturas de
   Heróis, Vilões e Edgerunners (separados por universo), com busca pelo nome e filtro por grupo. Escolher um troca o
-  personagem daquele agente, e as peças editadas à mão continuam valendo por cima. "Voltar ao sorteado" desfaz a
-  escolha. O botão só aparece quando há personagens prontos disponíveis.
+  personagem daquele agente, e as peças editadas à mão continuam valendo por cima. A escolha só vale ao salvar
+  (Cancelar descarta) e "Voltar ao sorteado" desfaz a escolha. Quem está no escritório mantém o personagem enquanto
+  estiver ativo, mesmo depois de centenas de subagentes. Carecas sem faixa cinza na nuca, cabelos claros que deixam o
+  rosto à mostra, Batman e Batgirl com rosto escuro e queixo à mostra, Demolidor com orelhas, asas maiores no Capitão
+  América, ombros largos no Hulk, letra R no Robin e os olhos do Doutor Destino e os sulcos do Thanos visíveis. A
+  cidade do Habblaud World e as visitas continuam com os personagens de sempre. O botão só aparece quando há
+  personagens prontos disponíveis.
 
 - **Heróis da DC como personagens prontos.** Super-Homem, Batman, Mulher-Maravilha, Flash, Aquaman, Lanterna Verde,
   Robin, Batgirl, Supergirl, Shazam e Ciborgue entram na lista de personagens prontos (grupo Heróis), com capa, máscara,

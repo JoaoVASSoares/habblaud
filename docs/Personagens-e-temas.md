@@ -8,7 +8,7 @@ Registro do que foi feito, das decisões que não são óbvias no código e do q
 - Tudo roda no cliente e fica neste navegador. Nada disso é enviado ao Habblaud World.
 - Motivo: o servidor do World valida as `parts` contra uma lista fechada de chaves e compartilha o sorteio por seed. Por isso `AppearanceParts`, `AgentInfo.parts` e a API do servidor não mudaram. O personagem pronto entra só em `Appearance.gear` (campo opcional, só do cliente).
 - `worldThemeOf` (`client/src/world/api.ts`) converte os temas novos em `'none'` em tudo que vai ao World. O tipo de tema do World continua `none | christmas | halloween`.
-- A cena da cidade do World e os visitantes do World usam o sorteio simples, `appearanceFromSeedPlain` (`client/src/art/index.ts`), que não consulta nem grava o registro de personagens. `appearanceFromSeed` (com preset) é o usado pelo escritório local, pela barra lateral, pelo editor e pelo avatar.
+- A cena da cidade do World, os cartões de jogadores, o avatar do jogador nas configurações do World e a cena Visita usam o sorteio simples, `appearanceFromSeedPlain` e `avatarCanvasPlain` (`client/src/art/index.ts`), que não consultam nem gravam o registro de personagens. Na Visita, `createWorld(..., { visit: true })` entrega ao `Sim` uma arte com `appearanceFromSeed` apontando para o sorteio simples e não chama `registry.setActiveSeeds`, para os seeds do prédio visitado não mexerem na contagem do escritório. `appearanceFromSeed` (com preset) é o usado pelo escritório local, pela barra lateral, pelo editor e pelo avatar.
 
 ## 2. Como o personagem é escolhido
 
@@ -39,8 +39,8 @@ Só contam no uso os seeds ativos (`registry.setActiveSeeds`, chamado a cada sna
 ### Escolha manual
 
 - No editor do personagem, "Personagens prontos" abre o seletor (`client/src/ui/character-picker.ts`: busca por nome, filtro por grupo, miniaturas desenhadas pelo renderizador do escritório quando entram na área visível, tamanho fixo de 68x96). O botão some se o catálogo estiver vazio.
-- Escolher chama `registry.setOverride(seed, id)` na hora, em cima do seed do editor. "Voltar ao sorteado" chama `setOverride(seed, null)`.
-- Cancelar o editor não desfaz a escolha do personagem (ela já foi gravada). Escolher o mesmo personagem de novo refaz a base e descarta edições ainda não salvas.
+- Escolher fica pendente na sessão do editor (`pending`): a prévia usa `registry.resolvePreset(seed, pending)` e nada é gravado. `registry.setOverride(seed, id)` só roda quando o Salvar dá certo. "Voltar ao sorteado" também fica pendente (`null`) e limpa o override ao salvar.
+- Cancelar (ou fechar o editor) descarta a escolha. Escolher o mesmo personagem de novo refaz a base e descarta edições ainda não salvas.
 - "Voltar ao sorteio" (reset do agente) também limpa o override do seed do agente e o do editor.
 - As peças editadas à mão continuam valendo por cima do personagem (`withParts`).
 - Subagente mantém o crachá: o preset entra com `lanyard` do sorteio puro quando `sub` é verdadeiro.
@@ -48,7 +48,7 @@ Só contam no uso os seeds ativos (`registry.setActiveSeeds`, chamado a cada sna
 ### Onde fica guardado
 
 - `localStorage['habblaud:characters']` = `{ mode, overrides, assigned }`.
-- `overrides` e `assigned` são listas de pares `[seed, id]`, não objetos: um objeto JS reordena chaves inteiras e perderia a ordem de inserção, que define quem sai primeiro no teto de 500 entradas por mapa (`MAX_ENTRIES`). Quem é regravado vira o mais novo.
+- `overrides` e `assigned` são listas de pares `[seed, id]`, não objetos: um objeto JS reordena chaves inteiras e perderia a ordem de inserção, que define quem sai primeiro no teto de 500 entradas por mapa (`MAX_ENTRIES`). Quem é regravado ou reaproveitado (`resolvePreset` com sorteio já feito) vira o mais novo. No teto, sai o mais antigo que não está entre os seeds ativos (`setActiveSeeds`); só se todos estiverem ativos sai o mais antigo.
 - O modo também está na preferência `characters`; `ui/index.ts` chama `registry.setMode(prefs.characters)` ao iniciar e a cada mudança de preferências.
 - JSON inválido ou modo desconhecido volta para `normal`. `localStorage` indisponível deixa o estado só em memória.
 
@@ -107,8 +107,8 @@ O nome planejado `mask-lower` virou `lowermask`.
 - A capa é desenhada dentro dos 24x34 do sprite, sem margem. `CHAR_W` não mudou, porque a largura do sprite entra em ancoragem, colisão e cache.
 - Peça em `top` não pode cobrir a cabeça de costas: `gauntlet` e `cyberarm` ignoram pontos com `y < 18` na vista `up`. A capa de costas começa em `18 + hd`.
 - Personagem careca precisa de `hair == skin`. Em `bald`, a faixa da nuca é desenhada na cor do cabelo; com cor diferente aparece uma faixa cinza de costas. Os 18 carecas seguem essa regra.
-- `PixBuf.set` descarta pixel fora da folha sem erro. Por isso peça que passa de 24x34 não lança, só é cortada, e o teste de limites (`PRESET-03`) não pega peça cortada de forma útil. Conferir pela folha de contato.
-- `PAINTERS` é `Partial<Record<GearKind, GearPainter>>`: um `GearKind` sem pintor é ignorado em silêncio. Não há teste que exija pintor para todo tipo.
+- `PixBuf.set` descarta pixel fora da folha sem erro. Por isso peça que passa de 24x34 é cortada em silêncio; `PRESET-03b` só garante que cada peça muda ao menos um pixel, não que ela cabe inteira. Conferir pela folha de contato.
+- `PAINTERS` é `Record<GearKind, GearPainter>`: o compilador exige um pintor para todo `GearKind`.
 
 ## 4. Como acrescentar
 
@@ -178,10 +178,9 @@ Tabela `EXTRA` como está no código (`seasonal.ts`):
 - `GEAR-01` e `PRESET-03` (limites da folha): vazios na prática, porque `PixBuf` recorta; `PRESET-03` não renderiza com `seated: true`.
 - Importação circular entre `gear.ts` e `render.ts` (`HX` e `HY` poderiam ir para um módulo comum).
 - Capa de costas: o topo usa só o deslocamento da cabeça quando o personagem dorme (cosmético).
-- `PAINTERS` parcial, sem teste de que todo `GearKind` tem pintor.
 - `PRESET-02` com a lista de grupos escrita no teste; variantes de `gauntlet` e `cyberarm` misturam lado (`l`, `r`) e estilo; bandeira `far` sem uso em `drawGauntlet`; constante `rows` desnecessária em `drawHelmet`; variantes e vista de costas de várias peças sem teste.
 - `refreshAppearances` refaz todos os personagens sem pular os que não mudaram (poderia usar `lookSig`); `setMode` roda a cada `updatePrefs` (sem efeito se o modo é igual); sem teste da ligação `onChange` e `refreshAppearances`.
-- Seletor: sem teste de DOM; escolher o mesmo personagem descarta edições não salvas; Cancelar mantém a escolha.
+- Seletor: sem teste de DOM; escolher o mesmo personagem descarta edições não salvas.
 - `GEAR-11` e `GEAR-12` com asserções fracas; `eyeglow` `wide` com dupla negação.
 - Antena do Homem-Formiga pouco visível (corrigida no polimento com ponta amarela).
 - Temas: `decorateExtraWall` exportada mas só de uso interno; asserção não nula em `prop()`; `drawNeonGlow` cria gradientes a cada quadro (poderia ser cacheado); teste do centro de `heart8` usa `toBeCloseTo(20, 0)`, frágil (usar tolerância 1).

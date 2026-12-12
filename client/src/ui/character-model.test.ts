@@ -3,7 +3,9 @@ import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_ST
 import { appearanceFromSeed } from '../art/character/appearance';
 import type { CharacterPreset } from '../art/characters/types';
 import { canEditCharacter, changedParts, EDITOR_GROUPS, groupPresets, rowVisible, styleLabel } from './character-model';
+import { registry } from '../art/characters/registry';
 import { CharacterEditor } from './character-editor';
+import { openCharacterPicker, type PickerRequest } from './character-picker';
 import type { UiContext } from './context';
 
 const OPEN = { live: true, terminal: true, local: true, replaying: false, mock: false };
@@ -106,6 +108,8 @@ describe('groupPresets', () => {
   });
 });
 
+vi.mock('./character-picker', async (importOriginal) => ({ ...(await importOriginal<typeof import('./character-picker')>()), openCharacterPicker: vi.fn() }));
+
 // Elementos mínimos para exercitar o editor no ambiente Node, sem desenho em canvas.
 class EditorElement {
   className = '';
@@ -149,6 +153,9 @@ function characterEditor() {
   const input = elements.find((el) => el.className === 'ui-char__name')!;
   const error = elements.find((el) => el.className === 'ui-char__error')!;
   const save = elements.find((el) => el.textContent === 'Salvar')!;
+  const cancel = elements.find((el) => el.textContent === 'Cancelar')!;
+  const presets = elements.find((el) => el.textContent === 'Personagens prontos')!;
+  const presetOff = elements.find((el) => el.textContent === 'Voltar ao sorteado')!;
   const reset = elements.find((el) => el.className === 'ui-link-btn ui-char__reset')!;
   const open = (id: string) => { editor.open(id); button.click(); };
   const send = (operation: 'save' | 'reset') => {
@@ -156,7 +163,7 @@ function characterEditor() {
     else { reset.click(); reset.click(); }
   };
   const settle = async (error?: string) => { resolve(error); await response; };
-  return { editor, button, input, error, save, open, send, settle, announce };
+  return { editor, button, input, error, save, cancel, presets, presetOff, open, send, settle, announce };
 }
 
 describe('respostas assíncronas do editor de personagem', () => {
@@ -198,4 +205,60 @@ describe('respostas assíncronas do editor de personagem', () => {
       expect(ui.announce).toHaveBeenCalledWith(operation === 'save' ? 'Personagem salvo: a.' : 'O personagem voltou ao sorteio.');
     });
   }
+});
+
+describe('escolha de personagem pronto no editor', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    registry.setOverride(3, null);
+  });
+
+  function pickFirst(ui: ReturnType<typeof characterEditor>): string {
+    ui.open('a');
+    ui.presets.click();
+    const request: PickerRequest = vi.mocked(openCharacterPicker).mock.calls.at(-1)![0];
+    const id = request.list[0].id;
+    request.onPick(id);
+    return id;
+  }
+
+  it('escolher não grava no registro; Cancelar descarta a escolha', () => {
+    const setOverride = vi.spyOn(registry, 'setOverride');
+    const ui = characterEditor();
+    pickFirst(ui);
+    expect(setOverride).not.toHaveBeenCalled();
+    expect(registry.getOverride(3)).toBeUndefined();
+    expect(ui.presetOff.hidden).toBe(false);
+    ui.cancel.click();
+    expect(setOverride).not.toHaveBeenCalled();
+    expect(registry.getOverride(3)).toBeUndefined();
+    expect(ui.editor.el.hidden).toBe(true);
+  });
+
+  it('Salvar com sucesso grava a escolha; com erro não grava', async () => {
+    const ui = characterEditor();
+    const id = pickFirst(ui);
+    ui.save.click();
+    await ui.settle('Sem conexão com o Habblaud.');
+    expect(registry.getOverride(3)).toBeUndefined();
+
+    const ok = characterEditor();
+    const okId = pickFirst(ok);
+    ok.save.click();
+    await ok.settle();
+    expect(registry.getOverride(3)).toBe(okId);
+    expect(okId).toBe(id);
+  });
+
+  it('Voltar ao sorteado só limpa o registro ao salvar', async () => {
+    registry.setOverride(3, registry.getCatalog()[0].id);
+    const ui = characterEditor();
+    ui.open('a');
+    ui.presetOff.click();
+    expect(registry.getOverride(3)).toBe(registry.getCatalog()[0].id);
+    ui.save.click();
+    await ui.settle();
+    expect(registry.getOverride(3)).toBeUndefined();
+  });
 });
