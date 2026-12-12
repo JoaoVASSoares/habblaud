@@ -9775,6 +9775,10 @@ html.is-replay #world {
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
 }
 
+.ui-deliv-viewer.ui-img-viewer:focus {
+  outline: none;
+}
+
 .ui-deliv-viewer.ui-img-viewer .ui-deliv-viewer__bar {
   padding-top: 8px;
 }

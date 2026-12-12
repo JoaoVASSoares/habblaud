@@ -33,7 +33,7 @@ class ImageViewer {
     this.body = h('div', { class: 'ui-deliv-viewer__body' });
     this.dialog = h(
       'dialog',
-      { class: 'ui-deliv-viewer ui-img-viewer', attrs: { 'aria-label': tr('Imagem') } },
+      { class: 'ui-deliv-viewer ui-img-viewer', attrs: { 'aria-label': tr('Imagem'), tabindex: '-1' } },
       h('div', { class: 'ui-deliv-viewer__bar' }, this.prev, h('div', { class: 'ui-deliv-viewer__label' }, this.title, this.count), this.next, this.open, iconButton(ICONS.close, tr('Fechar'), () => this.dialog.close(), 'ui-icon-btn--sm')),
       this.body,
     ) as HTMLDialogElement;
@@ -47,14 +47,17 @@ class ImageViewer {
     });
     this.dialog.addEventListener('close', () => this.body.replaceChildren());
     this.wireSwipe();
-    document.body.append(this.dialog);
+    (document.querySelector('.ui-root') ?? document.body).append(this.dialog);
   }
 
   show(images: readonly ViewerImage[], index: number): void {
     if (!images.length) return;
     this.images = images;
     this.render(index);
-    if (!this.dialog.open) this.dialog.showModal();
+    if (!this.dialog.open) {
+      this.dialog.showModal();
+      this.dialog.focus();
+    }
   }
 
   private render(index: number): void {
