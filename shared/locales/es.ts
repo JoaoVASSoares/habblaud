@@ -4008,4 +4008,11 @@ export const ES: Readonly<Record<string, string>> = {
   "Heróis e vilões": "Héroes y villanos",
   "Edgerunners": "Edgerunners",
   "Normal: visual sorteado como sempre. Os outros modos transformam cada agente num personagem pronto, sem repetir enquanto houver personagem livre. No editor do personagem dá para escolher à mão.": "Normal: aspecto sorteado como siempre. Los otros modos convierten a cada agente en un personaje ya hecho, sin repetir mientras haya personaje libre. En el editor del personaje se puede elegir a mano.",
+  "Personagens prontos": "Personajes listos",
+  "Escolher um personagem pronto (heróis, vilões, Edgerunners)": "Elegir un personaje listo (héroes, villanos, Edgerunners)",
+  "Voltar ao sorteado": "Volver al sorteado",
+  "Buscar personagem": "Buscar personaje",
+  "Filtrar por grupo": "Filtrar por grupo",
+  "Nenhum personagem com esse nome.": "Ningún personaje con ese nombre.",
+  "Ainda não há personagens prontos.": "Aún no hay personajes listos.",
 };

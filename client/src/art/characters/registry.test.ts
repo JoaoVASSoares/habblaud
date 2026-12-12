@@ -51,6 +51,10 @@ afterEach(() => {
 });
 
 describe('registry de personagens', () => {
+  it('getCatalog devolve o catálogo em uso', () => {
+    expect(registry.getCatalog()).toBe(CATALOG);
+  });
+
   it('CHAR-01: modo normal sem escolha manual não devolve preset', () => {
     expect(registry.getMode()).toBe('normal');
     expect(registry.resolvePreset(1)).toBeUndefined();

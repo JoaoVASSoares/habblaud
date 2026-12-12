@@ -22,6 +22,10 @@ export function setCatalog(list: readonly CharacterPreset[]): void {
   catalog = list;
 }
 
+function getCatalog(): readonly CharacterPreset[] {
+  return catalog;
+}
+
 function storage(): Pick<Storage, 'getItem' | 'setItem'> | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
@@ -172,6 +176,7 @@ load();
 
 export const registry = {
   setMode,
+  getCatalog,
   getMode,
   setOverride,
   getOverride,

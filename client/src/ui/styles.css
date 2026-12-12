@@ -8817,6 +8817,13 @@ html.is-replay #world {
   gap: 8px;
 }
 
+.ui-char__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .ui-char__label {
   display: flex;
   flex-direction: column;
@@ -8954,6 +8961,116 @@ html.is-replay #world {
 
 .ui-char__reset {
   margin-left: auto;
+}
+
+.ui-charpick {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--ui-text);
+}
+
+.ui-charpick[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-charpick::backdrop {
+  background: rgba(5, 8, 14, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.ui-charpick__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 8px;
+}
+
+.ui-charpick__title {
+  font-size: 15px;
+}
+
+.ui-charpick__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 10px;
+}
+
+.ui-charpick__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ui-charpick__filters .ui-char__chip[aria-pressed='true'] {
+  border-color: rgba(124, 200, 255, 0.6);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+}
+
+.ui-charpick__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.ui-charpick__group-title {
+  margin: 12px 0 4px;
+  font: 700 13px/1.2 var(--font-ui);
+}
+
+.ui-charpick__universe-title {
+  margin: 8px 0 6px;
+  font: 600 11px/1.2 var(--font-ui);
+  color: var(--ui-faint);
+}
+
+.ui-charpick__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.ui-charpick__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg-soft);
+  color: var(--ui-text);
+  font: 11px/1.2 var(--font-ui);
+  text-align: center;
+}
+
+.ui-charpick__card:hover {
+  background: var(--ui-bg-hover);
+}
+
+.ui-charpick__card[aria-pressed='true'] {
+  border-color: rgba(124, 200, 255, 0.6);
+  background: var(--ui-accent-soft);
+}
+
+.ui-root .ui-charpick__card:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.ui-charpick__thumb {
+  image-rendering: pixelated;
+  min-height: 96px;
+}
+
+.ui-charpick__empty {
+  padding: 24px 0;
+  text-align: center;
 }
 
 /* ------------------------------------------------------------------ terminal interativo (ui/pty.ts) */

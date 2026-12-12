@@ -4024,4 +4024,11 @@ export const FR: Readonly<Record<string, string>> = {
   "Heróis e vilões": "Héros et méchants",
   "Edgerunners": "Edgerunners",
   "Normal: visual sorteado como sempre. Os outros modos transformam cada agente num personagem pronto, sem repetir enquanto houver personagem livre. No editor do personagem dá para escolher à mão.": "Normal : apparence tirée au sort comme toujours. Les autres modes transforment chaque agent en personnage prêt à l'emploi, sans répétition tant qu'il reste un personnage libre. Dans l'éditeur du personnage, on peut choisir à la main.",
+  "Personagens prontos": "Personnages prêts",
+  "Escolher um personagem pronto (heróis, vilões, Edgerunners)": "Choisir un personnage prêt (héros, méchants, Edgerunners)",
+  "Voltar ao sorteado": "Revenir au tirage",
+  "Buscar personagem": "Chercher un personnage",
+  "Filtrar por grupo": "Filtrer par groupe",
+  "Nenhum personagem com esse nome.": "Aucun personnage avec ce nom.",
+  "Ainda não há personagens prontos.": "Pas encore de personnages prêts.",
 };

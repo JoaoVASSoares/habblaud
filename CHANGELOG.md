@@ -17,6 +17,11 @@ do meio (0.**3**.0).
 
 ### Adicionado
 
+- **Personagens prontos no editor do personagem.** O botão "Personagens prontos" abre uma janela com miniaturas de
+  Heróis, Vilões e Edgerunners (separados por universo), com busca pelo nome e filtro por grupo. Escolher um troca o
+  personagem daquele agente, e as peças editadas à mão continuam valendo por cima. "Voltar ao sorteado" desfaz a
+  escolha. O botão só aparece quando há personagens prontos disponíveis.
+
 - **Configurações → Aparência → Personagens.** Escolha entre o visual sorteado de sempre (Normal) e personagens prontos
   (Heróis, Vilões, Heróis e vilões, Edgerunners ou Todos). Cada agente vira um personagem, sem repetir enquanto houver
   personagem livre, e a troca vale na hora para quem já está no escritório e na barra lateral. Só vale nesta página.

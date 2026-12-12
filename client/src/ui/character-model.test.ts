@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACCESSORIES, BOTTOM_STYLES, FACIAL_HAIR, HAIR_STYLES, PART_KEYS, TOP_STYLES } from '../../../shared/appearance';
 import { appearanceFromSeed } from '../art/character/appearance';
-import { canEditCharacter, changedParts, EDITOR_GROUPS, rowVisible, styleLabel } from './character-model';
+import type { CharacterPreset } from '../art/characters/types';
+import { canEditCharacter, changedParts, EDITOR_GROUPS, groupPresets, rowVisible, styleLabel } from './character-model';
 import { CharacterEditor } from './character-editor';
 import type { UiContext } from './context';
 
@@ -69,6 +70,39 @@ describe('grupos e rótulos do editor', () => {
     const color = EDITOR_GROUPS.flatMap((g) => g.rows).find((r) => r.key === 'accessoryColor')!;
     expect(rowVisible(color, { accessory: 'none' })).toBe(false);
     expect(rowVisible(color, { accessory: 'cap' })).toBe(true);
+  });
+});
+
+function preset(id: string, name: string, group: CharacterPreset['group'], universe: string): CharacterPreset {
+  return { id, name, group, universe, look: 'm', base: appearanceFromSeed(1, { look: 'm' }), gear: [] };
+}
+
+describe('groupPresets', () => {
+  const list = [
+    preset('v1', 'Coringa', 'villain', 'DC'),
+    preset('h2', 'Mulher-Maravilha', 'hero', 'DC'),
+    preset('e1', 'Lucy', 'edgerunner', 'Cyberpunk'),
+    preset('h1', 'Homem de Ferro', 'hero', 'Marvel'),
+    preset('h3', 'Álvaro Herói', 'hero', 'Marvel'),
+  ];
+
+  it('agrupa em Heróis, Vilões e Edgerunners e ordena por nome', () => {
+    const groups = groupPresets(list, '');
+    expect(groups.map((g) => g.title)).toEqual(['Heróis', 'Vilões', 'Edgerunners']);
+    expect(groups[0].items.map((p) => p.id)).toEqual(['h3', 'h1', 'h2']);
+  });
+
+  it('acha pelo nome sem acento, sem caixa e sem espaços', () => {
+    expect(groupPresets(list, 'homemdeferro').flatMap((g) => g.items.map((p) => p.id))).toEqual(['h1']);
+    expect(groupPresets(list, 'HOMEM DE FERRO').flatMap((g) => g.items.map((p) => p.id))).toEqual(['h1']);
+    expect(groupPresets(list, 'alvaro').flatMap((g) => g.items.map((p) => p.id))).toEqual(['h3']);
+  });
+
+  it('grupo sem resultado some e busca vazia devolve tudo', () => {
+    expect(groupPresets(list, 'coringa').map((g) => g.title)).toEqual(['Vilões']);
+    expect(groupPresets(list, '   ').flatMap((g) => g.items)).toHaveLength(5);
+    expect(groupPresets(list, 'zzz')).toEqual([]);
+    expect(groupPresets([], '')).toEqual([]);
   });
 });
 

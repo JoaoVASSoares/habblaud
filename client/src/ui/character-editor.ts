@@ -5,7 +5,9 @@ import { NAME_MAX } from '../../../shared/appearance';
 import type { AgentInfo } from '../../../shared/types';
 import { appearanceFromSeed } from '../art';
 import type { Appearance } from '../art/api';
+import { registry } from '../art/characters/registry';
 import { AppearanceFields } from './appearance-fields';
+import { openCharacterPicker } from './character-picker';
 import { canEditCharacter, changedParts } from './character-model';
 import type { UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText } from './dom';
@@ -28,6 +30,7 @@ export class CharacterEditor {
   private busy = false;
   private confirmingReset = false;
   private seed = 0;
+  private agentSeed = 0;
   private look: 'f' | 'm' = 'f';
   /** Aparência sorteada pela seed (sem peças): o que não mudar não vai em `parts`. */
   private base: Appearance | null = null;
@@ -36,6 +39,8 @@ export class CharacterEditor {
   private readonly error: HTMLElement;
   private readonly saveBtn: HTMLButtonElement;
   private readonly resetBtn: HTMLButtonElement;
+  private readonly presetsBtn: HTMLButtonElement;
+  private readonly presetOffBtn: HTMLButtonElement;
 
   constructor(private ctx: UiContext) {
     this.button = iconButton(ICONS.pencil, tr('Editar personagem'), () => (this.editing ? this.cancel() : this.start()), 'ui-icon-btn--sm ui-char-edit');
@@ -44,6 +49,8 @@ export class CharacterEditor {
 
     this.nameInput = h('input', { class: 'ui-char__name', type: 'text', attrs: { maxlength: NAME_MAX, autocomplete: 'off', spellcheck: 'false' } });
     const roll = h('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: tr('Sortear'), title: tr('Sortear outra aparência (desfaz as peças escolhidas)'), on: { click: () => this.roll() } });
+    this.presetsBtn = h('button', { class: 'ui-btn ui-btn--sm', type: 'button', text: tr('Personagens prontos'), title: tr('Escolher um personagem pronto (heróis, vilões, Edgerunners)'), on: { click: () => this.pickPreset() } });
+    this.presetOffBtn = h('button', { class: 'ui-link-btn', type: 'button', text: tr('Voltar ao sorteado'), hidden: true, on: { click: () => this.clearPreset() } });
     this.error = h('p', { class: 'ui-char__error', role: 'alert', hidden: true });
     this.saveBtn = h('button', { class: 'ui-btn ui-btn--primary', type: 'button', text: tr('Salvar'), on: { click: () => void this.save() } });
     const cancel = h('button', { class: 'ui-btn', type: 'button', text: tr('Cancelar'), on: { click: () => this.cancel() } });
@@ -55,7 +62,12 @@ export class CharacterEditor {
         'div',
         { class: 'ui-char__top' },
         this.fields.preview,
-        h('div', { class: 'ui-char__head' }, h('label', { class: 'ui-char__label' }, h('span', { text: tr('Nome') }), this.nameInput), roll),
+        h(
+          'div',
+          { class: 'ui-char__head' },
+          h('label', { class: 'ui-char__label' }, h('span', { text: tr('Nome') }), this.nameInput),
+          h('div', { class: 'ui-char__tools' }, roll, this.presetsBtn, this.presetOffBtn),
+        ),
       ),
       h('p', { class: 'ui-muted ui-small', text: tr('Vale para o projeto: a próxima sessão nesta sala chega com este personagem.') }),
       this.fields.groups,
@@ -93,6 +105,7 @@ export class CharacterEditor {
     if (!a) return;
     this.editId++;
     this.seed = a.seed;
+    this.agentSeed = a.seed;
     this.look = a.look;
     this.base = appearanceFromSeed(a.seed, { look: a.look });
     this.nameInput.value = a.name;
@@ -104,6 +117,7 @@ export class CharacterEditor {
     setHidden(this.el, false);
     setAttr(this.button, 'aria-expanded', 'true');
     this.fields.set({ ...this.base, ...a.parts });
+    this.syncPresetTools();
     this.nameInput.focus();
     this.nameInput.select();
   }
@@ -127,6 +141,36 @@ export class CharacterEditor {
     this.seed = randomSeed();
     this.base = appearanceFromSeed(this.seed, { look: this.look });
     this.fields.set({ ...this.base });
+    this.syncPresetTools();
+  }
+
+  private syncPresetTools(): void {
+    setHidden(this.presetsBtn, registry.getCatalog().length === 0);
+    setHidden(this.presetOffBtn, registry.getOverride(this.seed) === undefined);
+  }
+
+  private pickPreset(): void {
+    openCharacterPicker({
+      list: registry.getCatalog(),
+      selectedId: registry.getOverride(this.seed),
+      onPick: (id) => {
+        if (!this.editing) return;
+        registry.setOverride(this.seed, id);
+        this.rebase();
+      },
+    });
+  }
+
+  private clearPreset(): void {
+    registry.setOverride(this.seed, null);
+    this.rebase();
+  }
+
+  private rebase(): void {
+    this.base = appearanceFromSeed(this.seed, { look: this.look });
+    this.fields.set({ ...this.base });
+    this.syncPresetTools();
+    this.presetsBtn.focus();
   }
 
   private async save(): Promise<void> {
@@ -162,6 +206,8 @@ export class CharacterEditor {
     if (!this.editing || this.agentId !== id || this.editId !== editId) return;
     this.busy = false;
     if (err) return this.showError(err);
+    registry.setOverride(this.agentSeed, null);
+    registry.setOverride(this.seed, null);
     this.close();
     this.button.focus();
     this.ctx.announce(tr('O personagem voltou ao sorteio.'));

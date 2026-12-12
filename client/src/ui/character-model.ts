@@ -4,6 +4,7 @@ import { PART_KEYS, type AppearanceParts, type PartKey } from '../../../shared/a
 import { isDemoId } from '../../../shared/timeline';
 import type { AgentInfo } from '../../../shared/types';
 import type { Appearance } from '../art/api';
+import type { CharacterGroup, CharacterPreset } from '../art/characters/types';
 import { tr } from '../../../shared/i18n';
 
 export interface EditGate {
@@ -103,4 +104,24 @@ export function styleLabel(key: PartKey, value: string): string {
 /** A linha aparece com esta aparência? (sem acessório, não há cor de acessório para escolher) */
 export function rowVisible(r: EditorRow, a: Pick<Appearance, 'accessory'>): boolean {
   return !(r.key === 'accessoryColor' && a.accessory === 'none');
+}
+
+const PRESET_GROUPS: readonly { group: CharacterGroup; title: string }[] = [
+  { group: 'hero', title: tr('Heróis') },
+  { group: 'villain', title: tr('Vilões') },
+  { group: 'edgerunner', title: tr('Edgerunners') },
+];
+
+function searchKey(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/** Personagens prontos agrupados (Heróis, Vilões, Edgerunners), cada grupo por nome; a busca ignora acento, caixa e espaços e some com o grupo vazio. */
+export function groupPresets(list: readonly CharacterPreset[], query: string): { title: string; items: CharacterPreset[] }[] {
+  const needle = searchKey(query);
+  const collator = new Intl.Collator('pt-BR');
+  return PRESET_GROUPS.map(({ group, title }) => ({
+    title,
+    items: list.filter((p) => p.group === group && (!needle || searchKey(p.name).includes(needle))).sort((a, b) => collator.compare(a.name, b.name)),
+  })).filter((g) => g.items.length > 0);
 }
