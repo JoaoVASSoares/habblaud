@@ -19,12 +19,6 @@ export function contextBlocks(percent: number): number {
   return Math.min(CONTEXT_BLOCKS, filled);
 }
 
-export function formatTokens(n: number): string {
-  if (n >= 1_000_000) return `${Math.round(n / 100_000) / 10}M`.replace('.0M', 'M');
-  if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
-  return String(Math.round(n));
-}
-
 export function effectiveWindow(size: number): number {
   return size >= CONTEXT_WINDOW_LARGE_RAW ? CONTEXT_WINDOW_LARGE : size;
 }

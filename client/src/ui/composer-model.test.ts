@@ -289,16 +289,16 @@ describe('anexos colados ou arrastados', () => {
 });
 
 describe('contextLabel', () => {
-  it('exato: barra de 8 blocos, porcentagem e tokens', () => {
+  it('exato: barra de 8 blocos e porcentagem, sem os tokens', () => {
     expect(contextLabel({ percent: 62, tokens: 124_000, window: 200_000, source: 'exact' })).toEqual({
       bar: '█████░░░',
-      text: '62% · 124k/200k',
+      text: '62%',
       level: 'warn',
     });
   });
 
-  it('estimado leva ~ na porcentagem e nos tokens', () => {
-    expect(contextLabel({ percent: 62, tokens: 124_000, window: 200_000, source: 'estimated' }).text).toBe('~62% · ~124k/200k');
+  it('estimado leva ~ na porcentagem', () => {
+    expect(contextLabel({ percent: 62, tokens: 124_000, window: 200_000, source: 'estimated' }).text).toBe('~62%');
   });
 
   it('a partir de 80% pede /compact; abaixo disso, não', () => {
@@ -306,7 +306,7 @@ describe('contextLabel', () => {
     expect(contextLabel({ percent: 79, source: 'exact' }).hint).toBeUndefined();
   });
 
-  it('sem tokens ou janela mostra só a porcentagem, arredondada', () => {
+  it('arredonda a porcentagem', () => {
     expect(contextLabel({ percent: 41.6, source: 'exact' }).text).toBe('42%');
   });
 });

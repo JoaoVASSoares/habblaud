@@ -104,7 +104,7 @@ do meio (0.**3**.0).
   aparece antes do contexto; sem dados de contexto, aparece só o modelo.
 
 - **Barra de contexto acima da caixa de mensagem.** Ao escrever para um agente do Claude Code, o escritório mostra
-  `ctx [█████░░░] 62% · 124k/200k` com o quanto da janela de contexto da sessão já foi usado, no mesmo estilo da status
+  `ctx [█████░░░] 62%` com o quanto da janela de contexto da sessão já foi usado, no mesmo estilo da status
   line (verde abaixo de 50%, amarelo abaixo de 80%, vermelho a partir de 80%, quando ainda sugere `/compact`). O valor
   exato vem do tap de statusline ou do mod do Claude Code, que gravam um arquivo pequeno por sessão em
   `~/.habblaud/usage/context/`; sem ele, a barra estima pelo uso da última resposta no transcript e marca com `~`.

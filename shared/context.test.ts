@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contextBlocks, contextLevel, contextWindowOf, effectiveWindow, estimateContext, formatTokens } from './context';
+import { contextBlocks, contextLevel, contextWindowOf, effectiveWindow, estimateContext } from './context';
 
 describe('contexto da sessão', () => {
   it('contextLevel muda em 50 e 80', () => {
@@ -15,12 +15,6 @@ describe('contexto da sessão', () => {
     expect(contextBlocks(100)).toBe(8);
     expect(contextBlocks(150)).toBe(8);
     expect(contextBlocks(-5)).toBe(0);
-  });
-
-  it('formatTokens abrevia milhares e milhões', () => {
-    expect(formatTokens(124_000)).toBe('124k');
-    expect(formatTokens(1_000_000)).toBe('1M');
-    expect(formatTokens(900)).toBe('900');
   });
 
   it('contextWindowOf usa 200k, ou 400k (a base do Claude Code na janela de 1M) com [1m] no id do modelo', () => {
