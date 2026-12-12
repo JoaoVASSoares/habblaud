@@ -22,6 +22,7 @@ export interface UiPrefs {
   coreLayout: CoreLayout;
   /** Economia de energia: escritório desenhado em densidade 1 (desligada por padrão). */
   powerSave: boolean;
+  carArrivals: boolean;
   /** Sons sintetizados (interruptor geral; desligado por padrão). */
   sound: boolean;
   /** Volume mestre e categorias dos sons. */
@@ -55,6 +56,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   characters: 'normal',
   coreLayout: 'full',
   powerSave: false,
+  carArrivals: true,
   sound: false,
   sounds: DEFAULT_SOUND_SETTINGS,
   browserNotifications: false,
@@ -89,6 +91,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     characters: oneOf(o.characters, CHARACTER_MODES, d.characters),
     coreLayout: oneOf(o.coreLayout, ['full', 'compact'] as const, d.coreLayout),
     powerSave: bool(o.powerSave, d.powerSave),
+    carArrivals: bool(o.carArrivals, d.carArrivals),
     sound: bool(o.sound, d.sound),
     sounds: sanitizeSoundSettings(o.sounds),
     browserNotifications: bool(o.browserNotifications, d.browserNotifications),
@@ -144,7 +147,7 @@ export function savePrefs(storage: StorageLike | null, prefs: UiPrefs): void {
 
 /** Parte das preferências que o mundo (canvas) consome. */
 export function worldOptionsFrom(p: UiPrefs): Partial<WorldOptions> {
-  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, theme: p.theme, powerSave: p.powerSave };
+  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, theme: p.theme, powerSave: p.powerSave, carArrivals: p.carArrivals };
 }
 
 /** localStorage com proteção contra navegadores que lançam exceção ao acessá-lo. */
