@@ -464,6 +464,7 @@ In **Settings → Appearance → Office theme**, choose:
 - **None**: always the original look.
 - **Christmas**: wreaths, warm lights, trees with presents, Christmas rugs, snow on the windows and Santa hats on the characters.
 - **Halloween**: pumpkins, decorative ghosts, cobwebs, bats, purple lights, themed rugs and costume accessories.
+- **Superheroes, Cyberpunk, Retro 8-bit, Beach and Festa Junina**: extra themes with their own rugs, walls and props (local only; the World building keeps the original look). Details in [`docs/Personagens-e-temas.md`](docs/Personagens-e-temas.md) (in Portuguese), which also covers the ready-made characters (**Settings → Appearance → Characters**).
 
 The switch is immediate and the choice is saved in this browser. The themes keep the agents' paths,
 activities and animations. The day/night cycle is still a separate option.
