@@ -75,13 +75,22 @@ function save(): void {
   }
 }
 
+function evictionCandidate(map: Map<number, string>): number | undefined {
+  let oldest: number | undefined;
+  for (const seed of map.keys()) {
+    if (oldest === undefined) oldest = seed;
+    if (!activeSeeds || !activeSeeds.has(seed)) return seed;
+  }
+  return oldest;
+}
+
 function remember(map: Map<number, string>, seed: number, id: string): void {
   map.delete(seed);
   map.set(seed, id);
   while (map.size > MAX_ENTRIES) {
-    const oldest = map.keys().next().value;
-    if (oldest === undefined) break;
-    map.delete(oldest);
+    const victim = evictionCandidate(map);
+    if (victim === undefined || victim === seed) break;
+    map.delete(victim);
   }
 }
 
@@ -136,15 +145,19 @@ function getOverride(seed: number): string | undefined {
   return overrides.get(seed);
 }
 
-function resolvePreset(seed: number): CharacterPreset | undefined {
-  const overrideId = overrides.get(seed);
+function resolvePreset(seed: number, pendingOverride?: string | null): CharacterPreset | undefined {
+  const overrideId = pendingOverride === undefined ? overrides.get(seed) : (pendingOverride ?? undefined);
   const chosen = overrideId === undefined ? undefined : presetById(overrideId, catalog);
   if (chosen) return chosen;
   const candidates = presetsOf(mode, catalog);
   if (candidates.length === 0) return undefined;
   const previousId = assigned.get(seed);
   const previous = candidates.find((p) => p.id === previousId);
-  if (previous) return previous;
+  if (previous) {
+    assigned.delete(seed);
+    assigned.set(seed, previous.id);
+    return previous;
+  }
   const picked = draw(seed, candidates);
   if (picked) {
     remember(assigned, seed, picked.id);

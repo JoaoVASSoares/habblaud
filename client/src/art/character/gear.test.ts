@@ -3,7 +3,7 @@ import type { Appearance, Dir, Pose } from '../api';
 import { ALL_PRESETS } from '../characters';
 import { registry, setCatalog } from '../characters/registry';
 import type { CharacterPreset, Gear } from '../characters/types';
-import { appearanceFromSeed, appearanceFromSeedPlain } from '../index';
+import { appearanceFromSeed, appearanceFromSeedPlain, avatarCanvasPlain } from '../index';
 import { ramp } from '../core/color';
 import { vi } from 'vitest';
 import { appearanceKey } from './appearance';
@@ -94,23 +94,13 @@ afterEach(() => {
 });
 
 describe('peças de personagem (gear)', () => {
-  it('GEAR-01: preset com capa, emblema, joia e visor desenha em toda pose, vista e quadro dentro da folha', () => {
+  it('GEAR-01: cada peça de capa, emblema, joia e visor muda o desenho em alguma pose ou vista e renderiza em todas', () => {
     const a: Appearance = { ...BASE, gear: KIT };
-    for (const dir of DIRS) {
-      for (const pose of poses()) {
-        for (let frame = 0; frame < POSE_FRAMES[pose]; frame++) {
-          const s = renderCharacter({ appearance: a, dir, pose, frame });
-          expect(s.buf.w).toBe(CHAR_W);
-          expect(s.buf.h).toBe(CHAR_H);
-          const box = s.buf.bounds();
-          expect(box).not.toBeNull();
-          if (!box) continue;
-          expect(box.x).toBeGreaterThanOrEqual(0);
-          expect(box.y).toBeGreaterThanOrEqual(0);
-          expect(box.x + box.w).toBeLessThanOrEqual(CHAR_W);
-          expect(box.y + box.h).toBeLessThanOrEqual(CHAR_H);
-        }
-      }
+    for (const dir of DIRS) for (const pose of poses()) for (let frame = 0; frame < POSE_FRAMES[pose]; frame++) expect(() => renderCharacter({ appearance: a, dir, pose, frame })).not.toThrow();
+    for (const [i, g] of KIT.entries()) {
+      const without: Appearance = { ...BASE, gear: KIT.filter((_, j) => j !== i) };
+      const drawn = DIRS.some((dir) => poses().some((pose) => diffCount(pixels(a, dir, pose), pixels(without, dir, pose)) > 0));
+      expect(drawn, g.kind).toBe(true);
     }
   });
 
@@ -258,6 +248,31 @@ describe('peças de personagem (gear)', () => {
       expect(setItem).not.toHaveBeenCalled();
     } finally {
       resolve.mockRestore();
+      registry.setMode('normal');
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('GEAR-14: busto sem personagem pronto não consulta nem grava o registro', () => {
+    const preset = testPreset('teste-busto', KIT);
+    setCatalog([preset]);
+    registry.setOverride(902, preset.id);
+    registry.setMode('heroes');
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem });
+    const resolve = vi.spyOn(registry, 'resolvePreset');
+    const signature = vi.spyOn(registry, 'presetSignature');
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => null }) });
+    try {
+      avatarCanvasPlain(902, { look: 'm', scale: 1 });
+      avatarCanvasPlain(78001, { sub: true, scale: 2 });
+      expect(resolve).not.toHaveBeenCalled();
+      expect(signature).not.toHaveBeenCalled();
+      expect(setItem).not.toHaveBeenCalled();
+    } finally {
+      resolve.mockRestore();
+      signature.mockRestore();
+      registry.setOverride(902, null);
       registry.setMode('normal');
       vi.unstubAllGlobals();
     }

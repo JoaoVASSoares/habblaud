@@ -152,11 +152,12 @@ describe('registry de personagens', () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
-  it('CHAR-10: persiste no máximo 500 entradas por mapa, descartando as mais antigas', () => {
+  it('CHAR-10: persiste no máximo 500 entradas por mapa, descartando as mais antigas sem uso recente', () => {
     registry.setMode('heroes');
     for (let seed = 1; seed <= 510; seed++) {
       registry.resolvePreset(seed);
-      registry.setOverride(seed, 'alfa');
+      if (seed > 1) registry.setOverride(seed, 'alfa');
+      if (seed === 400) registry.resolvePreset(1);
     }
     const saved: unknown = JSON.parse(storage.data.get(STORAGE_KEY) ?? 'null');
     expect(saved).toMatchObject({ mode: 'heroes' });
@@ -165,5 +166,18 @@ describe('registry de personagens', () => {
     expect(assigned).toHaveLength(500);
     expect(overrides[0][0]).toBe(11);
     expect(assigned.at(-1)?.[0]).toBe(510);
+    expect(assigned.some(([seed]) => seed === 1)).toBe(true);
+    expect(assigned.some(([seed]) => seed === 2)).toBe(false);
+  });
+
+  it('CHAR-11: agente ativo mantém o preset depois de 600 outras atribuições', () => {
+    registry.setMode('heroes');
+    registry.setActiveSeeds([7]);
+    const original = registry.resolvePreset(7)?.id;
+    expect(original).toBeDefined();
+    for (let seed = 1000; seed < 1600; seed++) registry.resolvePreset(seed);
+    expect(registry.resolvePreset(7)?.id).toBe(original);
+    registry.reload();
+    expect(registry.resolvePreset(7)?.id).toBe(original);
   });
 });

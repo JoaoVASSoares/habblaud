@@ -1,6 +1,6 @@
 // Cartões da cidade: o do prédio (ao passar o mouse ou clicar) e o do jogador (ao clicar; o perfil chega pelo
 // stream). Os modelos são puros (testados); a parte DOM usa as classes `ui-city-card*` de ui/styles.css.
-import { avatarCanvas } from '../../art';
+import { avatarCanvasPlain } from '../../art';
 import { hash32 } from '../../../../shared/hash';
 import { intlLocale, tr } from '../../../../shared/i18n';
 import { introLabel } from '../../../../shared/world/intro';
@@ -226,7 +226,7 @@ export class CityCards {
       this.sig = sig;
       setHidden(this.avatar, false);
       try {
-        const c = avatarCanvas(hash32(p.id), { look: p.look, parts: p.parts, scale: 2 });
+        const c = avatarCanvasPlain(hash32(p.id), { look: p.look, parts: p.parts, scale: 2 });
         c.className = 'ui-city-card__avatar-img';
         this.avatar.replaceChildren(c);
       } catch {

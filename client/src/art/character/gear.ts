@@ -723,7 +723,7 @@ function drawAntenna(dc: Dc, g: Gear): void {
   }
 }
 
-const PAINTERS: Partial<Record<GearKind, GearPainter>> = {
+const PAINTERS: Record<GearKind, GearPainter> = {
   cape: { layer: (view) => (view === 'up' ? 'body' : 'back'), draw: drawCape },
   cowl: { layer: onFace, draw: drawCowl },
   eyemask: { layer: onFace, draw: drawEyemask },
@@ -752,7 +752,7 @@ export function drawGear(dc: Dc, layer: GearLayer): void {
   if (!gear || gear.length === 0) return;
   for (const g of gear) {
     const painter = PAINTERS[g.kind];
-    if (painter && painter.layer(dc.r.view) === layer) painter.draw(dc, g);
+    if (painter.layer(dc.r.view) === layer) painter.draw(dc, g);
   }
 }
 

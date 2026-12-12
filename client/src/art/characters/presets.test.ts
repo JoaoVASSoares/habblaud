@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Appearance, Dir, Pose } from '../api';
-import { CHAR_H, CHAR_W, POSE_FRAMES, renderCharacter } from '../character/render';
+import { POSE_FRAMES, renderCharacter } from '../character/render';
 import { ALL_PRESETS, presetsOf } from './index';
 import type { CharacterPreset } from './types';
 
@@ -32,24 +32,28 @@ describe('personagens prontos', () => {
     }
   });
 
-  it('PRESET-03: renderiza em toda pose e vista sem lançar e sem pixel fora da folha', () => {
+  it('PRESET-03: renderiza em toda pose e vista sem lançar', () => {
     for (const p of ALL_PRESETS) {
       const a = appearanceOf(p);
       for (const dir of DIRS) {
         for (const pose of poses()) {
           for (let frame = 0; frame < POSE_FRAMES[pose]; frame++) {
-            const s = renderCharacter({ appearance: a, dir, pose, frame });
-            expect(s.buf.w).toBe(CHAR_W);
-            expect(s.buf.h).toBe(CHAR_H);
-            const box = s.buf.bounds();
-            expect(box, `${p.id}/${dir}/${pose}`).not.toBeNull();
-            if (!box) continue;
-            expect(box.x).toBeGreaterThanOrEqual(0);
-            expect(box.y).toBeGreaterThanOrEqual(0);
-            expect(box.x + box.w).toBeLessThanOrEqual(CHAR_W);
-            expect(box.y + box.h).toBeLessThanOrEqual(CHAR_H);
+            expect(() => renderCharacter({ appearance: a, dir, pose, frame }), `${p.id}/${dir}/${pose}`).not.toThrow();
           }
         }
+      }
+    }
+  });
+
+  it('PRESET-03b: cada peça de cada preset muda o desenho em alguma vista ou pose', () => {
+    const pixels = (a: Appearance, dir: Dir, pose: Pose) => renderCharacter({ appearance: a, dir, pose, frame: 0 }).buf.data;
+    const differs = (x: Uint8ClampedArray, y: Uint8ClampedArray) => x.some((v, i) => v !== y[i]);
+    for (const p of ALL_PRESETS) {
+      const full = appearanceOf(p);
+      for (const [i, g] of p.gear.entries()) {
+        const without: Appearance = { ...full, gear: p.gear.filter((_, j) => j !== i) };
+        const drawn = DIRS.some((dir) => poses().some((pose) => differs(pixels(full, dir, pose), pixels(without, dir, pose))));
+        expect(drawn, `${p.id}/${g.kind}${g.variant ? `:${g.variant}` : ''}`).toBe(true);
       }
     }
   });

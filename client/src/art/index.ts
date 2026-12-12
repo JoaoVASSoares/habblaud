@@ -102,11 +102,22 @@ export function characterSprite(req: CharacterFrameRequest): Sprite {
   return charCache.get(key, () => toSprite(renderCharacter({ ...req, frame, seated })));
 }
 
-export function avatarCanvas(seed: number, opts: { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts } = {}): HTMLCanvasElement {
+type AvatarOptions = { look?: 'f' | 'm'; sub?: boolean; scale?: number; parts?: AppearanceParts };
+
+export function avatarCanvas(seed: number, opts: AvatarOptions = {}): HTMLCanvasElement {
+  return bustCanvas(seed, opts, false);
+}
+
+export function avatarCanvasPlain(seed: number, opts: AvatarOptions = {}): HTMLCanvasElement {
+  return bustCanvas(seed, opts, true);
+}
+
+function bustCanvas(seed: number, opts: AvatarOptions, plain: boolean): HTMLCanvasElement {
   const scale = Math.max(1, Math.round(opts.scale ?? 3));
-  const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}|${registry.presetSignature(seed)}`;
+  const key = `${seed}|${opts.look ?? '-'}|${opts.sub ? 1 : 0}|${scale}|${partsKey(opts.parts)}|${plain ? 'plain' : registry.presetSignature(seed)}`;
   return avatarCache.get(key, () => {
-    const s = renderCharacter({ appearance: appearanceFromSeed(seed, opts), dir: 'down', pose: 'stand', frame: 0 });
+    const appearance = plain ? appearanceFromSeedPlain(seed, opts) : appearanceFromSeed(seed, opts);
+    const s = renderCharacter({ appearance, dir: 'down', pose: 'stand', frame: 0 });
     // Busto: cabeça + ombros (20x20 a partir do topo do cabelo).
     const crop = s.buf.crop(2, 2, CHAR_W - 4, 20);
     const out = new PixelBuf(crop.w * scale, crop.h * scale);
@@ -323,6 +334,7 @@ const _contract: ArtModule = {
   roomTheme,
   iconSprite,
   avatarCanvas,
+  avatarCanvasPlain,
 };
 void _contract;
 

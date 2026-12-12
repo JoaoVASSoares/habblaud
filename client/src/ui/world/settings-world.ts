@@ -841,7 +841,7 @@ export class WorldSettingsGroup {
         h(
           'div',
           { class: 'ui-world__player' },
-          createAvatar({ seed: 0, look: player.look, kind: 'main', parts: player.parts }, 'lg'),
+          createAvatar({ seed: 0, look: player.look, kind: 'main', parts: player.parts, plain: true }, 'lg'),
           h(
             'div',
             { class: 'ui-world__player-text' },
