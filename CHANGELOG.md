@@ -109,6 +109,12 @@ do meio (0.**3**.0).
   exato vem do tap de statusline ou do mod do Claude Code, que gravam um arquivo pequeno por sessão em
   `~/.habblaud/usage/context/`; sem ele, a barra estima pelo uso da última resposta no transcript e marca com `~`.
 
+### Alterado
+
+- **Janela de imagens maior e redimensionável.** A imagem aberta pelo terminal do agente abre numa janela bem maior e
+  preenche o espaço dela. Puxe uma borda ou quina para mudar o tamanho, arraste pela barra para mover e dê duplo clique
+  na barra para voltar ao padrão; tamanho e posição ficam guardados no navegador. Em telas estreitas ela continua fixa.
+
 ## [1.0.8] - 2026-12-11
 
 ### Adicionado

@@ -1,6 +1,7 @@
 import { tr } from '../../../shared/i18n';
 import { h, iconButton, setText } from './dom';
 import { ICONS } from './icons';
+import { Movable } from './movable';
 
 export interface ViewerImage {
   url: string;
@@ -8,6 +9,7 @@ export interface ViewerImage {
 }
 
 const SWIPE_MIN_PX = 60;
+const FIXED_QUERY = '(max-width: 900px)';
 
 export function wrapIndex(index: number, length: number): number {
   return ((index % length) + length) % length;
@@ -31,10 +33,11 @@ class ImageViewer {
     this.prev = iconButton(ICONS.chevronLeft, tr('Anterior'), () => this.step(-1), 'ui-deliv-viewer__nav');
     this.next = iconButton(ICONS.chevronRight, tr('Próximo'), () => this.step(1), 'ui-deliv-viewer__nav');
     this.body = h('div', { class: 'ui-deliv-viewer__body' });
+    const bar = h('div', { class: 'ui-deliv-viewer__bar' }, this.prev, h('div', { class: 'ui-deliv-viewer__label' }, this.title, this.count), this.next, this.open, iconButton(ICONS.close, tr('Fechar'), () => this.dialog.close(), 'ui-icon-btn--sm'));
     this.dialog = h(
       'dialog',
       { class: 'ui-deliv-viewer ui-img-viewer', attrs: { 'aria-label': tr('Imagem'), tabindex: '-1' } },
-      h('div', { class: 'ui-deliv-viewer__bar' }, this.prev, h('div', { class: 'ui-deliv-viewer__label' }, this.title, this.count), this.next, this.open, iconButton(ICONS.close, tr('Fechar'), () => this.dialog.close(), 'ui-icon-btn--sm')),
+      bar,
       this.body,
     ) as HTMLDialogElement;
     this.dialog.addEventListener('keydown', (e) => {
@@ -48,6 +51,7 @@ class ImageViewer {
     this.dialog.addEventListener('close', () => this.body.replaceChildren());
     this.wireSwipe();
     (document.querySelector('.ui-root') ?? document.body).append(this.dialog);
+    new Movable(this.dialog, bar, { key: 'habblaud.move.imageviewer', enabled: () => !matchMedia(FIXED_QUERY).matches });
   }
 
   show(images: readonly ViewerImage[], index: number): void {
@@ -82,6 +86,8 @@ class ImageViewer {
 
   private toggleZoom(img: HTMLImageElement, e: MouseEvent): void {
     const box = img.getBoundingClientRect();
+    const larger = img.naturalWidth > img.offsetWidth || img.naturalHeight > img.offsetHeight;
+    if (!larger && !this.body.classList.contains('is-zoomed')) return;
     const zoomed = this.body.classList.toggle('is-zoomed');
     if (!zoomed || !box.width || !box.height) return;
     this.body.scrollLeft = ((e.clientX - box.left) / box.width) * img.offsetWidth - this.body.clientWidth / 2;
